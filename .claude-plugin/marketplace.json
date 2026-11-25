@@ -8,12 +8,6 @@
   },
   "plugins": [
     {
-      "name": "sdlc",
-      "source": "./plugins/sdlc",
-      "description": "How a change ships: user stories, the design interview, tests first, build, review, proof, then the pull request on your go.",
-      "category": "workflow"
-    },
-    {
       "name": "design",
       "source": {
         "source": "git-subdir",
@@ -43,7 +37,7 @@
         "source": "github",
         "repo": "mattpocock/skills"
       },
-      "description": "Matt Pocock's engineering skills, of which sdlc uses pr and retro.",
+      "description": "Matt Pocock's engineering skills.",
       "author": { "name": "Matt Pocock" },
       "repository": "https://github.com/mattpocock/skills",
       "category": "development"

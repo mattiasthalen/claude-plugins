@@ -1,14 +1,11 @@
 # Decisions
 
-Architecture decision records for this marketplace, in Michael Nygard's format. Records from before the 2026-11-10 rebuild are in git history and are not continued here.
+Architecture decision records for this marketplace, in Michael Nygard's format. Records retired with the sdlc plugin (2026-11-25) are in git history and are not continued here.
 
 ## Index
 
 | ADR | Title | Status |
 |-----|-------|--------|
-| [0001](0001-sdlc-is-a-flow-skill-and-an-intent-skill-that-delegate-every-step.md) | sdlc is a flow skill and an intent skill that delegate every step | Accepted |
-| [0002](0002-upstream-plugins-follow-their-default-branch-unpinned-and-uncopied.md) | Upstream plugins follow their default branch, unpinned and uncopied | Accepted |
-| [0003](0003-working-documents-stay-out-of-the-repository.md) | Working documents stay out of the repository; only ADRs, assumptions and the lexicon are committed | Accepted |
 
 ## Conventions
 
