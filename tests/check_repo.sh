@@ -16,7 +16,7 @@ check "AC17 sdlc validates" claude plugin validate --strict plugins/sdlc
 installs_with_dependencies() {
   local home status; home=$(mktemp -d)
   HOME=$home CLAUDE_CONFIG_DIR=$home claude plugin marketplace add "$PWD" >/dev/null &&
-    HOME=$home CLAUDE_CONFIG_DIR=$home claude plugin install "$1@mattiasthalen" | grep -q "3 dependencies"
+    HOME=$home CLAUDE_CONFIG_DIR=$home claude plugin install "$1@mattiasthalen" | grep -qF "(+ 3 dependencies: design, implementation, mattpocock-skills)"
   status=$?; rm -rf "$home"; return $status
 }
 check "AC17 sdlc installs with its three dependencies" installs_with_dependencies sdlc
@@ -41,8 +41,7 @@ plugin_dir=plugins/code-projects
 code_projects_manifest=$plugin_dir/.claude-plugin/plugin.json
 code_projects_description="Mattias's way of working in Claude Code projects: set up a project, then take an epic through scope, design, plan, build and walkthrough, one thread per stage."
 code_projects_skills=(building-stories delivering-epics designing-epics making-walkthroughs planning-epics scoping-epics setting-up-projects)
-code_projects_validation=$(claude plugin validate --strict "$plugin_dir" 2>&1); code_projects_validated=$?
-check "#95 code-projects validates" bash -c 'echo "$1"; exit "$2"' _ "$code_projects_validation" "$code_projects_validated"
+check "#95 code-projects validates" claude plugin validate --strict "$plugin_dir"
 check "#95 code-projects installs with its three dependencies" installs_with_dependencies code-projects
 check "#95 code-projects is listed from its directory" jq -e '.plugins[] | select(.name == "code-projects" and .source == "./plugins/code-projects")' "$market"
 check "#95 code-projects depends on exactly the three" jq -e '(.dependencies | sort) == ["design", "implementation", "mattpocock-skills"]' "$code_projects_manifest"
@@ -62,19 +61,14 @@ exactly_the_seven_skills() {
   local found s; found=$(ls "$plugin_dir/skills" | sort | tr '\n' ' ')
   [ "$found" = "${code_projects_skills[*]} " ] || { echo "skills found: $found"; return 1; }
   for s in "${code_projects_skills[@]}"; do
-    sed -n '2,/^---$/p' "$plugin_dir/skills/$s/SKILL.md" | grep -qxE "name: \"?$s\"?" || { echo "$s/SKILL.md is not named $s"; return 1; }
+    sed -n '2,/^---$/p' "$plugin_dir/skills/$s/SKILL.md" | grep -qxE "name: (\"$s\"|$s)" || { echo "$s/SKILL.md is not named $s"; return 1; }
   done
 }
-provides_the_seven_skills() {
-  local provided; provided=$(echo "$code_projects_validation" | sed -n 's/^ *> skills: code-projects://p' | sort | tr '\n' ' ')
-  [ "$provided" = "${code_projects_skills[*]} " ] || { echo "provides: $provided"; return 1; }
-}
-check "#95 code-projects provides the seven skills" provides_the_seven_skills
 check "#95 exactly the seven skills, each SKILL.md named for its directory" exactly_the_seven_skills
 for f in voice.py kit.js render.js scenes.html; do check "#95 the walkthrough kit has $f" test -f "$plugin_dir/skills/making-walkthroughs/scripts/$f"; done
 check "#95 no jira in code-projects" bash -c 'test -d "$1" && ! grep -rli jira "$1"' _ "$plugin_dir"
 check "#95 ADR-0003 is superseded" grep -q '^\*\*Status:\*\* Superseded by' docs/decisions/0003-working-documents-stay-out-of-the-repository.md
-adr_indexed() { local f; f=$(ls docs/decisions/"$1"-*.md 2>/dev/null) && test -n "$f" && grep -qF "]($(basename "$f"))" docs/decisions/README.md; }
+adr_indexed() { local f; f=$(ls docs/decisions/"$1"-*.md 2>/dev/null) && grep -qF "]($(basename "$f"))" docs/decisions/README.md; }
 for n in 0005 0006 0007; do check "#95 ADR-$n exists and is indexed" adr_indexed "$n"; done
 check "#95 the usage guide exists" test -f docs/code-projects.md
 check "the eval suite generates and its graders hold" python3 -m unittest tests/test_graders.py

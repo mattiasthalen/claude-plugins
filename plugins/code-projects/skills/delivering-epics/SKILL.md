@@ -48,7 +48,7 @@ Scope and design threads may also ask for a walkthrough of a story or a design, 
 
 ## Stack
 
-The epic is one PR stack: each story's branch is based on the story below it, the first on main. A fix on a lower story reopens the resolved build threads above it; each rebases on its base and its walkthrough is re-run.
+The epic is one PR stack: each story's branch is based on the story below it, the first on main. A fix on a lower story reopens the build threads above it, resolved or still running, from the bottom up: the coordinator wakes the one directly above, which rebases on its base and reports once pushed, then the next; each walkthrough is re-run.
 
 ## Ready
 

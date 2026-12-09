@@ -25,7 +25,7 @@ The plugin has seven skills, each shown as `code-projects:<skill>`:
 
    The install reports `(+ 3 dependencies: design, implementation, mattpocock-skills)`. Then remove any account-skill copies of the old stage skills (`developing-features`, `scoping-features`, `designing-features`, `planning-slices`, `building-slices`, `walking-through-changes`), so no session loads one (A10).
 
-2. In the project, ask the coordinator for a `Set up project` thread; the thread loads `setting-up-projects`. Answer its questions for each *project setting* and any *project rules*, one at a time. It proposes one block for the project instructions, starting with the pointer line:
+2. In the project, ask the coordinator for a `Set up project` thread; the thread loads `setting-up-projects`. Answer its questions for each *project setting* and any *project rules*, one at a time. It proposes one block for the project instructions, under a `## Delivering epics` heading, with the pointer line first:
 
    ```
    Coordinator: load `code-projects:delivering-epics` when coordinating stage work
@@ -46,7 +46,7 @@ The plugin has seven skills, each shown as `code-projects:<skill>`:
 
 ### Change a setting or add a project rule
 
-Ask the coordinator for a `Set up project` thread, or tell the coordinator the change directly; it writes the instructions on your yes. Settings: tracker, walkthrough (voice, language, speed), design system (name, where to find it, token snapshot), usage guide (landing path, title), narration (how much build threads post). Tag each rule with its stage (scope, design, plan, build, walkthrough, spike) or `all`; a rule that contradicts a skill step wins.
+Ask the coordinator for a `Set up project` thread, or tell the coordinator the change directly; it writes the instructions on your yes. Settings: tracker, walkthrough (voice, language, speed), design system (name, where to find it, token snapshot), usage guide (landing path, title), narration (how much build threads post). Tag each rule with a stage (scope, design, plan, build, walkthrough), `spike`, or `all`; a rule that contradicts a skill step wins.
 
 ### Use GitHub issues as the tracker
 
@@ -61,6 +61,7 @@ The design thread asks the coordinator for `Spike: <question>`. The spike answer
 Ask the coordinator for one. The input is a PR's body (or a teammate's PR description and diff), a story's epic draft, or a design's tree; the video lands in that stage's folder, a teammate's PR in `walkthrough/review/`. The kit is in the plugin's `skills/making-walkthroughs/scripts/`; the walkthrough thread copies it to its scratch folder, writes `script.json`, runs `voice.py`, fills `scenes.html` with the design system's tokens, `timeline.json` and one `scene()` per scene, then renders:
 
 ```sh
+mkdir -p out
 python voice.py script.json out/ --voice <voice> --lang <lang> --speed <speed>
 node render.js scenes.html out/
 ```
@@ -87,7 +88,8 @@ claude plugin update code-projects
 - **The coordinator doesn't load the map.** The pointer line is missing from the project instructions; run setup again (A11).
 - **A stage keeps asking for a setting.** It is unset; let the stage propose it and approve the coordinator's write, or add it through setup.
 - **`voice.py: error: the following arguments are required: --voice, --lang, --speed`.** The walkthrough setting is unset; the kit has no defaults. Set it.
-- **Text renders in the wrong font.** A font missing from `fonts/` beside `scenes.html` silently falls back; add the design system's font files.
+- **Text renders in the wrong font.** A font missing from `fonts/` beside `scenes.html` silently falls back; add the design system's font files to `fonts/` and point `scenes.html`'s `@font-face` rules at them.
+- **`design token --accent is unfilled in scenes.html`** (or another role, `--radius`, `--margin`). Fill it in `scenes.html`'s `:root` from the design-system setting.
 - **The install reports a missing dependency.** Check the marketplace is added and the upstream repository is reachable ([ADR-0002](decisions/0002-upstream-plugins-follow-their-default-branch-unpinned-and-uncopied.md), A6).
 - **An old skill copy loads.** Remove the account copy (A10).
 - **A leak reached a pushed branch.** It is permanent; tell the owner.

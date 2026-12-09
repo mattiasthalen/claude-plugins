@@ -2,9 +2,19 @@
 // build(g) draws into SVG group g and returns update(t, dur), t in seconds into the scene.
 const NS = "http://www.w3.org/2000/svg", W = 1920, H = 1080, CAPTION_BAND = 180, FADE = 0.3;
 const svg = document.querySelector("svg"), builds = {};
-// Radius and page margin come from the page's design-system tokens.
-const designToken = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const CARD_RADIUS = parseFloat(designToken("--radius")), PAGE_MARGIN = parseFloat(designToken("--margin"));
+// Every colour role, radius and page margin comes from the page's design-system tokens; an unfilled one fails loudly.
+const designToken = (name) => {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  if (!value) throw new Error(`design token ${name} is unfilled in scenes.html`);
+  return value;
+};
+// A length token may be in any CSS unit; the browser resolves it to px.
+const lengthInPx = (name) => {
+  const probe = document.createElement("i"); designToken(name);
+  probe.style.cssText = `position:absolute;width:var(${name})`; document.body.appendChild(probe);
+  const px = probe.getBoundingClientRect().width; probe.remove(); return px;
+};
+const CARD_RADIUS = lengthInPx("--radius"), PAGE_MARGIN = lengthInPx("--margin");
 const el = (tag, attrs, parent) => {
   const e = document.createElementNS(NS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -24,11 +34,15 @@ function isoWorld(blocks, rect = { x: 120, y: 160, w: W - 240, h: H - CAPTION_BA
   return (x, y, z = 0) => { const [u, v] = iso(x, y, z); return [ox + (u - u0) * s, oy + (v - v0) * s]; };
 }
 const poly = (pts) => pts.map(p => p.join(",")).join(" ");
-// A fill may be a colour role such as "var(--accent)"; shade() needs hex, so read it from computed style.
+// A fill may be a colour role such as "var(--accent)" in any CSS colour syntax; shade() needs hex,
+// so paint its computed style on one canvas pixel and read the sRGB bytes back.
+const pixel = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
 const colorAsHex = (color) => {
+  const role = color.match(/^var\((--[\w-]+)\)$/); if (role) designToken(role[1]);
   const probe = document.createElement("i"); probe.style.color = color; document.body.appendChild(probe);
-  const rgb = getComputedStyle(probe).color.match(/\d+/g).slice(0, 3); probe.remove();
-  return "#" + rgb.map(c => (+c).toString(16).padStart(2, "0")).join("");
+  pixel.clearRect(0, 0, 1, 1); pixel.fillStyle = getComputedStyle(probe).color; probe.remove();
+  pixel.fillRect(0, 0, 1, 1);
+  return "#" + [...pixel.getImageData(0, 0, 1, 1).data.slice(0, 3)].map(c => c.toString(16).padStart(2, "0")).join("");
 };
 const shade = (hex, f) => "#" + hex.slice(1).match(/../g).map(c =>
   Math.round(parseInt(c, 16) * f).toString(16).padStart(2, "0")).join("");
