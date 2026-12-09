@@ -1,0 +1,13 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "code-projects",
+  "version": "0.1.0",
+  "description": "Mattias's way of working in Claude Code projects: set up a project, then take an epic through scope, design, plan, build and walkthrough, one thread per stage.",
+  "author": {
+    "name": "Mattias Thalén",
+    "url": "https://github.com/mattiasthalen"
+  },
+  "repository": "https://github.com/mattiasthalen/claude-plugins",
+  "license": "MIT",
+  "dependencies": ["design", "implementation", "mattpocock-skills"]
+}

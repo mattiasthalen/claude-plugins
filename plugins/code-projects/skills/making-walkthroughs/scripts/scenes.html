@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+/* Fill every value from the design-system setting's token snapshot (or the default look the guide's design topic gives).
+   Fonts: the system's own files in fonts/ beside this page, one @font-face per weight used; a missing font silently falls back. */
+@font-face{font-family:"Text";font-weight:500;src:url("fonts/text-500.woff2")}
+@font-face{font-family:"Mono";font-weight:500;src:url("fonts/mono-500.woff2")}
+:root{--ink:;--paper:;--surface:;--accent:;--highlight:;--error:;--muted:;--mark:;--success:;--action:;--radius:;--margin:}
+body{margin:0;width:1920px;height:1080px;background:var(--paper);font-family:Text,sans-serif;overflow:hidden}
+svg{position:absolute;inset:0} text{white-space:pre}
+.label{font:500 24px Text;fill:var(--ink)} .title{font:500 64px Text;fill:var(--ink);letter-spacing:-0.03em}
+</style></head><body><svg width="1920" height="1080"></svg>
+<script>window.TIMELINE = /* paste out/timeline.json */;</script><script src="kit.js"></script><script>
+scene("s1", g => {
+  el("text", { x: MARGIN, y: 110, class: "title", text: "Order to history model" }, g);
+  const B = [{ x: 0, y: 0, w: 2, d: 2, h: 1, fill: "var(--accent)", label: "order" },
+             { x: 4, y: 0, w: 2, d: 2, h: 1.4, fill: "var(--mark)", label: "generator" }];
+  const P = isoWorld(B), bl = blocks(g, P, B), a1 = arrow(g, P, B[0], B[1]);
+  return t => { bl.forEach((b, i) => b.group.style.opacity = ramp(t, i * 0.5, 0.4)); a1(ramp(t, 1.5, 0.8)); };
+});
+</script></body></html>

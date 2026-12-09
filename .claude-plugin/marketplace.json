@@ -14,6 +14,12 @@
       "category": "workflow"
     },
     {
+      "name": "code-projects",
+      "source": "./plugins/code-projects",
+      "description": "Mattias's way of working in Claude Code projects: set up a project, then take an epic through scope, design, plan, build and walkthrough, one thread per stage.",
+      "category": "workflow"
+    },
+    {
       "name": "design",
       "source": {
         "source": "git-subdir",
