@@ -18,7 +18,7 @@ New work (features and chores) moves through five stages, each its own thread. R
 
 ## Project settings and rules
 
-- The project's instructions hold its **project settings** (tracker, walkthrough, design system, usage guide, narration) and its **Project rules**, each rule tagged with a stage or `all`. A `Set up project` thread writes them with `setting-up-projects`; ask the coordinator for one when they are missing.
+- The project's instructions hold its **project settings** (tracker, walkthrough, design system, usage guide, narration) and its **Project rules**, each rule tagged with a stage or `all`. A `Set up project` thread gathers them with `setting-up-projects` and the coordinator writes them on the owner's yes; ask the coordinator for one when they are missing.
 - Every stage: follow project rules tagged with your stage or all. A project rule that contradicts a step in a skill wins.
 - A stage needing an unset setting asks the owner for the value, then proposes adding it to the instructions via the coordinator. Never guess one.
 - Ticket types are epic, story, task and subtask; the tracker setting maps them to the tool.
@@ -38,7 +38,7 @@ New work (features and chores) moves through five stages, each its own thread. R
 
 ## Spikes
 
-Answer one design question. Report findings to the design thread, then resolve.
+Answer one design question, following project rules tagged `spike` or all. Report findings to the design thread, then resolve.
 
 ## Walkthrough
 

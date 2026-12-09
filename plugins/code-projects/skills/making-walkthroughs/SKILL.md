@@ -11,7 +11,7 @@ The viewer watches the walkthrough instead of reading what it shows: what change
 
 Each with its `.srt` and `.vtt` beside it, published as a page.
 
-**Settings.** Voice, language and speed come from the project's walkthrough setting; tokens, fonts, radius and page margin from its design-system setting. A walkthrough setting unset: ask the owner and propose adding it to the project instructions via the coordinator. No design system: read the claude-artifacts `guide` design topic and use its default look; guide unavailable: ask the owner.
+**Settings.** Voice, language and speed come from the project's walkthrough setting; tokens, fonts, radius and page margin from its design-system setting. Either setting unset: ask the owner and propose adding it to the project instructions via the coordinator. The owner says the project has no design system: read the claude-artifacts `guide` design topic and use its default look; guide unavailable: ask the owner.
 
 ## Steps
 
@@ -27,14 +27,16 @@ Each with its `.srt` and `.vtt` beside it, published as a page.
 ## Spoken script
 
 - Say names as a person would: "the order history model", never `order_history_v1`. Identifiers live on screen only.
-- No symbols in spoken text: write "then", "to", "per", never `->`, `/`, `_`, `~`. Round numbers aloud ("about seventy-one thousand rows"); exact figures go on screen.
+- No symbols in spoken text: write "then", "to", "per", never `->`, `/`, `_`, `~`.
+- Round numbers aloud ("about seventy-one thousand rows"); exact figures go on screen.
 - Captions show the spoken words, so they inherit these rules.
 
 ## Voice
 
-- Model: **Kokoro-82M** via `kokoro-onnx` (Apache-2.0, CPU, about 4x realtime on 4 CPUs). Prerequisites: `pip install kokoro-onnx soundfile`, weights `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx GitHub release in `/opt/kokoro/`. Piper sounds robotic at its 22 kHz medium voices; use it only as fallback.
+- Model: **Kokoro-82M** via `kokoro-onnx` (Apache-2.0, CPU, about 3x realtime). Prerequisites: `pip install kokoro-onnx soundfile`, weights `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx GitHub release in `/opt/kokoro/` (about 5 s on a fresh container). Piper sounds robotic at its 22 kHz medium voices; use it only as fallback.
 - **Pronunciation**, when the language is English: espeak is context-blind. `voice.py` fixes "typed" (/taipd/, want /taipt/) and "CI" ("sigh", want "see eye"). Watch for "lives" as a verb, "read" in the past tense (said /riːd/: rephrase), a lone "a", and heteronyms read and lead. Fix in `FIXES` (phonemes) or `WORDS` (spelling), or rephrase when that is simpler.
 - A new misread, or any kit fix, goes back into this skill's `scripts/` in a plugin PR (version bump, eval task); never rewrite the kit from scratch.
+- `voice.py` synthesizes all scenes in one process: Kokoro runs about 4x realtime on 4 CPUs, so 2 minutes of voice takes about 30 s.
 - `voice.py` puts 0.6 s of silence between scenes, 0.3 s between sentences, and masters to `loudnorm=I=-16:TP=-1.5`, 48 kHz. Never peak-normalize to 0 dB.
 
 ## Diagrams and layout
@@ -42,8 +44,8 @@ Each with its `.srt` and `.vtt` beside it, published as a page.
 - A diagram earns its place by showing a relation the narration names. **Isometric by default**: one world, one projection. Numbers, code and lists stay flat cards.
 - **Arrows** run on the ground between block footprints (the kit draws them orthogonal, with a ground-triangle head, drawn in as the narration names the relation). Space blocks at least one block-width apart.
 - **Labels** in screen space: above the back corner (the kit's default), centred on a top face that fits, or below the front corner `P(x+w, y+d)` (use this under a branch block); never crossing another block. Branches (fail paths, held files) are arrows to their own block, not floating text.
-- One focal element per scene. At most one side panel; code at most 8 lines, at least 24 px. Minimums (1920x1080): body 24 px, labels 18 px, contrast 4.5:1. One accent per scene, plus at most one highlight.
-- The bottom 180 px is the caption band; nothing else enters it. Captions: at most 2 lines, 42 characters a line. Scenes cross-fade (300 ms); no empty frames between scenes.
+- One focal element per scene; the eye lands there first. At most one side panel; code at most 8 lines, at least 24 px. Minimums (1920x1080): body 24 px, labels 18 px, contrast 4.5:1. One accent per scene, plus at most one highlight.
+- Reserve the bottom 180 px for captions; nothing else enters it. Captions: at most 2 lines, 42 characters a line. Scenes cross-fade (300 ms); no empty frames between scenes.
 
 ## Review gate
 

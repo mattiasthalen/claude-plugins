@@ -1,18 +1,17 @@
-# usage: python voice.py script.json out/ --voice V --lang L --speed S
-#   -> out/voice.wav, out/timeline.json, out/captions.srt, out/captions.vtt
+# usage: python voice.py script.json out/ --voice V --lang L --speed S  -> out/voice.wav, out/timeline.json
 # script.json: [{"id":"s1","lines":["Sentence one.","Sentence two."]}, ...]
 # --voice, --lang and --speed come from the project's walkthrough setting; there are no defaults.
 import argparse, json, subprocess, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 from kokoro_onnx.tokenizer import Tokenizer
-ap = argparse.ArgumentParser()
-ap.add_argument("script"); ap.add_argument("out")
-ap.add_argument("--voice", required=True, help="Kokoro voice name")
-ap.add_argument("--lang", required=True, help="Kokoro language code")
-ap.add_argument("--speed", required=True, type=float)
-args = ap.parse_args()
+parser = argparse.ArgumentParser()
+parser.add_argument("script"); parser.add_argument("out")
+parser.add_argument("--voice", required=True, help="Kokoro voice name")
+parser.add_argument("--lang", required=True, help="Kokoro language code")
+parser.add_argument("--speed", required=True, type=float)
+args = parser.parse_args()
 LANG, VOICE, SPEED, SR = args.lang, args.voice, args.speed, 24000
-ENGLISH = LANG.lower().startswith("en")  # FIXES and WORDS are English misreads
+APPLY_ENGLISH_FIXES = LANG.lower().startswith("en")  # FIXES and WORDS are English misreads
 FIXES = {"tˈaɪpd": "tˈaɪpt"}  # phoneme fixes; add new misreads here
 WORDS = {"CI": "C I"}  # spelling fixes, applied before phonemizing
 k, tok = Kokoro("/opt/kokoro/kokoro-v1.0.onnx", "/opt/kokoro/voices-v1.0.bin"), Tokenizer()
@@ -22,9 +21,9 @@ audio, t, scenes, cues = [], 0.0, [], []
 for i, sc in enumerate(script):
     start = t
     for j, line in enumerate(sc["lines"]):
-        said = " ".join(WORDS.get(w, w) for w in line.split()) if ENGLISH else line
+        said = " ".join(WORDS.get(w, w) for w in line.split()) if APPLY_ENGLISH_FIXES else line
         ph = tok.phonemize(said, LANG)
-        for bad, good in (FIXES.items() if ENGLISH else ()):
+        for bad, good in (FIXES.items() if APPLY_ENGLISH_FIXES else ()):
             ph = ph.replace(bad, good)
         print(f"{sc['id']}: {ph}")  # read every line: fix misreads above
         a, _ = k.create(ph, voice=VOICE, speed=SPEED, lang=LANG, is_phonemes=True)

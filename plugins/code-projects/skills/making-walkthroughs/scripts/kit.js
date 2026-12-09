@@ -3,8 +3,8 @@
 const NS = "http://www.w3.org/2000/svg", W = 1920, H = 1080, CAPTION_BAND = 180, FADE = 0.3;
 const svg = document.querySelector("svg"), builds = {};
 // Radius and page margin come from the page's design-system tokens.
-const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const RADIUS = parseFloat(token("--radius")), MARGIN = parseFloat(token("--margin"));
+const designToken = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const CARD_RADIUS = parseFloat(designToken("--radius")), PAGE_MARGIN = parseFloat(designToken("--margin"));
 const el = (tag, attrs, parent) => {
   const e = document.createElementNS(NS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -25,7 +25,7 @@ function isoWorld(blocks, rect = { x: 120, y: 160, w: W - 240, h: H - CAPTION_BA
 }
 const poly = (pts) => pts.map(p => p.join(",")).join(" ");
 // A fill may be a colour role such as "var(--accent)"; shade() needs hex, so read it from computed style.
-const hex = (color) => {
+const colorAsHex = (color) => {
   const probe = document.createElement("i"); probe.style.color = color; document.body.appendChild(probe);
   const rgb = getComputedStyle(probe).color.match(/\d+/g).slice(0, 3); probe.remove();
   return "#" + rgb.map(c => (+c).toString(16).padStart(2, "0")).join("");
@@ -36,7 +36,7 @@ const shade = (hex, f) => "#" + hex.slice(1).match(/../g).map(c =>
 function blocks(g, P, list) {
   return [...list].sort((a, b) => Math.round(a.x + a.y + a.w + a.d) - Math.round(b.x + b.y + b.w + b.d))
     .map(b => {
-      const bg = el("g", {}, g), { x, y, w, d, h } = b, fill = hex(b.fill);
+      const bg = el("g", {}, g), { x, y, w, d, h } = b, fill = colorAsHex(b.fill);
       el("polygon", { points: poly([P(x + w, y, 0), P(x + w, y + d, 0), P(x + w, y + d, h), P(x + w, y, h)]), fill: shade(fill, 0.78) }, bg);
       el("polygon", { points: poly([P(x, y + d, 0), P(x + w, y + d, 0), P(x + w, y + d, h), P(x, y + d, h)]), fill: shade(fill, 0.88) }, bg);
       el("polygon", { points: poly([P(x, y, h), P(x + w, y, h), P(x + w, y + d, h), P(x, y + d, h)]), fill }, bg);
@@ -70,7 +70,7 @@ function arrow(g, P, a, b, { color = "var(--ink)", gap = 0.25 } = {}) {
   return (p) => { line.setAttribute("stroke-dashoffset", len * (1 - p)); head.style.opacity = p >= 1 ? 1 : 0; };
 }
 // Flat card for numbers, code and lists.
-function card(g, { x, y, w, h, fill = "var(--surface)" }) { return el("rect", { x, y, width: w, height: h, rx: RADIUS, fill }, g); }
+function card(g, { x, y, w, h, fill = "var(--surface)" }) { return el("rect", { x, y, width: w, height: h, rx: CARD_RADIUS, fill }, g); }
 function scene(id, build) { builds[id] = build; }
 let updates;
 function init() {

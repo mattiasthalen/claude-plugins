@@ -11,7 +11,7 @@ svg{position:absolute;inset:0} text{white-space:pre}
 </style></head><body><svg width="1920" height="1080"></svg>
 <script>window.TIMELINE = /* paste out/timeline.json */;</script><script src="kit.js"></script><script>
 scene("s1", g => {
-  el("text", { x: MARGIN, y: 110, class: "title", text: "Order to history model" }, g);
+  el("text", { x: PAGE_MARGIN, y: 110, class: "title", text: "Order to history model" }, g);
   const B = [{ x: 0, y: 0, w: 2, d: 2, h: 1, fill: "var(--accent)", label: "order" },
              { x: 4, y: 0, w: 2, d: 2, h: 1.4, fill: "var(--mark)", label: "generator" }];
   const P = isoWorld(B), bl = blocks(g, P, B), a1 = arrow(g, P, B[0], B[1]);
