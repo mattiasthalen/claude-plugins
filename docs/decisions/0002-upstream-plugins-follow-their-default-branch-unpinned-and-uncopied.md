@@ -1,6 +1,6 @@
 # ADR-0002 — Upstream plugins follow their default branch, unpinned and uncopied
 
-**Status:** Accepted (2026-11-10)
+**Status:** Superseded by [ADR-0008](0008-code-projects-declares-its-upstream-plugins-unpinned-and-uncopied.md) (2026-12-09)
 
 ## Context
 

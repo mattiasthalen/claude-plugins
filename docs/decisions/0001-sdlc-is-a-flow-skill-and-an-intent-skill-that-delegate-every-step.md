@@ -1,6 +1,6 @@
 # ADR-0001 — sdlc is a flow skill and an intent skill that delegate every step
 
-**Status:** Accepted (2026-11-10)
+**Status:** Superseded by [ADR-0004](0004-code-projects-replaces-sdlc.md) and [ADR-0006](0006-skill-lines-are-earned-after-delivery.md) (2026-12-09)
 
 ## Context
 

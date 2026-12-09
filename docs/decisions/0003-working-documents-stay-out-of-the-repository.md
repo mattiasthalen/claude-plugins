@@ -1,6 +1,6 @@
 # ADR-0003 — Working documents stay out of the repository; only ADRs, assumptions and the lexicon are committed
 
-**Status:** Accepted (2026-11-10)
+**Status:** Superseded by [ADR-0007](0007-working-documents-live-in-the-projects-shared-files.md) (2026-12-09)
 
 ## Context
 
