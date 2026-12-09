@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# The repository's shape: the marketplace; nothing of the old sdlc;
-# code-projects' manifest, seven skills and walkthrough kit, and the records that explain it.
+# The repository's shape once code-projects is the marketplace's one flow: the marketplace and its
+# rename from sdlc; code-projects' manifest, seven skills and walkthrough kit; no trace of sdlc in
+# the plugins, evals, CI, README or ignore rules; and the records that explain it. ADR bodies and the
+# assumptions' Measured lines keep their history, so only ADR status lines are read.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 failed=0
@@ -57,4 +59,31 @@ check "#95 ADR-0003 is superseded" grep -q '^\*\*Status:\*\* Superseded by' docs
 adr_indexed() { local f; f=$(ls docs/decisions/"$1"-*.md 2>/dev/null) && grep -qF "]($(basename "$f"))" docs/decisions/README.md; }
 for n in 0005 0006 0007; do check "#95 ADR-$n exists and is indexed" adr_indexed "$n"; done
 check "#95 the usage guide exists" test -f docs/code-projects.md
+check "#98 no sdlc plugin" test ! -e plugins/sdlc
+check "#98 no sdlc eval suite" test ! -e evals/sdlc
+check "#98 no grader tests" test ! -e tests/test_graders.py
+check "#98 no sdlc marketplace entry" jq -e '[.plugins[] | select(.name == "sdlc")] | length == 0' "$market"
+check "#98 sdlc installs are renamed to code-projects" jq -e '.renames == {"sdlc": "code-projects"}' "$market"
+check "#98 mattpocock-skills' description names code-projects" \
+  jq -e '.plugins[] | select(.name == "mattpocock-skills" and (.description | contains("code-projects")))' "$market"
+never_names_sdlc() { test -f "$1" && ! grep -niH sdlc "$1"; }
+for f in README.md .github/workflows/* .gitignore evals/README.md evals/fetch-deps.sh; do
+  check "#98 $f never names sdlc" never_names_sdlc "$f"
+done
+check "#98 every suite's generated cases are ignored" grep -qxF 'evals/*/cases/' .gitignore
+check "#98 CI does not generate eval cases" bash -c '! grep -H "Generate the eval cases" .github/workflows/*'
+check "#98 README installs code-projects" grep -qxF 'claude plugin install code-projects@mattiasthalen' README.md
+check "#98 evals/README.md has no sdlc suite section" bash -c 'test -f evals/README.md && ! grep -n "The sdlc suite" evals/README.md'
+status_line() { grep -m1 '^\*\*Status:\*\*' docs/decisions/"$1"-*.md; }
+status_is() { local line; line=$(status_line "$1") && grep -qE "$2" <<<"$line" || { echo "status: $line"; return 1; }; }
+adr_ref() { printf '\\[?ADR-%s\\]?(\\([^)]*\\))?' "$1"; }
+check "#98 ADR-0001 is superseded by ADR-0004 and ADR-0006" \
+  status_is 0001 "^\*\*Status:\*\* Superseded by $(adr_ref 0004) and $(adr_ref 0006) \([0-9]{4}-[0-9]{2}-[0-9]{2}\)$"
+check "#98 ADR-0002 is superseded by ADR-0008" \
+  status_is 0002 "^\*\*Status:\*\* Superseded by $(adr_ref 0008) \([0-9]{4}-[0-9]{2}-[0-9]{2}\)$"
+for n in 0004 0008; do check "#98 ADR-$n exists and is indexed" indexed "$n"; done
+check "#98 the lexicon has no small change" bash -c 'test -f docs/lexicon.md && ! grep -n "^\*\*small change\*\*" docs/lexicon.md'
+check "#98 assumptions A1, A2, A5, A7 and A8 are retired" bash -c 'test -f docs/assumptions.md && ! grep -nE "^\| ?A(1|2|5|7|8) ?\|" docs/assumptions.md'
+check "#98 assumptions do not cite the grader tests" bash -c 'test -f docs/assumptions.md && ! grep -n "tests/test_graders.py" docs/assumptions.md'
+check "#98 the usage guide moves sdlc installs over" grep -qF 'Existing sdlc installs move over via the marketplace rename.' docs/code-projects.md
 exit $failed
