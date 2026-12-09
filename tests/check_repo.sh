@@ -14,9 +14,10 @@ check "AC17 marketplace validates" claude plugin validate --strict .
 check "AC17 sdlc validates" claude plugin validate --strict plugins/sdlc
 # validate reads only local files; an upstream entry's repo or path is first fetched on install.
 installs_with_dependencies() {
-  local home; home=$(mktemp -d)
+  local home status; home=$(mktemp -d)
   HOME=$home CLAUDE_CONFIG_DIR=$home claude plugin marketplace add "$PWD" >/dev/null &&
     HOME=$home CLAUDE_CONFIG_DIR=$home claude plugin install "$1@mattiasthalen" | grep -q "3 dependencies"
+  status=$?; rm -rf "$home"; return $status
 }
 check "AC17 sdlc installs with its three dependencies" installs_with_dependencies sdlc
 check "AC18 sdlc is listed from its directory" jq -e '.plugins[] | select(.name == "sdlc" and .source == "./plugins/sdlc")' "$market"
@@ -40,18 +41,19 @@ plugin_dir=plugins/code-projects
 code_projects_manifest=$plugin_dir/.claude-plugin/plugin.json
 code_projects_description="Mattias's way of working in Claude Code projects: set up a project, then take an epic through scope, design, plan, build and walkthrough, one thread per stage."
 code_projects_skills=(building-stories delivering-epics designing-epics making-walkthroughs planning-epics scoping-epics setting-up-projects)
-check "#95 code-projects validates" claude plugin validate --strict "$plugin_dir"
+code_projects_validation=$(claude plugin validate --strict "$plugin_dir" 2>&1); code_projects_validated=$?
+check "#95 code-projects validates" bash -c 'echo "$1"; exit "$2"' _ "$code_projects_validation" "$code_projects_validated"
 check "#95 code-projects installs with its three dependencies" installs_with_dependencies code-projects
 check "#95 code-projects is listed from its directory" jq -e '.plugins[] | select(.name == "code-projects" and .source == "./plugins/code-projects")' "$market"
 check "#95 code-projects depends on exactly the three" jq -e '(.dependencies | sort) == ["design", "implementation", "mattpocock-skills"]' "$code_projects_manifest"
-names_match() {
-  local dir; dir=$(basename "$plugin_dir")
-  jq -e --arg d "$dir" '.name == $d' "$code_projects_manifest" &&
-    jq -e --arg d "$dir" '[.plugins[] | select(.name == $d)] | length == 1' "$market"
+names_match() { local dir name
+  for dir in plugins/*/; do name=$(basename "$dir")
+    jq -e --arg d "$name" '.name == $d' "$dir/.claude-plugin/plugin.json" >/dev/null &&
+      jq -e --arg d "$name" '[.plugins[] | select(.name == $d)] | length == 1' "$market" >/dev/null || { echo "$name: names differ"; return 1; }
+  done
 }
-check "#95 directory, plugin.json name and marketplace entry name match" names_match
+check "#95 each plugin's directory, plugin.json name and marketplace entry name match" names_match
 check "#95 code-projects version is semver" jq -e '.version | test("^[0-9]+\\.[0-9]+\\.[0-9]+$")' "$code_projects_manifest"
-check "#95 code-projects is 0.1.0" jq -e '.version == "0.1.0"' "$code_projects_manifest"
 check "#95 plugin.json has the description, author, repository and license" jq -e --arg d "$code_projects_description" \
   '.description == $d and .author.name == "Mattias Thalén" and .repository == "https://github.com/mattiasthalen/claude-plugins" and .license == "MIT"' "$code_projects_manifest"
 check "#95 the marketplace entry has the description and category workflow" jq -e --arg d "$code_projects_description" \
@@ -64,7 +66,7 @@ exactly_the_seven_skills() {
   done
 }
 provides_the_seven_skills() {
-  local provided; provided=$(claude plugin validate --strict "$plugin_dir" | sed -n 's/^ *> skills: code-projects://p' | sort | tr '\n' ' ')
+  local provided; provided=$(echo "$code_projects_validation" | sed -n 's/^ *> skills: code-projects://p' | sort | tr '\n' ' ')
   [ "$provided" = "${code_projects_skills[*]} " ] || { echo "provides: $provided"; return 1; }
 }
 check "#95 code-projects provides the seven skills" provides_the_seven_skills

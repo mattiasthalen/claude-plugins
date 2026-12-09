@@ -11,9 +11,9 @@ parser.add_argument("--lang", required=True, help="Kokoro language code")
 parser.add_argument("--speed", required=True, type=float)
 args = parser.parse_args()
 LANG, VOICE, SPEED, SR = args.lang, args.voice, args.speed, 24000
-APPLY_ENGLISH_FIXES = LANG.lower().startswith("en")  # FIXES and WORDS are English misreads
 FIXES = {"tˈaɪpd": "tˈaɪpt"}  # phoneme fixes; add new misreads here
 WORDS = {"CI": "C I"}  # spelling fixes, applied before phonemizing
+if not LANG.lower().startswith("en"): FIXES, WORDS = {}, {}  # both hold English misreads
 k, tok = Kokoro("/opt/kokoro/kokoro-v1.0.onnx", "/opt/kokoro/voices-v1.0.bin"), Tokenizer()
 script, out = json.load(open(args.script)), args.out
 gap = lambda s: np.zeros(int(SR * s), dtype=np.float32)
@@ -21,9 +21,9 @@ audio, t, scenes, cues = [], 0.0, [], []
 for i, sc in enumerate(script):
     start = t
     for j, line in enumerate(sc["lines"]):
-        said = " ".join(WORDS.get(w, w) for w in line.split()) if APPLY_ENGLISH_FIXES else line
+        said = " ".join(WORDS.get(w, w) for w in line.split())
         ph = tok.phonemize(said, LANG)
-        for bad, good in (FIXES.items() if APPLY_ENGLISH_FIXES else ()):
+        for bad, good in FIXES.items():
             ph = ph.replace(bad, good)
         print(f"{sc['id']}: {ph}")  # read every line: fix misreads above
         a, _ = k.create(ph, voice=VOICE, speed=SPEED, lang=LANG, is_phonemes=True)
