@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The repository's shape after the rebuild: marketplace, sdlc's manifest and skills, nothing of the old sdlc.
+# The repository's shape: the marketplace; sdlc's manifest and skills, nothing of the old sdlc;
+# code-projects' manifest, seven skills and walkthrough kit, and the records that explain it.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 failed=0
@@ -15,9 +16,9 @@ check "AC17 sdlc validates" claude plugin validate --strict plugins/sdlc
 installs_with_dependencies() {
   local home; home=$(mktemp -d)
   HOME=$home CLAUDE_CONFIG_DIR=$home claude plugin marketplace add "$PWD" >/dev/null &&
-    HOME=$home CLAUDE_CONFIG_DIR=$home claude plugin install sdlc@mattiasthalen | grep -q "3 dependencies"
+    HOME=$home CLAUDE_CONFIG_DIR=$home claude plugin install "$1@mattiasthalen" | grep -q "3 dependencies"
 }
-check "AC17 sdlc installs with its three dependencies" installs_with_dependencies
+check "AC17 sdlc installs with its three dependencies" installs_with_dependencies sdlc
 check "AC18 sdlc is listed from its directory" jq -e '.plugins[] | select(.name == "sdlc" and .source == "./plugins/sdlc")' "$market"
 for p in design implementation mattpocock-skills; do check "AC18 $p is listed unpinned" listed_unpinned "$p"; done
 check "AC18 sdlc depends on all three" jq -e '(.dependencies | sort) == ["design", "implementation", "mattpocock-skills"]' "$manifest"
@@ -35,5 +36,39 @@ check "AC19 no vendor-refresh workflow" test ! -e .github/workflows/vendor-refre
 check "#62 ablation starts with one run" grep -qE -- "--runs 1\b" evals/README.md
 check "#62 a judged line starts with two runs" grep -qE -- "--runs 2\b" evals/README.md
 check "#63 CLAUDE.md has no writing-for-agents line" bash -c 'test -f CLAUDE.md && ! grep -q writing-for-agents CLAUDE.md'
+cp=plugins/code-projects
+cp_manifest=$cp/.claude-plugin/plugin.json
+cp_description="Mattias's way of working in Claude Code projects: set up a project, then take an epic through scope, design, plan, build and walkthrough, one thread per stage."
+cp_skills=(building-stories delivering-epics designing-epics making-walkthroughs planning-epics scoping-epics setting-up-projects)
+check "#95 code-projects validates" claude plugin validate --strict "$cp"
+check "#95 code-projects installs with its three dependencies" installs_with_dependencies code-projects
+check "#95 code-projects is listed from its directory" jq -e '.plugins[] | select(.name == "code-projects" and .source == "./plugins/code-projects")' "$market"
+check "#95 code-projects depends on exactly the three" jq -e '(.dependencies | sort) == ["design", "implementation", "mattpocock-skills"]' "$cp_manifest"
+names_match() {
+  local dir; dir=$(basename "$cp")
+  jq -e --arg d "$dir" '.name == $d' "$cp_manifest" &&
+    jq -e --arg d "$dir" '[.plugins[] | select(.name == $d)] | length == 1' "$market"
+}
+check "#95 directory, plugin.json name and marketplace entry name match" names_match
+check "#95 code-projects version is semver" jq -e '.version | test("^[0-9]+\\.[0-9]+\\.[0-9]+$")' "$cp_manifest"
+check "#95 code-projects is 0.1.0" jq -e '.version == "0.1.0"' "$cp_manifest"
+check "#95 plugin.json has the description, author, repository and license" jq -e --arg d "$cp_description" \
+  '.description == $d and .author.name == "Mattias Thalén" and .repository == "https://github.com/mattiasthalen/claude-plugins" and .license == "MIT"' "$cp_manifest"
+check "#95 the marketplace entry has the description and category workflow" jq -e --arg d "$cp_description" \
+  '.plugins[] | select(.name == "code-projects" and .description == $d and .category == "workflow")' "$market"
+exactly_the_seven_skills() {
+  local found s; found=$(ls "$cp/skills" | sort | tr '\n' ' ')
+  [ "$found" = "${cp_skills[*]} " ] || { echo "skills found: $found"; return 1; }
+  for s in "${cp_skills[@]}"; do
+    sed -n '2,/^---$/p' "$cp/skills/$s/SKILL.md" | grep -qx "name: $s" || { echo "$s/SKILL.md is not named $s"; return 1; }
+  done
+}
+check "#95 exactly the seven skills, each SKILL.md named for its directory" exactly_the_seven_skills
+for f in voice.py kit.js render.js scenes.html; do check "#95 the walkthrough kit has $f" test -f "$cp/skills/making-walkthroughs/scripts/$f"; done
+check "#95 no jira in code-projects" bash -c 'test -d "$1" && ! grep -rli jira "$1"' _ "$cp"
+check "#95 ADR-0003 is superseded" grep -q '^\*\*Status:\*\* Superseded by' docs/decisions/0003-working-documents-stay-out-of-the-repository.md
+indexed() { local f; f=$(ls docs/decisions/"$1"-*.md 2>/dev/null) && test -n "$f" && grep -qF "]($(basename "$f"))" docs/decisions/README.md; }
+for n in 0005 0006 0007; do check "#95 ADR-$n exists and is indexed" indexed "$n"; done
+check "#95 the usage guide exists" test -f docs/code-projects.md
 check "the eval suite generates and its graders hold" python3 -m unittest tests/test_graders.py
 exit $failed
