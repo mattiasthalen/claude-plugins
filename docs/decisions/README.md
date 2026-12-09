@@ -9,6 +9,7 @@ Architecture decision records for this marketplace, in Michael Nygard's format. 
 | [0001](0001-sdlc-is-a-flow-skill-and-an-intent-skill-that-delegate-every-step.md) | sdlc is a flow skill and an intent skill that delegate every step | Accepted |
 | [0002](0002-upstream-plugins-follow-their-default-branch-unpinned-and-uncopied.md) | Upstream plugins follow their default branch, unpinned and uncopied | Accepted |
 | [0003](0003-working-documents-stay-out-of-the-repository.md) | Working documents stay out of the repository; only ADRs, assumptions and the lexicon are committed | Accepted |
+| [0005](0005-projects-supply-their-own-settings-and-rules.md) | Projects supply their own settings and rules; the plugin names none | Accepted |
 
 ## Conventions
 
