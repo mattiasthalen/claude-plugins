@@ -12,7 +12,7 @@ claude plugin eval . --eval-dir evals/<plugin> --ablation none --trust-plugin --
   --allow-tools Write Edit Bash --model claude-opus-5-5 --judge-model claude-opus-5-5 -j 8
 ```
 
-Upstream's head can be ahead of the version an install runs (ADR-0002); compare the versions `fetch-deps.sh` prints with `claude plugin list`.
+Upstream's head can be ahead of the version an install runs (ADR-0008); compare the versions `fetch-deps.sh` prints with `claude plugin list`.
 
 One case: `--case <name>`. Several `--case` flags don't combine; run one per case. `--keep-temp` keeps each run's trace for reading.
 

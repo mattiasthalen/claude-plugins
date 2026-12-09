@@ -18,6 +18,6 @@ claude plugin install code-projects@mattiasthalen
 .claude-plugin/marketplace.json   one entry per plugin
 plugins/<name>/                   a local plugin
 docs/decisions/                   ADRs; docs/lexicon.md and docs/assumptions.md beside them
-evals/<plugin>/                   eval suites, e.g. evals/code-projects/, run in-session (evals/README.md)
+evals/<plugin>/                   eval suites, run in-session (evals/README.md); code-projects' is to come
 tests/check_repo.sh               the repository's shape; CI runs it
 ```

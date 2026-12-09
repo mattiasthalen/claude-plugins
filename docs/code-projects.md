@@ -23,7 +23,7 @@ The plugin has seven skills, each shown as `code-projects:<skill>`:
    claude plugin install code-projects@mattiasthalen
    ```
 
-   The install reports `(+ 3 dependencies: design, implementation, mattpocock-skills)`. Existing sdlc installs move over via the marketplace rename. Then remove any account-skill copies of the old stage skills (`developing-features`, `scoping-features`, `designing-features`, `planning-slices`, `building-slices`, `walking-through-changes`), so no session loads one (A10).
+   The install reports `(+ 3 dependencies: design, implementation, mattpocock-skills)`. Existing sdlc installs move over via the marketplace rename when the next session starts. Then remove any account-skill copies of the old stage skills (`developing-features`, `scoping-features`, `designing-features`, `planning-slices`, `building-slices`, `walking-through-changes`), so no session loads one (A10).
 
 2. In the project, ask the coordinator for a `Set up project` thread; the thread loads `setting-up-projects`. Answer its questions for each *project setting* and any *project rules*, one at a time. It proposes one block for the project instructions, under a `## Delivering epics` heading, with the pointer line first:
 
@@ -90,7 +90,7 @@ claude plugin update code-projects
 - **`voice.py: error: the following arguments are required: --voice, --lang, --speed`.** The walkthrough setting is unset; the kit has no defaults. Set it.
 - **Text renders in the wrong font.** A font missing from `fonts/` beside `scenes.html` silently falls back; add the design system's font files to `fonts/` and point `scenes.html`'s `@font-face` rules at them.
 - **`design token --accent is unfilled in scenes.html`** (or another role, `--radius`, `--margin`). Fill it in `scenes.html`'s `:root` from the design-system setting.
-- **The install reports a missing dependency.** Check the marketplace is added and the upstream repository is reachable ([ADR-0002](decisions/0002-upstream-plugins-follow-their-default-branch-unpinned-and-uncopied.md), A6).
+- **The install reports a missing dependency.** Check the marketplace is added and the upstream repository is reachable ([ADR-0008](decisions/0008-code-projects-declares-its-upstream-plugins-unpinned-and-uncopied.md), A6).
 - **An old skill copy loads.** Remove the account copy (A10).
 - **A leak reached a pushed branch.** It is permanent; tell the owner.
 
