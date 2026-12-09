@@ -10,8 +10,6 @@ The words someone needs defined to talk about using or developing this marketpla
 
 **project setting** — A value the project supplies in its instructions, such as its tracker, walkthrough voice or design system. Distinct from Claude Code's settings files, which configure the harness.
 
-**small change** — A change the requester has called small, in their own words. It skips the intent and design steps and starts at tests first. Only the requester makes a change small; the flow never proposes or asks it.
-
 **stage** — One of the flow's five phases (scope, design, plan, build, walkthrough). Distinct from a step, a numbered part of a stage's skill.
 
 **story** — One independently shippable outcome of an *epic*. Two outcomes that cannot ship without each other are one story.
