@@ -60,7 +60,7 @@ exactly_the_seven_skills() {
   local found s; found=$(ls "$cp/skills" | sort | tr '\n' ' ')
   [ "$found" = "${cp_skills[*]} " ] || { echo "skills found: $found"; return 1; }
   for s in "${cp_skills[@]}"; do
-    sed -n '2,/^---$/p' "$cp/skills/$s/SKILL.md" | grep -qx "name: $s" || { echo "$s/SKILL.md is not named $s"; return 1; }
+    sed -n '2,/^---$/p' "$cp/skills/$s/SKILL.md" | grep -qxE "name: \"?$s\"?" || { echo "$s/SKILL.md is not named $s"; return 1; }
   done
 }
 check "#95 exactly the seven skills, each SKILL.md named for its directory" exactly_the_seven_skills
