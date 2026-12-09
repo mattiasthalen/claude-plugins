@@ -18,6 +18,7 @@ What this marketplace's designs rest on without having verified, each with how y
 - 2026-11-10, CLI 2.1.322, read from the bundle: a `regex` grader compiles as `new RegExp(pattern, flags)` with `flags` defaulting to empty, and a `tool_used` grader's `input_match` compiles with no flags. Neither uses `u`; patterns are still checked under `u`, which accepts a subset of what the runner accepts.
 - 2026-11-10, CLI 2.1.322, read from the bundle: a `tool_used` grader's `input_match` is tested against `JSON.stringify(input)`, compact. A `regex` grader on `trace` is tested against `trace.map(JSON.stringify).join("\n")`, one whole stream-json event per line, so a pattern anchored with `^`, `$` or the `m` flag sees the event, not a bare `tool_use` block.
 - 2026-11-10, CLI 2.1.322: `claude plugin install sdlc@mattiasthalen` in a fresh config installs sdlc plus its three dependencies, and `claude plugin validate` alone does not fetch upstream sources (a wrong upstream `path` passes validate and fails install).
+- 2026-12-09, CLI 2.1.322 and 2.1.340: `validate --strict` accepts a top-level `renames` and fails one whose target has no entry. With `renames: {"sdlc": "code-projects"}`, an installed sdlc stays enabled through new sessions until `claude plugin marketplace update` runs; the next CLI read then enables code-projects in its place, and its dependencies stay installed.
 
 From the ship-flow eval spike, Claude Code on Linux cloud, `claude-opus-5-5`, 2026-11-10:
 

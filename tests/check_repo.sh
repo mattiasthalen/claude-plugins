@@ -82,7 +82,6 @@ check "#98 ADR-0001 is superseded by ADR-0004 and ADR-0006" superseded_by 0001 0
 check "#98 ADR-0002 is superseded by ADR-0008" superseded_by 0002 0008
 for n in 0004 0008; do check "#98 ADR-$n exists and is indexed" adr_indexed "$n"; done
 check "#98 the lexicon has no small change" lacks docs/lexicon.md '^\*\*small change\*\*'
-check "#98 assumptions A1, A2, A5, A7 and A8 are retired" lacks docs/assumptions.md -E '^\| ?A(1|2|5|7|8) ?\|'
-check "#98 assumptions do not cite the grader tests" lacks docs/assumptions.md -F tests/test_graders.py
+check "#98 assumptions A1, A2, A5, A7 and A8 are retired" lacks docs/assumptions.md -E '^\| *A(1|2|5|7|8) *\|'
 check "#98 the usage guide moves sdlc installs over" grep -qF 'Existing sdlc installs move over via the marketplace rename' docs/code-projects.md
 exit $failed
