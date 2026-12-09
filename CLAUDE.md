@@ -7,4 +7,4 @@ Personal Claude Code plugin marketplace; `README.md` has the layout.
 - Run `tests/check_repo.sh` before committing; CI runs the same.
 - A skill change ships when it works; a following delivery earns or cuts its lines with eval cases, as `evals/README.md` describes (ADR-0006).
 - Every delivery that changes a skill files an eval task under its epic (ADR-0006).
-- Only ADRs, `docs/assumptions.md` and `docs/lexicon.md` are committed from a design; stories and briefs stay in the session scratchpad (ADR-0003).
+- Only ADRs, `docs/assumptions.md`, `docs/lexicon.md` and an epic's usage guide are committed from a design, each in the first story PR that needs it; working documents stay in the project's shared files (ADR-0007).
