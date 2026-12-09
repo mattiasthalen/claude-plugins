@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Checks out the plugins sdlc depends on into .eval-deps/, at their default branch,
-# as the marketplace follows them (ADR-0002). Re-run before an eval pass.
+# Checks out the plugins code-projects depends on into .eval-deps/, at their default branch,
+# as the marketplace follows them (ADR-0008). Re-run before an eval pass.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 deps="$root/.eval-deps"

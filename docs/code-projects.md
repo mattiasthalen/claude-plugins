@@ -23,7 +23,7 @@ The plugin has seven skills, each shown as `code-projects:<skill>`:
    claude plugin install code-projects@mattiasthalen
    ```
 
-   The install reports `(+ 3 dependencies: design, implementation, mattpocock-skills)`. Then remove any account-skill copies of the old stage skills (`developing-features`, `scoping-features`, `designing-features`, `planning-slices`, `building-slices`, `walking-through-changes`), so no session loads one (A10).
+   The install reports `(+ 3 dependencies: design, implementation, mattpocock-skills)`. Existing sdlc installs move over via the marketplace rename. Then remove any account-skill copies of the old stage skills (`developing-features`, `scoping-features`, `designing-features`, `planning-slices`, `building-slices`, `walking-through-changes`), so no session loads one (A10).
 
 2. In the project, ask the coordinator for a `Set up project` thread; the thread loads `setting-up-projects`. Answer its questions for each *project setting* and any *project rules*, one at a time. It proposes one block for the project instructions, under a `## Delivering epics` heading, with the pointer line first:
 
