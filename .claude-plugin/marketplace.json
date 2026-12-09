@@ -6,13 +6,8 @@
     "name": "Mattias Thalén",
     "url": "https://github.com/mattiasthalen"
   },
+  "renames": { "sdlc": "code-projects" },
   "plugins": [
-    {
-      "name": "sdlc",
-      "source": "./plugins/sdlc",
-      "description": "How a change ships: user stories, the design interview, tests first, build, review, proof, then the pull request on your go.",
-      "category": "workflow"
-    },
     {
       "name": "code-projects",
       "source": "./plugins/code-projects",
@@ -49,7 +44,7 @@
         "source": "github",
         "repo": "mattpocock/skills"
       },
-      "description": "Matt Pocock's engineering skills, of which sdlc uses pr and retro.",
+      "description": "Matt Pocock's engineering skills, of which code-projects uses pr and retro.",
       "author": { "name": "Matt Pocock" },
       "repository": "https://github.com/mattpocock/skills",
       "category": "development"
