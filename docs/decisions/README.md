@@ -6,12 +6,14 @@ Architecture decision records for this marketplace, in Michael Nygard's format. 
 
 | ADR | Title | Status |
 |-----|-------|--------|
-| [0001](0001-sdlc-is-a-flow-skill-and-an-intent-skill-that-delegate-every-step.md) | sdlc is a flow skill and an intent skill that delegate every step | Accepted |
-| [0002](0002-upstream-plugins-follow-their-default-branch-unpinned-and-uncopied.md) | Upstream plugins follow their default branch, unpinned and uncopied | Accepted |
+| [0001](0001-sdlc-is-a-flow-skill-and-an-intent-skill-that-delegate-every-step.md) | sdlc is a flow skill and an intent skill that delegate every step | Superseded by ADR-0004 and ADR-0006 |
+| [0002](0002-upstream-plugins-follow-their-default-branch-unpinned-and-uncopied.md) | Upstream plugins follow their default branch, unpinned and uncopied | Superseded by ADR-0008 |
 | [0003](0003-working-documents-stay-out-of-the-repository.md) | Working documents stay out of the repository; only ADRs, assumptions and the lexicon are committed | Superseded by ADR-0007 |
+| [0004](0004-code-projects-replaces-sdlc.md) | code-projects replaces sdlc | Accepted |
 | [0005](0005-projects-supply-their-own-settings-and-rules.md) | Projects supply their own settings and rules; the plugin names none | Accepted |
 | [0006](0006-skill-lines-are-earned-after-delivery.md) | Skill lines are earned after delivery | Accepted |
 | [0007](0007-working-documents-live-in-the-projects-shared-files.md) | Working documents live in the project's shared files; a change commits only lasting records | Accepted |
+| [0008](0008-code-projects-declares-its-upstream-plugins-unpinned-and-uncopied.md) | code-projects declares its upstream plugins, unpinned and uncopied | Accepted |
 
 ## Conventions
 
