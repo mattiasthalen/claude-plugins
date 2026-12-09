@@ -10,6 +10,7 @@ Architecture decision records for this marketplace, in Michael Nygard's format. 
 | [0002](0002-upstream-plugins-follow-their-default-branch-unpinned-and-uncopied.md) | Upstream plugins follow their default branch, unpinned and uncopied | Accepted |
 | [0003](0003-working-documents-stay-out-of-the-repository.md) | Working documents stay out of the repository; only ADRs, assumptions and the lexicon are committed | Accepted |
 | [0005](0005-projects-supply-their-own-settings-and-rules.md) | Projects supply their own settings and rules; the plugin names none | Accepted |
+| [0006](0006-skill-lines-are-earned-after-delivery.md) | Skill lines are earned after delivery | Accepted |
 
 ## Conventions
 
