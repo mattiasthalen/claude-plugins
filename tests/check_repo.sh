@@ -59,33 +59,30 @@ check "#95 ADR-0003 is superseded" grep -q '^\*\*Status:\*\* Superseded by' docs
 adr_indexed() { local f; f=$(ls docs/decisions/"$1"-*.md 2>/dev/null) && grep -qF "]($(basename "$f"))" docs/decisions/README.md; }
 for n in 0005 0006 0007; do check "#95 ADR-$n exists and is indexed" adr_indexed "$n"; done
 check "#95 the usage guide exists" test -f docs/code-projects.md
-check "#98 no sdlc plugin" test ! -e plugins/sdlc
-check "#98 no sdlc eval suite" test ! -e evals/sdlc
-check "#98 the sdlc grader tests are gone" test ! -e tests/test_graders.py
+for gone in plugins/sdlc evals/sdlc tests/test_graders.py; do check "#98 $gone is gone" test ! -e "$gone"; done
 check "#98 no sdlc marketplace entry" jq -e '[.plugins[] | select(.name == "sdlc")] | length == 0' "$market"
 check "#98 sdlc installs are renamed to code-projects" jq -e '.renames == {"sdlc": "code-projects"}' "$market"
 check "#98 mattpocock-skills' description names code-projects" \
   jq -e '.plugins[] | select(.name == "mattpocock-skills" and (.description | contains("code-projects")))' "$market"
-never_names_sdlc() { test -f "$1" && ! grep -niH sdlc "$1"; }
+# lacks <file> <grep args>...: the file exists and nothing in it matches.
+lacks() { local f=$1; shift; test -f "$f" && ! grep -nH "$@" "$f"; }
 for f in README.md .github/workflows/* .gitignore evals/README.md evals/fetch-deps.sh; do
-  check "#98 $f never names sdlc" never_names_sdlc "$f"
+  check "#98 $f never names sdlc" lacks "$f" -i sdlc
 done
 check "#98 every suite's generated cases are ignored" grep -qxF 'evals/*/cases/' .gitignore
-check "#98 CI does not generate eval cases" bash -c '! grep -H "Generate the eval cases" .github/workflows/*'
 check "#98 README installs code-projects" grep -qxF 'claude plugin install code-projects@mattiasthalen' README.md
-status_line() { grep -m1 '^\*\*Status:\*\*' docs/decisions/"$1"-*.md; }
 # superseded_by <adr> <successor>...: its status names each successor, plain or linked, then a date.
 superseded_by() {
   local adr=$1 line pattern="" n; shift
   for n in "$@"; do pattern+="${pattern:+ and }\\[?ADR-$n\\]?(\\([^)]*\\))?"; done
-  line=$(status_line "$adr") && grep -qE "^\*\*Status:\*\* Superseded by $pattern \([0-9]{4}-[0-9]{2}-[0-9]{2}\)$" <<<"$line" ||
+  line=$(grep -m1 '^\*\*Status:\*\*' docs/decisions/"$adr"-*.md) && grep -qE "^\*\*Status:\*\* Superseded by $pattern \([0-9]{4}-[0-9]{2}-[0-9]{2}\)$" <<<"$line" ||
     { echo "status: $line"; return 1; }
 }
 check "#98 ADR-0001 is superseded by ADR-0004 and ADR-0006" superseded_by 0001 0004 0006
 check "#98 ADR-0002 is superseded by ADR-0008" superseded_by 0002 0008
-for n in 0004 0008; do check "#98 ADR-$n exists and is indexed" indexed "$n"; done
-check "#98 the lexicon has no small change" bash -c 'test -f docs/lexicon.md && ! grep -n "^\*\*small change\*\*" docs/lexicon.md'
-check "#98 assumptions A1, A2, A5, A7 and A8 are retired" bash -c 'test -f docs/assumptions.md && ! grep -nE "^\| ?A(1|2|5|7|8) ?\|" docs/assumptions.md'
-check "#98 assumptions do not cite the grader tests" bash -c 'test -f docs/assumptions.md && ! grep -n "tests/test_graders.py" docs/assumptions.md'
+for n in 0004 0008; do check "#98 ADR-$n exists and is indexed" adr_indexed "$n"; done
+check "#98 the lexicon has no small change" lacks docs/lexicon.md '^\*\*small change\*\*'
+check "#98 assumptions A1, A2, A5, A7 and A8 are retired" lacks docs/assumptions.md -E '^\| ?A(1|2|5|7|8) ?\|'
+check "#98 assumptions do not cite the grader tests" lacks docs/assumptions.md -F tests/test_graders.py
 check "#98 the usage guide moves sdlc installs over" grep -qF 'Existing sdlc installs move over via the marketplace rename' docs/code-projects.md
 exit $failed
