@@ -1,6 +1,6 @@
 # Working with code-projects
 
-For whoever runs work through Claude Code projects with the `code-projects` plugin, and whoever maintains the plugin. It takes an *epic* from scope to merged pull requests, one thread per *stage*, in Claude Code projects only: a *coordinator*, the stage threads, shared project files (A9). The constraint that shapes everything else: every thread owns its artifacts, and a gap goes back to the stage that wrote it ([ADR-0009](decisions/0009-each-thread-owns-its-artifacts.md)); a build never settles a question about its brief itself. Start with [Set up a project](#set-up-a-project), then [Deliver an epic](#deliver-an-epic). Words in italics on first use are in the [lexicon](lexicon.md).
+For whoever runs work through Claude Code projects with the `code-projects` plugin, and whoever maintains the plugin. It takes an *epic* from scope to merged pull requests, one thread per *stage*, in Claude Code projects only: a *coordinator*, the stage threads, shared project files (A9). The constraint that shapes everything else: every thread owns its artifacts, and a gap goes back to the stage that wrote it ([ADR-0009](decisions/0009-each-thread-owns-its-artifacts.md)); a build never settles a question about its brief itself. Start with [Set up a project](#set-up-a-project-or-re-run-setup), then [Deliver an epic](#deliver-an-epic). Words in italics on first use are in the [lexicon](lexicon.md).
 
 ## When to reach for it
 
@@ -9,7 +9,7 @@ For whoever runs work through Claude Code projects with the `code-projects` plug
 | New work (a feature or a chore) in a Claude Code project | this flow: ask the coordinator to scope an epic |
 | Research, a bug analysis or a review | a single thread, outside the flow |
 | An open question in the middle of a design | a spike, which the design thread asks for |
-| A project's settings or rules to add or change | a `Set up project` thread |
+| A project's settings or rules to add or change, or a newer plugin installed | a `Set up project` thread |
 
 ## Before you start
 
@@ -22,21 +22,42 @@ claude plugin install code-projects@mattiasthalen
 
 The install reports `(+ 3 dependencies: design, implementation, mattpocock-skills)`. Existing sdlc installs move over via the marketplace rename once `claude plugin marketplace update mattiasthalen` has run (auto-update is off, A4); the next session loads code-projects. Then remove any account-skill copies of the old stage skills (`developing-features`, `scoping-features`, `designing-features`, `planning-slices`, `building-slices`, `walking-through-changes`; old sdlc names, not today's slices), so no session loads one (A10).
 
-Each project then needs its *project settings* and *project rules*: [Set up a project](#set-up-a-project).
+Each project then needs its *project settings* and *project rules*: [Set up a project](#set-up-a-project-or-re-run-setup).
 
 ## Using it
 
-### Set up a project
+### Set up a project, or re-run setup
+
+Setup leaves every rule that touches the stages with one source: a plugin skill or the project's block ([Where each rule lives](#where-each-rule-lives)).
 
 1. In the project, ask the coordinator for a `Set up project` thread; the thread loads `setting-up-projects`.
-2. Answer its questions, one at a time: each project setting, then any project rules ([Change a setting or add a project rule](#change-a-setting-or-add-a-project-rule) lists them).
-3. Read the block it proposes for the project instructions, under a `## Delivering epics` heading, with the pointer line first:
+2. If the thread says it can't see your preferences, paste them in. It reads them with the project instructions and project memory.
+3. Answer its questions, one at a time: each project setting, then any project rules ([Change a setting or add a project rule](#change-a-setting-or-add-a-project-rule) lists them).
+4. Read the proposal. First the whole block for the project instructions, under a `## Delivering epics` heading, with the pointer line and the version line first:
 
    ```
    Coordinator: load `code-projects:delivering-epics` when coordinating stage work
+   Set up with code-projects 0.4.0.
    ```
 
-4. Say yes. The coordinator writes the block; running setup again replaces it in place.
+   Then the sort: every line from your instructions, project memory and preferences that touches the stages, each with its source and its fate:
+
+   | Fate | Means |
+   |---|---|
+   | covered | an installed skill already does it; the proposal names the skill |
+   | moved | it becomes a project rule in the block; the proposal names the rule |
+   | kept | it stays where it is |
+
+   Memory lines whose rule moved into the block are listed under "also in memory"; they stay in memory. On a re-run, each rule already in the block is sorted too: one the installed plugin now covers is marked covered, naming the skill, and left out of the new block. Before you see the sort, a fresh reviewer subagent has checked it, and a fresh adversarial subagent each of its findings; only confirmed findings changed it.
+5. Say yes, once. The coordinator writes the block, replacing any earlier one in place, and removes the instruction lines covered or moved. Nothing asks you a second time. If you say no instead, nothing is written; tell the thread what to change and it proposes again.
+6. Remove the preference lines the thread lists; setup can't reach your preferences. Project memory stays as it is: setup never edits it, so lines under "also in memory" stay until a memory cleanup skill exists ([#112](https://github.com/mattiasthalen/claude-plugins/issues/112)).
+
+### Re-run setup after a plugin update
+
+The block's `Set up with code-projects <version>.` line records the plugin version it was set up with. After any thread resolves, the coordinator reads the installed version from the installed plugin's `plugin.json` and compares. When the installed version is newer, or the block has no version line, it nudges you to re-run setup, naming both versions. It nudges at most once an hour, judged from its own chat, so several threads resolving together bring one nudge. An installed version older than or equal to the block's brings none. The nudge never holds or delays a thread, and nothing is stored.
+
+1. Update the plugin ([Update the plugin](#update-the-plugin)).
+2. When the coordinator nudges, ask it for a `Set up project` thread and follow [Set up a project, or re-run setup](#set-up-a-project-or-re-run-setup). The new block records the installed version, and the nudges stop.
 
 ### Deliver an epic
 
@@ -163,13 +184,16 @@ Each thread owns its artifacts: briefs, design trees, plans, records, slice brie
 - The flow's map and shared rules live in the plugin (`delivering-epics`), so a plugin update reaches every project. The project's values live in its instructions, as project settings and project rules; the plugin names none ([ADR-0005](decisions/0005-projects-supply-their-own-settings-and-rules.md)).
 - Working documents live in the project's shared files (`scope/`, `design/`, `plan/`, `build/`, `walkthrough/<epic>/`) and are never committed. ADRs, the assumptions record, the lexicon and the usage guide are: each ADR, lexicon change and assumption in the first slice PR that needs it, each usage-guide section with the slice that ships what it describes ([ADR-0007](decisions/0007-working-documents-live-in-the-projects-shared-files.md), partly superseded by [ADR-0010](decisions/0010-an-epic-ships-as-a-stack-of-slices.md)).
 - A skill change ships when it works; file its eval task under the epic ([ADR-0006](decisions/0006-skill-lines-are-earned-after-delivery.md)). Bump `version` in `plugins/code-projects/.claude-plugin/plugin.json` on every plugin change (this repository's `CLAUDE.md`).
+- Each rule that touches the stages has one source after setup: a plugin skill or the project's block. Project memory and your preferences may still repeat a rule; setup lists those lines and never edits memory. Memory never wins over the block silently: a thread that finds project memory contradicting the block or a skill asks you which wins, and follows neither until you answer.
 - A new misread or any other kit fix goes into `skills/making-walkthroughs/scripts/` in a plugin PR, with the version bump and an eval task.
 
-See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees a merged stack possibly late, so the retro reminder may come late) A14 (`gh stack` runs only on your machine), A15 (merging the stack closes every merged slice's stories, to be probed when the first stack merges) and A16 (a thread can write a blocked-by relation).
+See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees a merged stack possibly late, so the retro reminder may come late) A14 (`gh stack` runs only on your machine), A15 (merging the stack closes every merged slice's stories, to be probed when the first stack merges), A16 (a thread can write a blocked-by relation), and the Measured line on where the installed plugin version is read, which the setup nudge rests on.
 
 ## When it fails
 
 - **The coordinator doesn't load the map.** The pointer line is missing from the project instructions; run setup again (A11).
+- **The coordinator keeps nudging to re-run setup.** The installed plugin is newer than the version on the block's `Set up with code-projects` line, or the block has no such line, as a block written before 0.4.0 does. Re-run setup ([Re-run setup after a plugin update](#re-run-setup-after-a-plugin-update)); the nudge comes at most once an hour until then.
+- **A thread asks which rule wins, memory or the block.** A line in project memory contradicts the block or a skill, usually a stale one setup listed under "also in memory". Answer it; the thread follows neither until you do. Remove the stale line from memory yourself; a cleanup skill comes with [#112](https://github.com/mattiasthalen/claude-plugins/issues/112).
 - **A stage keeps asking for a setting.** It is unset; let the stage propose it and approve the coordinator's write, or add it through setup.
 - **`voice.py: error: the following arguments are required: --voice, --lang, --speed`.** The walkthrough setting is unset; the kit has no defaults. Set it.
 - **Text renders in the wrong font.** A font missing from `fonts/` beside `scenes.html` silently falls back; add the design system's font files to `fonts/` and point `scenes.html`'s `@font-face` rules at them.
@@ -185,6 +209,7 @@ See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees
 ## It's working if
 
 - The project instructions hold one `## Delivering epics` block, its pointer line first.
+- After setup, no rule appears both in the block and in the instructions outside it.
 - Each stage thread reports to the coordinator and resolves, and the next stage's thread appears without you starting it.
 - Each slice has one draft PR on a branch `<epic-key>-<epic-topic>/slice-<n>`, whose body closes each of its stories and whose first Evidence bullet is its walkthrough page.
 - No `scope/`, `design/`, `plan/`, `build/` or `walkthrough/` file appears in a PR's diff.
