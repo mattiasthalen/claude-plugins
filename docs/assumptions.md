@@ -16,9 +16,9 @@ What this marketplace's designs rest on without having verified, each with how y
 | A14 | `gh stack` does not run in cloud threads, so threads sync a stack with `git rebase --onto`; the owner merges with `gh stack` on his machine. | code-projects / build | `gh stack` runs in a cloud thread. |
 | A15 | Merging the stack with `gh stack` closes the stories each merged slice PR's body names, although GitHub documents closing keywords only for PRs to the default branch (#104 closing #98 suggests yes). Probed when M-3's stack merges. | code-projects / tracker | A merged slice's stories stay open. |
 | A16 | A cloud thread can write a blocked-by relation (`POST issues/{n}/dependencies/blocked_by`); only the read is measured. | code-projects / scope | Scope's first write is refused. |
-| A17 | The claude.ai-synced code-projects copy follows the default branch and refreshes per session; `claude plugin update` on his machine does not reach it. | code-projects / claude.ai | A thread shows a version that differs from the default branch's plugin.json. |
+| A17 | The claude.ai-synced code-projects copy follows the default branch and refreshes per session (likely by the account marketplace's automatic sync, which is documented only for org sync); `claude plugin update` on his machine does not reach it. | code-projects / claude.ai | A thread shows a version that differs from the default branch's plugin.json. |
 | A18 | The coordinator gets a turn when a thread resolves, with the map loaded. | code-projects / coordinator | A thread resolves with a newer plugin installed and no nudge follows within the hour. |
-| A19 | A setup thread and the coordinator see the same installed version. | code-projects / claude.ai | Setup records a version the coordinator then reports as older. |
+| A19 | A setup thread and the coordinator see the same installed version. Threads get a fresh copy at start, so a stale coordinator is the likely failure, and it fails silent. | code-projects / claude.ai | A thread shows an installed version newer than the block's and no nudge follows its resolve within the hour (or setup records a version the coordinator reports as older). |
 
 ## Measured
 
@@ -29,6 +29,7 @@ What this marketplace's designs rest on without having verified, each with how y
 - 2026-12-09, code-projects 0.1.0 synced from claude.ai: the installed version is readable at `~/.claude/plugins/synced/<id>/code-projects/.claude-plugin/plugin.json` from the coordinator, and from `claude plugin list` in a thread.
 - 2026-12-09, `gh api repos/mattiasthalen/claude-plugins/issues/107/dependencies/blocked_by` returns `[]`: GitHub issue dependencies are reachable with `gh api`.
 - 2026-12-10: cloud threads have no GitHub GraphQL; a PR is marked ready with the REST `pulls/{n}/ccr/ready_for_review` route, not `gh pr ready`.
+- 2026-12-10, CLI 2.1.341: a thread reads the synced `plugin.json` directly; the coordinator's chat carries `created_at` on its messages, enough for the once-an-hour check.
 
 From the ship-flow eval spike, Claude Code on Linux cloud, `claude-opus-5-5`, 2026-11-10:
 
