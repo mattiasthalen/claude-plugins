@@ -28,8 +28,6 @@ Each project then needs its *project settings* and *project rules*: [Set up a pr
 
 ### Set up a project, or re-run setup
 
-Setup leaves each rule that touches the stages in one place: a plugin skill, the project's block, or, for a line it keeps, where it was ([Where each rule lives](#where-each-rule-lives)).
-
 1. In the project, ask the coordinator for a `Set up project` thread; the thread loads `setting-up-projects`.
 2. If the thread says it can't see your preferences, paste them in. It reads them with the project instructions and project memory.
 3. Answer its questions, one at a time: each project setting, then any project rules ([Change a setting or add a project rule](#change-a-setting-or-add-a-project-rule) lists them).
@@ -50,7 +48,7 @@ Setup leaves each rule that touches the stages in one place: a plugin skill, the
    | moved | it becomes a project rule in the block; the proposal names the rule |
    | kept | it stays where it is |
 
-   Memory lines whose rule moved into the block are listed under "also in memory"; they stay in memory. On a re-run, each rule already in the block is sorted too: one the installed plugin now covers is marked covered, naming the skill, and left out of the new block. Before you see the sort, a fresh reviewer subagent has checked it, and a separate fresh adversarial subagent has checked each of its findings; only confirmed findings changed it.
+   Memory lines whose rule moved into the block are listed under "also in memory". On a re-run, each rule already in the block is sorted too: one the installed plugin now covers is marked covered, naming the skill, and left out of the new block. Before you see the sort, fresh subagents have checked it, a reviewer and an adversarial check of each finding.
 5. Say yes, once. The coordinator writes the block, replacing any earlier one in place, and removes the instruction lines outside the block that are covered or moved. Nothing asks you a second time. If you say no instead, nothing is written; tell the thread what to change and it proposes again.
 6. Remove the preference lines the thread lists; setup can't reach your preferences. Project memory stays as it is: setup never edits it, so lines under "also in memory" stay until a memory cleanup skill exists ([#112](https://github.com/mattiasthalen/claude-plugins/issues/112)).
 
@@ -189,7 +187,7 @@ Each thread owns its artifacts: briefs, design trees, plans, records, slice brie
 - Each rule that touches the stages lives in one place after setup: a plugin skill, the project's block, or, for a line setup kept, where it was. Project memory and your preferences may still repeat a rule; setup lists those lines and never edits memory. Memory never wins over the block silently: a thread that finds project memory contradicting the block or a skill asks you which wins, and follows neither until you answer.
 - A new misread or any other kit fix goes into `skills/making-walkthroughs/scripts/` in a plugin PR, with the version bump and an eval task.
 
-See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees a merged stack possibly late, so the retro reminder may come late) A14 (`gh stack` runs only on your machine), A15 (merging the stack closes every merged slice's stories, to be probed when the first stack merges), A16 (a thread can write a blocked-by relation), and the Measured line on where the installed plugin version is read, which the setup nudge rests on.
+See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees a merged stack possibly late, so the retro reminder may come late) A14 (`gh stack` runs only on your machine), A15 (merging the stack closes every merged slice's stories, to be probed when the first stack merges), A16 (a thread can write a blocked-by relation), and the Measured line on where the installed plugin version is read, which the setup nudge rests on, and the measured path of the installed plugin version, which the setup nudge reads.
 
 ## When it fails
 
