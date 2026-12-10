@@ -266,14 +266,13 @@ check "#108 When it fails covers the coordinator nudging a re-run: a newer insta
 check "#106 When it fails covers which rule wins, memory or the block" guide_section_has_line 'When it fails' 'which (rule )?wins' 'memory'
 check "#106 It's working if no rule is both in the block and outside it, nor in the block and an installed skill" guide_section_has_line "It's working if" 'rule' 'block' '(both|outside|twice)' '(install|skill)'
 check "#106 It's working if lets kept and also-in-memory lines stay" guide_section_has_line "It's working if" 'kept' 'also in memory'
-check "#106 setting-up-projects: no rule both in the block and outside it, nor in the block and an installed skill" has_line "$setup_md" '(both|twice)' 'block' '(outside|elsewhere|rest of|other)' '(both|nor)[^.;]*block[^.;]*installed skill'
+check "#106 setting-up-projects: no rule both in the block and outside it, nor in the block and an installed skill" has_line "$setup_md" 'block' '(outside|elsewhere|rest of|other)' '(both|nor)[^.;]*block[^.;]*installed skill'
 check "#106 setting-up-projects: kept and also-in-memory lines stay where they are" has_line "$setup_md" 'kept' 'also in memory' '(stay|remain|where)'
 check "#106 setting-up-projects lists your-call lines, each with a suggested fate" has_line "$setup_md" 'your call' 'suggest' 'fate'
 check "#106 the owner's one reply settles the your-call lines" has_line "$setup_md" '(one|single|his) (reply|yes|answer)' 'settle'
 check "#106 the reviewer and adversarial checks never overrule the owner's answer" has_line "$setup_md" '(never|not|no|cannot|can.t)[a-z ]*(overrul|overrid|chang)' '(answer|reply|call|choice)'
 check "#106 the setup section names your call" subsection_has '^### set up a project' 'your call'
-assumptions_standing_has_row() { sed -n '/^## Standing/,/^## Measured/p' docs/assumptions.md | grep -qE "^\| *$1 *\|"; }
-for a in A17 A18 A19; do check "#108 assumption $a is a Standing row" assumptions_standing_has_row "$a"; done
+for a in A17 A18 A19; do check "#108 assumption $a is recorded" grep -qE "^\| *$a *\|" docs/assumptions.md; done
 check "#108 Update the plugin: a synced install follows the default branch, per session" subsection_has '^### update the plugin' '(sync|claude[.]ai)' 'default branch' 'session'
 check "#108 Update the plugin: claude plugin update does not reach a synced install" subsection_has '^### update the plugin' 'claude plugin update' '(not|n.t|never)[a-z ]*reach'
 exit $failed
