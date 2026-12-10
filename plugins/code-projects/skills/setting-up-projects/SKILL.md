@@ -3,7 +3,7 @@ name: "setting-up-projects"
 description: "Set up a project for delivering-epics: interview the owner for its project settings and project rules, propose the instructions block, and have the coordinator write it. Load in a Set up project thread, or when a project's settings or rules need adding or changing, or after a plugin update."
 ---
 
-Give a project what the stage skills need from it: its **project settings** and **project rules**, in its project instructions. The map and shared rules stay in the plugin (`delivering-epics`), so a plugin update reaches every project. After setup, no rule appears both in the block and in the instructions outside it, nor both in the block and in an installed skill; kept lines and "also in memory" lines may stay where they are. Thread title: `Set up project`. Run it again to change a setting or a rule, or after a plugin update.
+Give a project what the stage skills need from it: its **project settings** and **project rules**, in its project instructions. The map and shared rules stay in the plugin (`delivering-epics`), so a plugin update reaches every project. After setup, no rule appears both in the block and in the instructions outside it, nor both in the block and in an installed skill; kept lines, "also in memory" lines and a line the owner placed against the bar may stay where they are. Thread title: `Set up project`. Run it again to change a setting or a rule, or after a plugin update.
 
 ## Steps
 
@@ -14,12 +14,12 @@ Give a project what the stage skills need from it: its **project settings** and 
    - **moved** into the block; name the rule and its tag.
    - **kept** where it is; an uncovered block rule is kept in the block.
 
-   Mark each line whose fate only the owner can choose as "your call", with your suggested fate.
+   Mark each line no installed skill covers whose fate only the owner can choose as "your call", with your suggested fate, so every fate offered meets the bar.
 
    **Done:** every line has a fate.
 4. **Check the sort.** A fresh reviewer subagent gets the lines, their sources, the installed skills and the sort, not your reasoning, and reports findings. Each finding goes to its own fresh adversarial subagent, which confirms or refutes it. Only confirmed findings change the sort. **Done:** every finding is confirmed or refuted, and the sort holds the confirmed ones.
 5. **Propose** the whole block (Block below), its pointer and version lines included, plus the final sort: each line with its source and fate. List memory lines whose rule moves into the block under "also in memory"; they stay in memory. List the "your call" lines with your suggested fates; his one reply settles them with the rest, and the sort check, which ran before, never overrules his answer. A project rule that contradicts a skill step wins, so word each rule as what the project does. If the owner says no, nothing is written; revise with him and propose again. **Done:** owner says yes; each "your call" line he doesn't name takes your suggested fate.
-6. **Write** on that one yes, with no second approval. First check that the opening paragraph's bar still holds with the owner's answers and the superseded lines removed; if not, the sort is wrong: fix it and propose again. Then send the block and the superseded instruction lines (those outside the block that are covered or moved) to the coordinator, which writes the block in place of any earlier one, so the instructions never hold two, and removes those lines. Give the owner the list of preference lines covered or moved, to remove himself. Setup never edits project memory. **Done:** the coordinator confirms the write, and the owner has his list.
+6. **Write** on that one yes, with no second approval. His answers win: a line his reply still puts where it breaks the bar is exempt, like a kept line, and is written as he said, without proposing again. Send the block and the superseded instruction lines (those outside the block that are covered or moved) to the coordinator, which writes the block in place of any earlier one, so the instructions never hold two, and removes those lines. Give the owner the list of preference lines covered or moved, to remove himself. Setup never edits project memory. **Done:** the coordinator confirms the write, and the owner has his list.
 7. **Report** to the coordinator. Resolve.
 
 ## Settings
