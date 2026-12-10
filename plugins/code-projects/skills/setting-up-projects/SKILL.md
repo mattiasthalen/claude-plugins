@@ -8,7 +8,7 @@ Give a project what the stage skills need from it: its **project settings** and 
 ## Steps
 
 1. **Read** the project instructions as they stand, including any block an earlier setup wrote; project memory; and the owner's preferences. When the thread can't see the preferences, ask the owner to paste them. **Done:** you know which settings are set and hold every line from these sources that touches the stages, each with its source.
-2. **Interview** the owner, one question at a time: each setting below, or part of one, that is unset or that the owner wants changed, then project rules, anything the project does differently from a skill step or adds to it. Tag each rule with a stage (scope, design, plan, build, walkthrough), `spike`, or `all`. **Done:** every setting has a value or the owner leaves it unset; every rule has a tag.
+2. **Interview** the owner, one question at a time: each setting below, or part of one, that is unset or that the owner wants changed, then project rules, anything the project does differently from a skill step or adds to it. Tag each rule with a stage (scope, design, plan, build, walkthrough), `spike`, `triage`, or `all`. **Done:** every setting has a value or the owner leaves it unset; every rule has a tag.
 3. **Sort** every line from step 1, on a re-run each rule in the existing block too, into one fate, judging "covered" by reading the installed skills; split a line that holds several rules and sort each rule:
    - **covered**: an installed skill already does it; name the skill. A covered block rule leaves the block, unless tagged `(owner's call)` (below).
    - **moved** into the block; name the rule and its tag. A line whose rule goes into the block is moved, never kept.
@@ -26,7 +26,7 @@ Give a project what the stage skills need from it: its **project settings** and 
 
 ## Settings
 
-- **tracker**: the tool and how it is reached; the epic container; the epic key format branch names use (for example `M-<milestone number>`, or the tracker's own epic key); ticket key format; how a blocked-by relation between stories is recorded; review, blocked and paused statuses; the columns Leave it better screens; how epic, story, task and subtask map to the tool.
+- **tracker**: the tool and how it is reached; the epic container; the epic key format branch names use (for example `M-<milestone number>`, or the tracker's own epic key); ticket key format; how a blocked-by relation between stories is recorded; review, blocked, paused, in-progress, and done statuses; the won't-do recipe (how a ticket is closed as not done); optionally a bug type; the columns Leave it better screens; how epic, story, task and subtask map to the tool.
 - **walkthrough**: voice, language, speed.
 - **design system**: name, where to find it, token snapshot (colours for ink, paper, surface, accent, highlight, error, muted, mark, success and action; fonts; radius and page margin, in any CSS length).
 - **usage guide**: landing path, title.
@@ -40,7 +40,7 @@ Give a project what the stage skills need from it: its **project settings** and 
 ```markdown
 ## Delivering epics
 
-Coordinator: load `code-projects:delivering-epics` when coordinating stage work
+Coordinator: load `code-projects:delivering-epics` when coordinating stage work or triage
 Set up with code-projects <version>.
 
 ### Project settings

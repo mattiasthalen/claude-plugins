@@ -19,8 +19,8 @@ New work (features and chores) moves through five stages, each its own thread. B
 
 ## Project settings and rules
 
-- The project's instructions hold its **project settings** (tracker, walkthrough, design system, usage guide, narration, triage) and its **Project rules**, each rule tagged with a stage or `all`. A `Set up project` thread gathers them with `setting-up-projects` and the coordinator writes them on the owner's yes; ask the coordinator for one when they are missing.
-- Every stage: follow project rules tagged with your stage or all. A project rule that contradicts a step in a skill wins.
+- The project's instructions hold its **project settings** (tracker, walkthrough, design system, usage guide, narration, triage) and its **Project rules**, each rule tagged with a stage, `spike`, `triage`, or `all`. A `Set up project` thread gathers them with `setting-up-projects` and the coordinator writes them on the owner's yes; ask the coordinator for one when they are missing.
+- Every stage: follow project rules tagged with your stage or all. Project rules may be tagged `triage`, and an `all` rule binds Triage threads too. A project rule that contradicts a step in a skill wins.
 - Project memory that contradicts the project's `## Delivering epics` block, or a skill step no project rule overrides: ask the owner which wins, and follow neither until he answers. Memory that repeats a block rule is no conflict.
 - A thread needing an unset setting asks the owner for the value, then proposes adding it to the instructions via the coordinator. Never guess one.
 - Ticket types are epic, story, task and subtask; the tracker setting maps them to the tool.
@@ -66,11 +66,11 @@ PRs stay draft. When every walkthrough of the epic is approved, the coordinator 
 
 Each thread keeps its own tickets current.
 - PR marked ready (never on draft): every story it closes to the tracker setting's review status.
-- Owner says blocked or paused: tickets to the tracker setting's blocked / paused status.
+- Owner says blocked or paused: tickets to the tracker setting's blocked / paused status. A thread moving a ticket on the owner's word comments "moved on the owner's word" on it, so triage counts it as his move.
 
 ## Triage
 
-Each morning, weekends included, at the triage setting's start time, the coordinator starts `Triage <date>`, which loads `triaging-tickets`, and resolves the previous day's `Triage <date>` thread.
+When the triage setting is written, the coordinator creates one recurring scheduled task for itself at the triage setting's start time, every day, weekends included, in the setting's time zone (A20). On each morning wake it starts `Triage <date>`, which loads `triaging-tickets`, and resolves the previous day's `Triage <date>` thread. With the triage setting unset, no triage runs: the coordinator asked for triage asks the owner for the setting.
 
 ## Leave it better
 
