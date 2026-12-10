@@ -5,7 +5,7 @@ description: "Design stage of delivering-epics: run the design interview on a sc
 
 Turn a scoped epic into a closed design and an epic brief a planner can cut into slices. Map, roles, naming and shared rules: `delivering-epics`.
 
-Design never edits tickets: a decision that changes a story's acceptance criteria goes to the scope thread through the coordinator.
+Design never edits tickets: a decision that changes a story goes to the scope thread through the coordinator.
 
 ## Steps
 

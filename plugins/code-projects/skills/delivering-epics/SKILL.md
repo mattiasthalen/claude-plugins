@@ -27,7 +27,7 @@ New work (features and chores) moves through five stages, each its own thread. R
 
 - **Coordinator** only coordinates: starts and steers threads, relays news to the thread that owns it, never does the work.
 - **Stage thread** owns its stage and its tickets. Done: it reports its deliverable to the coordinator. It never starts a thread itself.
-- **Ownership.** Each thread owns its artifacts: briefs, design trees, plans, records, slice briefs, and the code on its own branch. No thread edits an artifact another thread wrote. A PR's state and a ticket's status are not artifacts; more than one thread may move them.
+- **Ownership.** Each thread owns its artifacts: briefs, design trees, plans, records, slice briefs, and the code on its own branch. No thread edits an artifact another thread wrote. A PR's state, a ticket's status, and a view rebuilt from the tracker each time (such as the triage board) are not artifacts; more than one thread may change them.
 - **Gap.** A build that finds a gap in its slice brief, wording included, stops work on it and reports it to the coordinator. The coordinator reopens design, which closes the gap with the owner and updates its tree and epic brief; then plan, which re-cuts the briefs of the slices the gap touches; then those slices' build threads, lowest first.
 - **Coordinator** on a stage report: starts the next stage per Stages, passing the deliverable. On the plan's report it starts each build as soon as its base (the default branch or the slice below) exists; no cap on open PRs.
 - **Resolve** your thread the moment its report is sent (build: once the owner approves its walkthrough).
@@ -50,9 +50,9 @@ Scope and design threads may also ask for a walkthrough of a story or a design, 
 
 ## Stack
 
-The epic is one PR stack: slice 1's branch is based on the default branch, slice n's on slice n-1, and each PR targets the slice below. A fix on a lower slice reopens the build threads above it, resolved or still running, from the bottom up: the coordinator wakes the one directly above, which runs `git rebase --onto <new-base> <old-base>`, never a merge, re-runs its tests, pushes and reports; then the next. Each walkthrough is re-run.
+The epic is one PR stack: slice 1's branch is based on the default branch, slice n's on slice n-1, and each PR targets the slice below. A fix on a lower slice reopens the build threads above it, resolved or still running, from the bottom up: a build that pushes a fix or a rebase reports its branch head before and after the push; the coordinator relays both to the one directly above, which runs `git rebase --onto <new-head> <old-head>`, never a merge, re-runs its tests, pushes and reports its own heads; then the next. Each walkthrough is re-run.
 
-A slice is **built** once its walkthrough is approved. A built slice's stories never move to another slice; a fix in place changes only its own stories and adds no acceptance criteria. New work from a gap goes to an unbuilt slice or a new slice on top. When a re-cut renames a slice, the coordinator renames its threads and its build renames its PR.
+A slice is **built** once its walkthrough is approved. A built slice's stories never move to another slice; a fix in place changes only its own stories and adds no acceptance criteria. New work from a gap goes to an unbuilt slice or a new slice on top. When a re-cut renames a slice, the coordinator renames its threads and its build renames its PR; when it adds or removes a slice, n changes in every `(i/n)` title, so the coordinator renames the affected threads.
 
 The owner merges the whole stack at once with `gh stack`, from the top; the stack merges all or nothing. Build threads never rebase after a merge.
 

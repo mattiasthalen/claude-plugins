@@ -8,9 +8,9 @@ In code-projects each stage runs as its own thread and hands its output to the n
 
 ## Decision
 
-Each thread owns its artifacts: briefs, design trees, plans, records, slice briefs, and the code on its own branch. No thread edits an artifact another thread wrote. A pull request's state and a ticket's status are not artifacts; more than one thread may move them.
+Each thread owns its artifacts: briefs, design trees, plans, records, slice briefs, and the code on its own branch. No thread edits an artifact another thread wrote. A pull request's state, a ticket's status, and a view rebuilt from the tracker each time (such as the triage board) are not artifacts; more than one thread may change them.
 
-A gap a build finds in its brief, wording included, goes back up the stages: the build stops on it and reports to the coordinator; the coordinator reopens design, which closes the gap with the owner and updates its tree and epic brief; then plan, which re-cuts the briefs of the slices the gap touches; then those slices' builds, lowest first. Design never edits tickets; a decision that changes a story's criteria goes to the scope thread through the coordinator.
+A gap a build finds in its brief, wording included, goes back up the stages: the build stops on it and reports to the coordinator; the coordinator reopens design, which closes the gap with the owner and updates its tree and epic brief; then plan, which re-cuts the briefs of the slices the gap touches; then those slices' builds, lowest first. Design and plan never edit tickets; a decision that changes a story goes to the scope thread through the coordinator, and scope reviews its stories before filing them so plan needn't merge any.
 
 Rejected:
 

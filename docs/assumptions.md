@@ -14,6 +14,8 @@ What this marketplace's designs rest on without having verified, each with how y
 | A11 | The coordinator follows project instructions as standing rules, so it loads `code-projects:delivering-epics` from the pointer line. | code-projects / claude.ai | A coordinator starts stage work without loading the map while the pointer is in instructions. |
 | A13 | The coordinator sees each thread's pull requests and their state in its thread list, possibly late, so it can tell when an epic's stack has merged. | code-projects / coordinator | The coordinator's thread list stops showing pull requests, or a merged stack never triggers the retro reminder. |
 | A14 | `gh stack` does not run in cloud threads, so threads sync a stack with `git rebase --onto`; the owner merges with `gh stack` on his machine. | code-projects / build | `gh stack` runs in a cloud thread. |
+| A15 | Merging the stack with `gh stack` closes the stories each merged slice PR's body names, although GitHub documents closing keywords only for PRs to the default branch (#104 closing #98 suggests yes). Probed when M-3's stack merges. | code-projects / tracker | A merged slice's stories stay open. |
+| A16 | A cloud thread can write a blocked-by relation (`POST issues/{n}/dependencies/blocked_by`); only the read is measured. | code-projects / scope | Scope's first write is refused. |
 
 ## Measured
 
@@ -22,6 +24,7 @@ What this marketplace's designs rest on without having verified, each with how y
 - 2026-11-10, CLI 2.1.322: `claude plugin install sdlc@mattiasthalen` in a fresh config installs sdlc plus its three dependencies, and `claude plugin validate` alone does not fetch upstream sources (a wrong upstream `path` passes validate and fails install).
 - 2026-12-09, CLI 2.1.322 and 2.1.340: `validate --strict` accepts a top-level `renames` and fails one whose target has no entry. With `renames: {"sdlc": "code-projects"}`, an installed sdlc stays enabled through new sessions until `claude plugin marketplace update` runs; the next CLI read then enables code-projects in its place, and its dependencies stay installed.
 - 2026-12-09, `gh api repos/mattiasthalen/claude-plugins/issues/107/dependencies/blocked_by` returns `[]`: GitHub issue dependencies are reachable with `gh api`.
+- 2026-12-10: cloud threads have no GitHub GraphQL; a PR is marked ready with the REST `pulls/{n}/ccr/ready_for_review` route, not `gh pr ready`.
 
 From the ship-flow eval spike, Claude Code on Linux cloud, `claude-opus-5-5`, 2026-11-10:
 

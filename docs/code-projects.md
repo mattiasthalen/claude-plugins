@@ -41,9 +41,9 @@ Each project then needs its *project settings* and *project rules*: [Set up a pr
 ### Deliver an epic
 
 1. Ask the coordinator to scope an epic. It starts one thread per stage, each as the stage before reports:
-   - **Scope** interviews you and drafts `scope/<epic>/epic-draft.md`; once you agree the draft, it captures the epic and its *stories* in the tracker, with a blocked-by relation wherever one story needs another first.
+   - **Scope** interviews you and drafts `scope/<epic>/epic-draft.md`; a reviewer and an adversarial check go over the stories; once you agree the draft, it captures the epic and its *stories* in the tracker, with a blocked-by relation wherever one story needs another first.
    - **Design** runs the design interview; each branch closes only on your explicit confirmation. It saves `design/<epic>/tree.md`, the epic brief `design/<epic>/brief.md` and the draft records.
-   - **Plan** checks every story ships alone, merges any that can't, groups the stories into *slices* and orders them into one PR stack. It writes `plan/<epic>/brief-<i>-<slice>.md` for each slice and `plan/<epic>/plan.md`; you approve the plan in its thread.
+   - **Plan** checks every story ships alone (one that can't goes back to scope), groups the stories into *slices* and orders them into one PR stack. It writes `plan/<epic>/brief-<i>-<slice>.md` for each slice and `plan/<epic>/plan.md`; you approve the plan in its thread.
    - **Build** starts for each slice, as `Build (i/n) <epic>: <slice name>`, as soon as its base (the default branch or the slice below) exists. Each opens a draft PR titled with the slice name, on branch `<epic-key>-<epic-topic>/slice-<n>`, whose body closes each of the slice's stories.
    - **Walkthrough** makes one *walkthrough* per slice from its PR and reports its page; the build thread links it under the PR's Evidence.
 2. Watch each walkthrough and approve it in its build thread, which also asks you to share the page with the org.
@@ -59,7 +59,7 @@ A gap is anything in a slice brief that is ambiguous, wrong or missing, wording 
 1. The build thread stops work on that part, reports the gap to the coordinator, and carries on with the rest.
 2. The coordinator reopens the design thread. Answer its question there. Design updates `design/<epic>/tree.md` and `design/<epic>/brief.md`; if your answer changes a story's acceptance criteria, design sends that to the scope thread through the coordinator.
 3. The coordinator reopens the plan thread, which re-cuts the briefs of the slices the gap touches. A built slice (its walkthrough approved) keeps its stories: a fix in place adds no acceptance criteria, and new work goes to an unbuilt slice or a new slice on top.
-4. The coordinator reopens the builds of those slices, lowest first; each resumes from its re-cut brief. If the re-cut renamed a slice, the coordinator renames its threads and the build renames its PR.
+4. The coordinator reopens the builds of those slices, lowest first; each resumes from its re-cut brief. If the re-cut renamed a slice, the coordinator renames its threads and the build renames its PR; if it added or removed one, the coordinator renames every thread whose `(i/n)` changed.
 
 ### Merge a stack
 
@@ -151,12 +151,12 @@ A *slice* is an ordered group of an epic's whole *stories* that together work en
 - **Grouping.** Plan puts every story in exactly one slice. Slice 1 is the thinnest set usable end to end; each later slice widens it. One slice is fine; plan splits only when one PR would be too big to review.
 - **Order.** No story sits in a slice below one holding a story that blocks it. A blocked-by cycle goes back to scope. A story blocked by one outside the epic is a precondition in its slice brief, never pulled into a slice.
 - **Naming.** Branch `<epic-key>-<epic-topic>/slice-<n>`, the epic key in the format the tracker setting names; plan picks the epic topic once. The PR title is the slice name.
-- **Stack.** Slice 1 is based on the default branch, slice n on slice n-1, and each PR targets the slice below. Build branches hold no merge commits. A fix on a lower slice reopens the builds above it from the bottom up; each runs `git rebase --onto <new-base> <old-base>`, re-runs its tests and pushes, and its walkthrough is re-run.
+- **Stack.** Slice 1 is based on the default branch, slice n on slice n-1, and each PR targets the slice below. Build branches hold no merge commits. A fix on a lower slice reopens the builds above it from the bottom up; the build below reports its head before and after the push, the coordinator relays both, and the build above runs `git rebase --onto <new-head> <old-head>`, re-runs its tests, pushes and reports its own heads; and its walkthrough is re-run.
 - **Freeze.** A slice is built once its walkthrough is approved; its stories never move to another slice after that.
 
 ### Ownership
 
-Each thread owns its artifacts: briefs, design trees, plans, records, slice briefs, and the code on its own branch. No thread edits an artifact another thread wrote, so the latest version of each is the true one ([ADR-0009](decisions/0009-each-thread-owns-its-artifacts.md)). A PR's state and a ticket's status are shared: more than one thread may move them. The price is that a one-word gap reopens three threads: design, plan and the build.
+Each thread owns its artifacts: briefs, design trees, plans, records, slice briefs, and the code on its own branch. No thread edits an artifact another thread wrote, so the latest version of each is the true one ([ADR-0009](decisions/0009-each-thread-owns-its-artifacts.md)). A PR's state, a ticket's status and a view rebuilt from the tracker (such as the triage board) are shared: more than one thread may change them. Design and plan never edit tickets; scope reviews its stories before filing them. The price is that a one-word gap reopens three threads: design, plan and the build.
 
 ### Where each rule lives
 
@@ -165,7 +165,7 @@ Each thread owns its artifacts: briefs, design trees, plans, records, slice brie
 - A skill change ships when it works; file its eval task under the epic ([ADR-0006](decisions/0006-skill-lines-are-earned-after-delivery.md)). Bump `version` in `plugins/code-projects/.claude-plugin/plugin.json` on every plugin change (this repository's `CLAUDE.md`).
 - A new misread or any other kit fix goes into `skills/making-walkthroughs/scripts/` in a plugin PR, with the version bump and an eval task.
 
-See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees a merged stack possibly late, so the retro reminder may come late) and A14 (`gh stack` runs only on your machine).
+See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees a merged stack possibly late, so the retro reminder may come late) A14 (`gh stack` runs only on your machine), A15 (merging the stack closes every merged slice's stories, to be probed when the first stack merges) and A16 (a thread can write a blocked-by relation).
 
 ## When it fails
 
@@ -179,7 +179,7 @@ See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees
 - **An old skill copy loads.** Remove the account copy (A10).
 - **A build stopped and says it reported a gap.** Expected: a build never settles a gap in its brief itself. Answer design's question when the coordinator reopens it ([Answer a gap a build raised](#answer-a-gap-a-build-raised)).
 - **Plan says two stories block each other.** A circular dependency between stories. Plan waits while scope fixes the blocked-by relations; stories that need each other are one story.
-- **`git log --merges <base>..HEAD` is not empty.** A merge commit slipped into a slice branch. Ask the coordinator to reopen that slice's build thread: it owns the branch, rebases the merge commit out and pushes, and the build threads of the slices above then rebase with `git rebase --onto`.
+- **`git log --merges origin/<base>..HEAD` is not empty, or fails.** A bare `<base>` that isn't a local branch fails silently, so the check names `origin/`. A merge commit slipped into a slice branch. Ask the coordinator to reopen that slice's build thread: it owns the branch, rebases the merge commit out and pushes, and the build threads of the slices above then rebase with `git rebase --onto`.
 - **`gh stack merge` refuses because the stack is not linear.** The default branch moved after slice 1 branched, or a lower slice was pushed without the slices above rebasing. Don't press GitHub's Rebase stack: each branch belongs to its build thread. Ask the coordinator to reopen slice 1's build, which rebases on the default branch; the builds above then rebase with `git rebase --onto`, lowest first. Merge again once all have pushed.
 
 ## It's working if
