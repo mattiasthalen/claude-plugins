@@ -17,11 +17,11 @@ Ticket keys and the review, blocked, and paused statuses come from the tracker s
 
 | Seen | Move |
 |---|---|
-| Open non-draft PR matching a ticket | ticket to the review status, at once (a **synced** move) |
+| Open non-draft PR matching a ticket | ticket to the review status, automatically (a **synced** move) |
 | Draft PR | leave the ticket |
 | Owner moved a ticket out of review while its PR is open | flag the stale PR; leave the ticket |
 | Merged PR, or work done without a PR seen in a resolved thread, the project chat, or the coordinator's news | propose Done |
-| Ticket in review with no matching PR | flag it |
+| Ticket in review with no PR matching it | flag it |
 | Owner says blocked or paused | leave it to the thread where he says it (`delivering-epics`, Tracker sync) |
 
 A **proposed move** applies only on the owner's go. The **board**, at the triage setting's board location, is the same board every day; update it whenever something changed.
@@ -44,5 +44,5 @@ A **proposed move** applies only on the owner's go. The **board**, at the triage
    - board link
 
    **Done:** every owner ticket and matching PR checked against the table, every unanswered move proposed again, report posted, and board current.
-3. **Hourly check**, on each wake. A wake arrives as a queued notification; read it. Compare owner tickets and matching PRs with the last check. When an owner ticket or a matching PR changed: apply the synced moves, update the board, and post only what changed, with its flags and proposed moves. Nothing changed: post nothing and leave the board as it is. **Done:** every change since the last check is posted and on the board, or the check is silent.
+3. **Hourly check**, on each wake. A wake arrives as a queued notification; read it. Compare owner tickets and matching PRs with the last check. When an owner ticket or a matching PR changed: apply the synced moves, update the board, and post only what changed, with its flags and proposed moves. Nothing changed: post nothing and leave the board as it is. A check hour that passed without a wake, seen here or in yesterday's thread at the full triage, means a thread stopped waking before its check hours ended: assumption A12 stops holding; report it to the coordinator as a gap. **Done:** every change since the last check is posted and on the board, or the check is silent.
 4. **Go**: when the owner says go on a proposed move, apply it and update the board. A move he leaves unanswered waits for tomorrow's full triage.
