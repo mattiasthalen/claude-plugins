@@ -132,7 +132,7 @@ On your machine:
 claude plugin update code-projects
 ```
 
-A copy synced from claude.ai is not reached by that command: it follows the repository's default branch and refreshes at the start of each session, so a release reaches it once merged, in the next session (A17).
+`claude plugin update` does not reach a copy synced from claude.ai: that copy follows the repository's default branch and refreshes at the start of each session, so a release reaches it once merged, in the next session (A17).
 
 ## How it works
 
