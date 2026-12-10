@@ -20,7 +20,7 @@ claude plugin marketplace add mattiasthalen/claude-plugins
 claude plugin install code-projects@mattiasthalen
 ```
 
-The install reports `(+ 3 dependencies: design, implementation, mattpocock-skills)`. Existing sdlc installs move over via the marketplace rename once `claude plugin marketplace update mattiasthalen` has run (auto-update is off, A4); the next session loads code-projects. Then remove any account-skill copies of the old stage skills (`developing-features`, `scoping-features`, `designing-features`, `planning-slices`, `building-slices`, `walking-through-changes`), so no session loads one (A10).
+The install reports `(+ 3 dependencies: design, implementation, mattpocock-skills)`. Existing sdlc installs move over via the marketplace rename once `claude plugin marketplace update mattiasthalen` has run (auto-update is off, A4); the next session loads code-projects. Then remove any account-skill copies of the old stage skills (`developing-features`, `scoping-features`, `designing-features`, `planning-slices`, `building-slices`, `walking-through-changes`; old sdlc names, not today's slices), so no session loads one (A10).
 
 Each project then needs its *project settings* and *project rules*: [Set up a project](#set-up-a-project).
 
@@ -65,17 +65,18 @@ A gap is anything in a slice brief that is ambiguous, wrong or missing, wording 
 
 Merge the whole epic at once, after every slice PR is marked ready ([Deliver an epic](#deliver-an-epic), step 3). Do it on your own machine: `gh stack` does not run in cloud threads (A14).
 
-1. Check out the top slice's branch, for example `git checkout M-3-fixes-from-first-real-use/slice-2`.
-2. Merge the stack from the top with `gh stack`. The stack merges all or nothing.
-3. Leave the build threads alone afterwards: they never rebase after a merge. The coordinator's retro reminder follows once it sees every slice PR merged.
+1. Install the extension once: `gh extension install github/gh-stack`.
+2. Check out the top slice's branch, for example `git checkout M-3-fixes-from-first-real-use/slice-<n>`, so `gh stack` picks that stack.
+3. Run `gh stack merge --merge`. It merges every slice PR into the default branch with a merge commit each, all or nothing: if one PR can't merge (still a draft, a failing check), none merges.
+4. Leave the build threads alone afterwards: they never rebase after a merge. The coordinator's retro reminder follows once it sees every slice PR merged.
 
 ### Change a setting or add a project rule
 
-Ask the coordinator for a `Set up project` thread and run setup again; it proposes the changed block and the coordinator writes it on your yes. Settings: tracker (including the epic key format branch names use), walkthrough (voice, language, speed), design system (name, where to find it, token snapshot), usage guide (landing path, title), narration (how much build threads post). Tag each rule with a stage (scope, design, plan, build, walkthrough), `spike`, or `all`; a rule that contradicts a skill step wins.
+Ask the coordinator for a `Set up project` thread and run setup again; it proposes the changed block and the coordinator writes it on your yes. Settings: tracker (including the epic key format branch names use, and how blocked-by is recorded), walkthrough (voice, language, speed), design system (name, where to find it, token snapshot), usage guide (landing path, title), narration (how much build threads post). Tag each rule with a stage (scope, design, plan, build, walkthrough), `spike`, or `all`; a rule that contradicts a skill step wins.
 
 ### Use GitHub issues as the tracker
 
-Set the tracker to GitHub issues reached with `gh`, and map the ticket types: epic = milestone, story = issue labelled `story`, task = issue labelled `task`, subtask = sub-issue. The ticket key is the issue number, so a slice PR's body closes its stories with lines like `Closes #102`. Set the epic key format to `M-<n>`, the milestone's number, so slice 1 of milestone 3 reads like `M-3-fixes-from-first-real-use/slice-1`; a bare milestone number would read like an issue number. Scope records blocked-by as GitHub issue dependencies, reachable with `gh api repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by`. Name the review, blocked and paused statuses and the columns Leave it better (`delivering-epics`, which screens them for tickets a change could close) uses, as your repository tracks them.
+Set the tracker to GitHub issues reached with `gh`, and map the ticket types: epic = milestone, story = issue labelled `story`, task = issue labelled `task`, subtask = sub-issue. The ticket key is the issue number, so a slice PR's body closes its stories with lines like `Closes #102`. Set the epic key format to `M-<n>`, the milestone's number, so slice 1 of milestone 3 reads like `M-3-fixes-from-first-real-use/slice-1`; a bare milestone number would read like an issue number. Scope records blocked-by as GitHub issue dependencies: `gh api -X POST repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by -F issue_id=<id>`, where `<id>` is the blocking issue's `id` field (from `gh api repos/<owner>/<repo>/issues/<m>`), not its number; a GET on the same path lists them. Name the review, blocked and paused statuses and the columns Leave it better (`delivering-epics`, which screens them for tickets a change could close) uses, as your repository tracks them.
 
 ### Run a spike from a design
 
@@ -178,7 +179,7 @@ See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees
 - **An old skill copy loads.** Remove the account copy (A10).
 - **A build stopped and says it reported a gap.** Expected: a build never settles a gap in its brief itself. Answer design's question when the coordinator reopens it ([Answer a gap a build raised](#answer-a-gap-a-build-raised)).
 - **Plan says two stories block each other.** A circular dependency between stories. Plan waits while scope fixes the blocked-by relations; stories that need each other are one story.
-- **`git log --merges <base>..HEAD` is not empty, or GitHub can't rebase the stack.** A merge commit slipped into a slice branch. Rebase it out, so the branch holds only its own commits on its base, and push.
+- **`git log --merges <base>..HEAD` is not empty, or `gh stack merge` says the stack has no linear history.** A merge commit slipped into a slice branch. On that branch run `git rebase <base>` (a plain rebase drops merge commits), then `git push --force-with-lease`; the build threads of the slices above then rebase with `git rebase --onto`.
 
 ## It's working if
 
