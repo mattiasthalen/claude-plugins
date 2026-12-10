@@ -323,11 +323,15 @@ check "#99 a proposed move applies only on the owner's go" triage_has 'propos' '
 check "#99 an unanswered proposed move is proposed again next day" triage_has 'answer' '(again|next day)'
 check "#99 the board is updated when something changed" triage_has 'board' 'updat' 'chang'
 check "#99 the board lives at the setting's board location" triage_has 'board' 'location'
-check "#99 the board passes to the next day's thread" triage_has 'board' '(same board every day|next day|next thread|following day)'
+check "#99 the board is a view rebuilt from the tracker, which any Triage thread may refresh" triage_has 'board' 'view' 'rebuil' 'tracker'
+check "#99 the board shows the owner's active tickets with their PRs" triage_has 'board' 'active tickets' 'pr'
+check "#99 the first Triage thread creates the board when none exists" triage_has 'board' '(none exists|no board)' 'creat'
 check "#99 triage reads keys, statuses and hours from the tracker and triage settings" triage_has 'tracker' 'triage' 'setting'
 check "#99 a ticket's status is not an artifact" triage_has 'status' 'artifact'
 check "#99 triage asks the owner when the triage setting is unset" triage_has 'triage setting' '(unset|not set|missing)' 'ask'
-check "#99 a thread that stops waking before the hours end is reported as a gap" triage_has 'wak' 'gap'
+check "#99 a thread that stopped waking is told to the owner in the report" triage_has 'stopped waking' 'report' 'owner'
+check "#99 a thread that stopped waking is not reported as a gap" lacks "$triage_md" -iE 'stop(ped|s) waking.*gap|gap.*stop(ped|s) waking'
+check "#99 the stopped-waking report reads the task's last run" triage_has 'stopped waking' 'last run'
 check "#99 the review sync row yields to the owner's move out of review" triage_has '^[|] open non-draft pr matching' 'unless the owner moved'
 check "#99 the review sync row moves only an open ticket" triage_has '^[|] open non-draft pr matching' 'open ticket'
 check "#99 a missed wake is read from what the scheduler shows, not a run history" lacks "$triage_md" -iE 'run list|compare its runs'
@@ -339,10 +343,34 @@ check "#99 the full triage deletes every leftover task from an earlier day" tria
 check "#99 the review sync row leaves blocked and paused tickets" triage_has '^[|] open non-draft pr matching' 'blocked' 'paused'
 check "#99 a merged PR proposes Done only for a ticket not yet done" triage_has '^[|] merged pr' 'not yet done'
 check "#99 a declined move is not proposed again until its ticket or PR changes" triage_has 'declin' 'not proposed again'
-check "#99 the morning report carries flags" report_has 'flag'
+check "#99 the daily report has a Flags section" report_has '^ *- flags'
+check "#99 flags no longer sit under proposed moves" bash -c '! awk "/[*][*]Full triage[*][*]/,/[*][*]Done:/" "$1" | grep -i "proposed moves" | grep -qi flag' _ "$triage_md"
+check "#99 bugs waiting only when the tracker setting names a bug type" report_has 'bugs waiting' 'bug type'
+check "#99 stale means no update for over three weeks" report_has 'stale' 'no update'
+check "#99 triage names no coordinator's news" lacks "$triage_md" -iF "coordinator's news"
+check "#99 the full triage reads resolved threads and the project chat since its last run" triage_has 'resolved threads' 'project chat' 'since' 'last run'
+check "#99 triage names no done status of its own" lacks "$triage_md" -w Done
+check "#99 the owner's move wins over every sync row" triage_has "owner.s move" 'wins'
+check "#99 a stale PR is flagged once" triage_has 'stale pr' 'once'
+check "#99 a move commented moved on the owner's word counts as his" triage_has "moved on the owner.s word" '(count|his move)'
+check "#99 the first hourly wake during the full triage is skipped" triage_has 'first hourly wake' 'skip'
+check "#99 <date> is ISO YYYY-MM-DD in the setting's time zone" triage_has 'yyyy-mm-dd' 'zone'
+check "#99 triage takes in-progress and done statuses and the won't-do recipe from the tracker setting" triage_has 'in-progress' 'done' "won.t-do" 'tracker setting'
+check "#99 the coordinator creates its recurring morning task when the triage setting is written" has_line "$map_md" 'triage setting' 'written' 'recurring' 'start time'
+check "#99 project rules may be tagged triage, and all binds Triage threads" has_line "$map_md" 'tagged' '`triage`' '`?all`?' 'triage threads'
+check "#99 with the triage setting unset no triage runs, and the coordinator asks the owner" has_line "$map_md" 'unset' 'no triage runs' 'ask'
+check "#99 Tracker sync: a move on the owner's word is commented so" has_line <(sed -n '/^## Tracker sync/,/^## /p' "$map_md") "moved on the owner.s word"
+check "#99 the tracker setting names in-progress and done statuses, the won't-do recipe and an optional bug type" has_line "$setup_md" '^- [*][*]tracker[*][*]' 'in-progress' 'done' "won.t-do" 'bug type'
+check "#99 project rules may be tagged triage in setup" has_line "$setup_md" 'tag' '`triage`'
+check "#99 the Block template's pointer line names stage work or triage" grep -qxF 'Coordinator: load `code-projects:delivering-epics` when coordinating stage work or triage' "$setup_md"
+check "#99 the usage guide's pointer line names stage work or triage" grep -qF 'when coordinating stage work or triage' "$guide"
+check "#99 the usage guide has no pointer line ending at stage work" lacks "$guide" -E 'when coordinating stage work$'
+check "#99 Before you start names the tracker's in-progress and done statuses, won't-do recipe and bug type" guide_section_has_line 'Before you start' 'in-progress' 'done' "won.t-do" 'bug type'
+check "#99 How it works says the board is a view" guide_section_has_line 'How it works' 'board' 'view'
+check "#99 assumption A20 is Standing" bash -c "sed -n '/^## Standing/,/^## Measured/p' docs/assumptions.md | grep -qE '^\| *A20 *\|'"
+check "#99 assumptions measure the hourly-wake spike" assumptions_measured_has '2026-12-10' 'hourly-wake spike' 'last run'
 check "#99 the hourly check deletes the task on the day's last check" has_line <(awk '/[*][*]Hourly check[*][*]/,/[*][*]Done:/' "$triage_md") 'last check' 'delete'
 check "#99 the out-of-review row needs a non-draft PR" triage_has 'out of review while its non-draft pr is open'
-check "#99 When it fails: no morning report means the thread never ran" guide_section_has_line 'When it fails' 'no morning report' '(start|unset)'
 check "#99 delivering-epics names Triage <date>" grep -qF 'Triage <date>' "$map_md"
 check "#99 delivering-epics names triaging-tickets" grep -qF triaging-tickets "$map_md"
 check "#99 delivering-epics places triage beside the stages, not as one" has_line "$map_md" 'triage' '(not a stage|beside|outside|alongside)'
@@ -362,7 +390,8 @@ check "#99 Before you start names the triage setting" guide_section_has 'Before 
 check "#99 the usage guide has Read the daily triage and approve proposed moves" grep -qixF '### Read the daily triage and approve proposed moves' "$guide"
 check "#99 the usage guide's diagram has the daily Triage thread" mermaid_has triage
 check "#99 the usage guide's skill table names triaging-tickets" guide_section_has 'How it works' -F '`triaging-tickets`'
-check "#99 When it fails covers Triage posts nothing all day, pointing at the setting" guide_section_has_line 'When it fails' 'triage posts nothing all day' 'setting'
+check "#99 When it fails covers No morning triage report: not started, or the setting unset" guide_section_has_line 'When it fails' 'no morning triage report' 'unset'
+check "#99 When it fails covers Nothing after the morning report: nothing changed" guide_section_has_line 'When it fails' 'nothing after the morning report' 'nothing changed'
 check "#99 It's working if a new Triage <date> thread appears every morning" guide_section_has_line "It's working if" 'triage <date>' 'morning'
 check "#99 It's working if quiet hours stay quiet" guide_section_has_line "It's working if" 'quiet'
 exit $failed
