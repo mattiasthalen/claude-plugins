@@ -20,7 +20,6 @@ What this marketplace's designs rest on without having verified, each with how y
 | A17 | The claude.ai-synced code-projects copy follows the default branch and refreshes per session (likely by the account marketplace's automatic sync, which is documented only for org sync); `claude plugin update` on his machine does not reach it. | code-projects / claude.ai | A thread shows a version that differs from the default branch's plugin.json. |
 | A18 | The coordinator gets a turn when a thread resolves, with the map loaded. | code-projects / coordinator | A thread resolves with a newer plugin installed and no nudge follows within the hour. |
 | A19 | A setup thread and the coordinator see the same installed version. Threads get a fresh copy at start, so a stale coordinator is the likely failure, and it fails silent. | code-projects / claude.ai | A thread shows an installed version newer than the block's and no nudge follows its resolve within the hour (or setup records a version the coordinator reports as older). |
-| A19 | A setup thread and the coordinator see the same installed version. | code-projects / claude.ai | Setup records a version the coordinator then reports as older. |
 | A20 | The coordinator can create a recurring scheduled task for itself, so it wakes each morning to start the day's Triage thread (the spike probed a thread, not the coordinator). | code-projects / triage | No Triage thread appears on a morning with the triage setting set. |
 
 ## Measured

@@ -348,7 +348,7 @@ check "#99 bugs waiting only when the tracker setting names a bug type" report_h
 check "#99 stale means no update for over three weeks" report_has 'stale' 'no update'
 check "#99 triage names no coordinator's news" lacks "$triage_md" -iF "coordinator's news"
 check "#99 the full triage reads resolved threads and the project chat since its last run" triage_has 'resolved threads' 'project chat' 'since' 'last run'
-check "#99 triage names no done status of its own" lacks "$triage_md" -E '\bDone\b[^:]'
+check "#99 triage names no done status of its own" lacks "$triage_md" -E '\bDone\b($|[^:*])'
 check "#99 the owner's move wins over every sync row" triage_has "owner.s move" 'wins'
 check "#99 a stale PR is flagged once" triage_has 'stale pr' 'once'
 check "#99 a move commented moved on the owner's word counts as his" triage_has "moved on the owner.s word" '(count|his move)'
@@ -370,6 +370,21 @@ check "#99 assumption A20 is Standing" bash -c "sed -n '/^## Standing/,/^## Meas
 check "#99 assumptions measure the hourly-wake spike" assumptions_measured_has '2026-12-10' 'hourly-wake spike' 'last run'
 check "#99 the hourly check deletes the task on the day's last check" has_line <(awk '/[*][*]Hourly check[*][*]/,/[*][*]Done:/' "$triage_md") 'last check' 'delete'
 check "#99 the out-of-review row needs a non-draft PR" triage_has 'out of review while its non-draft pr is open'
+check "#99 a Triage thread stays open; the coordinator resolves it the next morning" triage_has '(stay|leave)' 'open' 'coordinator' 'resolv'
+check "#99 a changed triage setting replaces the coordinator's morning task" has_line "$map_md" '(chang|rewrit|written again)' 'delet' 'morning task'
+check "#99 a removed triage setting deletes the morning task" has_line "$map_md" 'remov' 'delet' 'morning task'
+check "#99 the coordinator starts no second Triage <date> for a date that has one" has_line "$map_md" 'triage <date>' 'already' '(exists|has one)'
+check "#99 the morning task's prompt says what the wake does" has_line "$map_md" 'prompt' 'triage <date>' 'resolv'
+check "#99 a declined move and a raised stale-PR flag are recorded on the ticket" triage_has 'declin' 'flag' 'comment' 'ticket'
+check "#99 the full triage reads those comments before proposing or flagging" triage_has 'comment' 'before' '(propos|flag)'
+check "#99 booking takes only the check hours still ahead, and none books nothing" triage_has 'check hours' '(still ahead|after now|left today)' 'book nothing'
+check "#99 a skipped wake that is the day's last still deletes the task" triage_has 'skip' 'last' 'delete'
+check "#99 a wake that fired while the full triage ran is skipped" triage_has 'fired while the full triage ran' 'skip'
+check "#99 the first full triage reads from yesterday's start time" triage_has 'no earlier full triage|first full triage' 'since'
+check "#99 a title names the ticket's key as a whole key" triage_has 'title' 'whole key'
+check "#99 applying approved moves has a Done line" has_line <(grep -F 'Apply approved moves' "$triage_md") '[*][*]done:[*][*]'
+check "#99 skills cite no repository assumption id" bash -c '! grep -nE "\bA[0-9]{1,2}\b" "$1" "$2"' _ "$triage_md" "$map_md"
+check "#99 It's working if: the review move keeps its conditions" guide_section_has_line "It's working if" 'non-draft' '(blocked|paused|moved it out)'
 check "#99 delivering-epics names Triage <date>" grep -qF 'Triage <date>' "$map_md"
 check "#99 delivering-epics names triaging-tickets" grep -qF triaging-tickets "$map_md"
 check "#99 delivering-epics places triage beside the stages, not as one" has_line "$map_md" 'triage' '(not a stage|beside|outside|alongside)'
