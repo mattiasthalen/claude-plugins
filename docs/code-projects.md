@@ -114,7 +114,7 @@ Every morning, weekends included, at the triage setting's start time and in its 
    | you moved a ticket out of review while its non-draft PR is open | flags the stale PR once and leaves the ticket where you put it |
    | a ticket in review with no matching PR | flags it |
 
-3. Answer each proposed move. A move to done is only ever proposed, never made alone: for a merged PR, or for work done without a PR that the morning triage saw in a thread resolved or the project chat since its last run. Say go in the thread and it applies the move and updates the board. A move you leave unanswered is proposed again in tomorrow's report; one you decline comes back only when its ticket or PR changes.
+3. Answer each proposed move. A move to done is only ever proposed, never made alone: for a merged PR, or for work done without a PR that the morning triage saw in a resolved thread or the project chat since its last run. Say go in the thread and it applies the move and updates the board. A move you leave unanswered is proposed again in tomorrow's report; one you decline comes back only when its ticket or PR changes.
 4. Act on each flag: close or update a stale PR, or move a flagged ticket yourself.
 5. Leave the thread running. Through the check hours it checks once an hour and posts only when one of your tickets or a matching PR changed, with the moves it made, its flags, and any new proposals; an hour with no change brings no post and leaves the board as it is.
 
@@ -208,7 +208,7 @@ Each thread owns its artifacts: briefs, design trees, plans, records, slice brie
 
 The tracker and the triage setting supply everything the `Triage <date>` thread names: ticket keys; the review, blocked, paused, in-progress, and done statuses; the won't-do recipe and the bug type; and the start time, check hours, time zone, and board location. `triaging-tickets` names no tracker tool, site, or status of its own. `<date>` is `YYYY-MM-DD` in the triage setting's time zone. The coordinator has no direct tracker or GitHub access, so every check runs in the Triage thread ([assumptions](assumptions.md), Measured, 2026-12-10).
 
-- **Morning wake.** When the triage setting is written, the coordinator books one recurring task for itself at the start time, every day; each wake starts that day's Triage thread. That this works is assumption A20.
+- **Morning wake.** When the triage setting is written, the coordinator books one recurring task for itself at the start time, every day; each wake starts that day's Triage thread, never a second one for the same date. Changing the setting replaces that task; removing it deletes it. That this works is assumption A20.
 - **Hourly wakes.** Through the check hours the thread wakes itself once an hour, at some minute past the hour, from one scheduled task it books for that day alone; you asked for these wakes through the triage setting. That they hold through a whole day is assumption A12, still untested for hours of silence.
 - **The board** is a view, not an artifact: rebuilt from the tracker each time, so any Triage thread may refresh it ([ADR-0009](decisions/0009-each-thread-owns-its-artifacts.md)). It shows your active tickets (in progress, review, blocked, paused, and selected where the tracker has it) with their PRs, at the triage setting's board location; the first Triage thread creates it.
 - **Your move wins.** A move your account made, or one a thread commented "moved on the owner's word", beats every sync rule.
@@ -236,7 +236,7 @@ See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dep
 - **`render.js` stops with `ReferenceError: seek is not defined`.** `--radius` or `--margin` is unfilled, or `scenes.html`'s `:root` is still empty as shipped; the kit stops before it can say which. Fill every token in `:root` from the design-system setting.
 - **The install reports a missing dependency.** Check the marketplace is added and the upstream repository is reachable ([ADR-0008](decisions/0008-code-projects-declares-its-upstream-plugins-unpinned-and-uncopied.md), A6).
 - **An old skill copy loads.** Remove the account copy (A10).
-- **No morning triage report.** The thread never ran: the coordinator did not start it, or the triage setting is unset, in which case no triage runs; set it through setup ([Change a setting or add a project rule](#change-a-setting-or-add-a-project-rule)).
+- **No morning triage report.** The thread never ran: the coordinator did not start it (ask it to start today's thread; if it happens every morning, its morning wake failed, A20), or the triage setting is unset, in which case no triage runs; set it through setup ([Change a setting or add a project rule](#change-a-setting-or-add-a-project-rule)).
 - **Nothing after the morning report.** Usually nothing changed: an hourly check posts only when one of your tickets or a matching PR changed. Otherwise the setting's check hours or time zone are not what you expect; the next day's thread runs on corrected values. If a PR you opened never shows up, check it matches ([Read the daily triage and approve proposed moves](#read-the-daily-triage-and-approve-proposed-moves)). If the thread stopped waking before the check hours ended (A12), the next morning's report tells you, with the scheduled task's last run.
 - **A build stopped and says it reported a gap.** Expected: a build never settles a gap in its brief itself. Answer design's question when the coordinator reopens it ([Answer a gap a build raised](#answer-a-gap-a-build-raised)).
 - **Plan says two stories block each other.** A circular dependency between stories. Plan waits while scope fixes the blocked-by relations; stories that need each other are one story.
@@ -252,7 +252,7 @@ See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dep
 - No `scope/`, `design/`, `plan/`, `build/` or `walkthrough/` file appears in a PR's diff.
 - A new `Triage <date>` thread appears every morning, weekends included, and yesterday's is resolved.
 - Quiet hours stay quiet: an hour in which none of your tickets or matching PRs changed brings no post in the Triage thread.
-- A non-draft PR whose body closes one of your tickets puts that ticket in the review status at the next check within the check hours; a draft does not.
+- A non-draft PR whose body closes one of your tickets puts that ticket in the review status at the next check within the check hours, unless the ticket is blocked, paused, or you moved it out of review; a draft does not.
 - Once you approve every walkthrough of the epic, each PR is marked ready and the tracker shows that slice's stories in the review status, without you moving them.
 
 ## Common questions

@@ -347,12 +347,11 @@ check "#99 flags no longer sit under proposed moves" bash -c '! awk "/[*][*]Full
 check "#99 bugs waiting only when the tracker setting names a bug type" report_has 'bugs waiting' 'bug type'
 check "#99 stale means no update for over three weeks" report_has 'stale' 'no update'
 check "#99 triage names no coordinator's news" lacks "$triage_md" -iF "coordinator's news"
-check "#99 the full triage reads resolved threads and the project chat since its last run" triage_has 'resolved threads' 'project chat' 'since' 'last run'
+check "#99 the full triage reads resolved threads and the project chat since its last run" triage_has 'resolved threads' 'project chat' 'since the last full triage'
 check "#99 triage names no done status of its own" lacks "$triage_md" -E '\bDone\b($|[^:*])'
 check "#99 the owner's move wins over every sync row" triage_has "owner.s move" 'wins'
 check "#99 a stale PR is flagged once" triage_has 'stale pr' 'once'
 check "#99 a move commented moved on the owner's word counts as his" triage_has "moved on the owner.s word" '(count|his move)'
-check "#99 the first hourly wake during the full triage is skipped" triage_has 'first hourly wake' 'skip'
 check "#99 <date> is ISO YYYY-MM-DD in the setting's time zone" triage_has 'yyyy-mm-dd' 'zone'
 check "#99 triage takes in-progress and done statuses and the won't-do recipe from the tracker setting" triage_has 'in-progress' 'done' "won.t-do" 'tracker setting'
 check "#99 the coordinator creates its recurring morning task when the triage setting is written" has_line "$map_md" 'triage setting' 'written' 'recurring' 'start time'

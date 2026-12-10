@@ -70,7 +70,7 @@ Each thread keeps its own tickets current.
 
 ## Triage
 
-When the triage setting is written, the coordinator creates one recurring scheduled task for itself at the triage setting's start time, every day, weekends included, in the setting's time zone (A20). On each morning wake it starts `Triage <date>`, which loads `triaging-tickets`, and resolves the previous day's `Triage <date>` thread. With the triage setting unset, no triage runs: the coordinator asked for triage asks the owner for the setting.
+When the triage setting is written, the coordinator creates one recurring scheduled task for itself at the triage setting's start time, every day, weekends included, in the setting's time zone; its prompt says: load `delivering-epics`, start today's `Triage <date>`, and resolve the previous day's. When the setting is changed, the coordinator deletes its earlier morning task before creating the new one; when the setting is removed, it deletes the morning task. On each morning wake it starts `Triage <date>`, which loads `triaging-tickets`, unless a `Triage <date>` for that date already exists, and resolves the previous day's `Triage <date>` thread. Asked for triage, it points the owner to today's thread. With the triage setting unset, no triage runs: the coordinator asked for triage asks the owner for the setting.
 
 ## Leave it better
 
