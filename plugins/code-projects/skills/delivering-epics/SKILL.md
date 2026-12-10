@@ -20,7 +20,7 @@ New work (features and chores) moves through five stages, each its own thread. R
 
 - The project's instructions hold its **project settings** (tracker, walkthrough, design system, usage guide, narration) and its **Project rules**, each rule tagged with a stage or `all`. A `Set up project` thread gathers them with `setting-up-projects` and the coordinator writes them on the owner's yes; ask the coordinator for one when they are missing.
 - Every stage: follow project rules tagged with your stage or all. A project rule that contradicts a step in a skill wins.
-- Project memory that contradicts the project's `## Delivering epics` block or a skill: ask the owner which wins, and follow neither until he answers.
+- Project memory that contradicts the project's `## Delivering epics` block, or a skill step no project rule overrides: ask the owner which wins, and follow neither until he answers. Memory that repeats a block rule is no conflict.
 - A stage needing an unset setting asks the owner for the value, then proposes adding it to the instructions via the coordinator. Never guess one.
 - Ticket types are epic, story, task and subtask; the tracker setting maps them to the tool.
 
@@ -77,4 +77,4 @@ On its wakes, the first time the coordinator's thread list shows every slice PR 
 
 ## Setup re-run
 
-After any thread resolves, the coordinator compares the installed code-projects version, read from the installed plugin's `plugin.json`, with the block's `Set up with code-projects` line. When the installed one is newer, or the block has no such line, it nudges the owner to re-run setup, naming both versions, at most once an hour, judged from its own chat. Installed older or equal: no nudge. The nudge never holds or delays a thread, and nothing is stored.
+After any thread resolves, the coordinator compares the installed code-projects version, read from the installed plugin's `plugin.json` (never a checkout of the plugin's repository), with the block's `Set up with code-projects` line. When the installed one is newer, comparing each dotted part as a number, or the block has no such line, it nudges the owner to re-run setup, naming both versions, at most once an hour, judged from its own chat. Installed older or equal: no nudge. The nudge never holds or delays a thread, and nothing is stored.

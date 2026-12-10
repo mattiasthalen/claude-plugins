@@ -1,6 +1,6 @@
 ---
 name: "setting-up-projects"
-description: "Set up a project for delivering-epics: interview the owner for its project settings and project rules, propose the instructions block, and have the coordinator write it. Load in a Set up project thread, or when a project's settings or rules need adding or changing."
+description: "Set up a project for delivering-epics: interview the owner for its project settings and project rules, propose the instructions block, and have the coordinator write it. Load in a Set up project thread, or when a project's settings or rules need adding or changing, or after a plugin update."
 ---
 
 Give a project what the stage skills need from it: its **project settings** and **project rules**, in its project instructions. The map and shared rules stay in the plugin (`delivering-epics`), so a plugin update reaches every project. After setup, no rule that touches the stages appears twice in the project instructions, or both there and in an installed skill. Thread title: `Set up project`. Run it again to change a setting or a rule, or after a plugin update.
@@ -8,10 +8,10 @@ Give a project what the stage skills need from it: its **project settings** and 
 ## Steps
 
 1. **Read** the project instructions as they stand, including any block an earlier setup wrote; project memory; and the owner's preferences. When the thread can't see the preferences, ask the owner to paste them. **Done:** you know which settings are set and hold every line from these sources that touches the stages, each with its source.
-2. **Interview** the owner, one question at a time: each setting below, or part of one, that is unset or that the owner wants changed, then project rules, anything the project does differently from a skill step or adds to it, and each line from step 1 whose fate only the owner can settle. Tag each rule with a stage (scope, design, plan, build, walkthrough), `spike`, or `all`. **Done:** every setting has a value or the owner leaves it unset; every rule has a tag.
+2. **Interview** the owner, one question at a time: each setting below, or part of one, that is unset or that the owner wants changed, then project rules, anything the project does differently from a skill step or adds to it. Tag each rule with a stage (scope, design, plan, build, walkthrough), `spike`, or `all`. **Done:** every setting has a value or the owner leaves it unset; every rule has a tag.
 3. **Sort** every line from step 1, on a re-run each rule in the existing block too, into one fate, judging "covered" by reading the installed skills:
    - **covered**: an installed skill already does it; name the skill. A covered block rule leaves the block.
-   - **moved** into the block; name the rule, tagged as in step 2.
+   - **moved** into the block; name the rule and its tag.
    - **kept** where it is; an uncovered block rule is kept in the block.
 
    **Done:** every line has a fate.
@@ -30,7 +30,7 @@ Give a project what the stage skills need from it: its **project settings** and 
 
 ## Block
 
-`<version>` is the installed code-projects version, as `claude plugin list` shows it.
+`<version>` is the installed code-projects version, read from the installed plugin's `plugin.json`, as the coordinator reads it (`delivering-epics`, Setup re-run).
 
 ```markdown
 ## Delivering epics
