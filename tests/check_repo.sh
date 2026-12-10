@@ -291,8 +291,10 @@ check "#108 Update the plugin: claude plugin update does not reach a synced inst
 # A daily Triage thread keeps owner tickets in step with their PRs (#99).
 triage_md=$(skill_md triaging-tickets)
 triage_has() { has_line "$triage_md" "$@"; }
+# The daily report: the list under the full triage step, up to the step's Done line.
+report_has() { has_line <(awk '/\*\*Full triage\*\*/ {on = 1; next} on && /\*\*Done:\*\*/ {exit} on && /^ *- /' "$triage_md") "$@"; }
 check "#99 triaging-tickets' description names the Triage <date> thread" description_names triaging-tickets 'Triage <date>'
-check "#99 triaging-tickets names no tracker product or status" lacks "$triage_md" -E '[Gg]it[Hh]ub|[Jj]ira|JIRA|Linear|status:'
+check "#99 triaging-tickets names no tracker product or status" lacks "$triage_md" -E '[Gg][Ii][Tt][Hh][Uu][Bb]|[Jj][Ii][Rr][Aa]|Linear|LINEAR|status:'
 check "#99 triage covers only owner tickets" triage_has 'only' '(owner tickets?|assigned to the owner)'
 check "#99 a PR matches a ticket its body closes" triage_has 'match' 'body' 'clos'
 check "#99 a PR matches a ticket its title names" triage_has 'match' 'title' '(name|key)'
@@ -300,13 +302,13 @@ check "#99 the morning full triage runs at the setting's start time" triage_has 
 check "#99 triage runs in the setting's time zone" triage_has 'zone'
 for s in 'open count|count by status' 'change since yesterday' 'ready for review' 'in progress' 'blocked' 'paused' 'bugs waiting' \
   'stale' 'three weeks|3 weeks|21 days' 'since yesterday' 'synced' 'proposed moves' 'today' 'board link'; do
-  check "#99 the daily report has $s" triage_has "$s"
+  check "#99 the daily report has $s" report_has "$s"
 done
 check "#99 an empty report section is dropped" triage_has '(drop|omit|left out|leave out|skip)' 'empty'
 check "#99 hourly checks run within the setting's hours" triage_has 'hourly' 'hours'
 check "#99 the hourly wakes come from one recurring scheduled task" triage_has 'recurring' 'schedul'
 check "#99 triage states the owner asked for the hourly wakes" triage_has 'owner' 'ask' '(hour|wake)'
-check "#99 a check posts only when an owner ticket or matching PR changed" triage_has 'post' 'only' 'chang'
+check "#99 a check posts only when an owner ticket or matching PR changed" triage_has 'when an owner ticket or a matching pr changed' 'post'
 check "#99 no change: no post" triage_has '(no change|nothing changed|unchanged)' '(no post|posts? nothing|nothing is posted)'
 check "#99 no change: the board is untouched" triage_has '(no change|nothing changed|unchanged)' 'board' '(untouched|as is|leave|unchanged|not)'
 check "#99 an open non-draft PR moves its ticket to review automatically" triage_has 'non-draft' 'review' 'automatic'
@@ -314,14 +316,14 @@ check "#99 a draft PR leaves its ticket" triage_has '(^|[^-])draft' 'leave'
 check "#99 a ticket moved out of review with its PR open: flag the PR" triage_has 'out of review' 'flag'
 check "#99 a ticket moved out of review with its PR open is not flipped" triage_has 'out of review' "(don.t|not|never|leave)"
 check "#99 a merged PR: propose Done" triage_has 'merged' 'propos' 'done'
-check "#99 work done without a PR in a resolved thread: propose Done" triage_has 'without a pr' 'resolved thread'
+check "#99 work done without a PR in a resolved thread, the project chat or the coordinator's news: propose Done" triage_has 'without a pr' 'resolved thread' 'project chat' "coordinator's news"
 check "#99 a ticket in review with no PR is flagged" triage_has 'review' '(no|without a) pr' 'flag'
 check "#99 blocked or paused is moved by the thread where the owner says it" triage_has 'blocked' 'paused' 'thread'
 check "#99 a proposed move applies only on the owner's go" triage_has 'propos' 'only' 'go([^a-z]|$)'
 check "#99 an unanswered proposed move is proposed again next day" triage_has 'answer' '(again|next day)'
 check "#99 the board is updated when something changed" triage_has 'board' 'updat' 'chang'
 check "#99 the board lives at the setting's board location" triage_has 'board' 'location'
-check "#99 the board passes to the next day's thread" triage_has 'board' '(next day|next thread|following day|tomorrow)'
+check "#99 the board passes to the next day's thread" triage_has 'board' '(same board every day|next day|next thread|following day)'
 check "#99 triage reads keys, statuses and hours from the tracker and triage settings" triage_has 'tracker' 'triage' 'setting'
 check "#99 a ticket's status is not an artifact" triage_has 'status' 'artifact'
 check "#99 triage asks the owner when the triage setting is unset" triage_has 'triage setting' '(unset|not set|missing)' 'ask'
@@ -337,16 +339,16 @@ check "#99 the coordinator resolves the previous day's Triage" has_line "$map_md
 for t in 'start time' 'check hours' 'zone' 'board location'; do
   check "#99 the triage setting names $t" has_line "$setup_md" '^- [*][*]triage[*][*]' "$t"
 done
-setup_asks_for_unset_triage() { has_line "$setup_md" '^- [*][*]triage[*][*]' && has_line "$setup_md" '(interview|ask)' 'unset'; }
-check "#99 setup asks for the triage setting when unset" setup_asks_for_unset_triage
-standing_has_a12() { sed -n '/^## Standing/,/^## Measured/p' docs/assumptions.md | grep -qE '^\| *A12 *\|'; }
-check "#99 assumption A12 is Standing" standing_has_a12
+setup_lists_the_triage_setting() { has_line "$setup_md" '^- [*][*]triage[*][*]' && has_line "$setup_md" '(interview|ask)' 'unset'; }
+check "#99 setup lists the triage setting among those it asks for when unset" setup_lists_the_triage_setting
+a12_is_standing() { sed -n '/^## Standing/,/^## Measured/p' docs/assumptions.md | grep -qE '^\| *A12 *\|'; }
+check "#99 assumption A12 is Standing" a12_is_standing
 check "#99 assumptions measure no direct tracker or GitHub access from the coordinator" \
   assumptions_measured_has '2026-12-10' 'coordinator' 'no direct tracker or github access' 'in a thread'
 check "#99 Before you start names the triage setting" guide_section_has 'Before you start' -i triage
 check "#99 the usage guide has Read the daily triage and approve proposed moves" grep -qixF '### Read the daily triage and approve proposed moves' "$guide"
-mermaid_has_triage() { section 'How it works' | sed -n '/^```mermaid/,/^```$/p' | grep -qi triage; }
-check "#99 the usage guide's diagram has the daily Triage thread" mermaid_has_triage
+diagram_shows_daily_triage() { section 'How it works' | sed -n '/^```mermaid/,/^```$/p' | grep -qi triage; }
+check "#99 the usage guide's diagram has the daily Triage thread" diagram_shows_daily_triage
 check "#99 the usage guide's skill table names triaging-tickets" guide_section_has 'How it works' -F '`triaging-tickets`'
 check "#99 the usage guide no longer counts eight skills" lacks "$guide" -i 'eight skills'
 check "#99 When it fails covers Triage posts nothing all day" guide_section_has 'When it fails' -i 'triage posts nothing all day'
