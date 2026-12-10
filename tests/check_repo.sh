@@ -125,9 +125,9 @@ for t in Build Walkthrough; do
   check "#102 delivering-epics titles $t threads by slice" grep -qF "\`$t (i/n) <epic>: <slice name>\`" "$(skill_md delivering-epics)"
 done
 check "#102 plan hands off one build per slice" grep -qi 'one build per slice' "$(skill_md delivering-epics)"
-check "#102 delivering-epics: each thread owns its artifacts" grep -qi 'artifact' "$(skill_md delivering-epics)"
+check "#102 delivering-epics: each thread owns its artifacts" grep -qi 'no thread edits an artifact' "$(skill_md delivering-epics)"
 check "#102 delivering-epics sends a gap back through design and plan" has_line "$(skill_md delivering-epics)" 'gap' 'design' 'plan'
-check "#102 delivering-epics freezes a built slice" has_line "$(skill_md delivering-epics)" 'built' 'slice'
+check "#102 delivering-epics freezes a built slice" grep -qi 'never move to another slice' "$(skill_md delivering-epics)"
 check "#102 delivering-epics: a ready PR moves every story it closes" has_line "$(skill_md delivering-epics)" 'ready' '(each|every) stor(y|ies)'
 check "#102 scoping-epics records blocked-by" grep -qiE 'blocked[- ]by' "$(skill_md scoping-epics)"
 check "#102 scoping-epics never records a cycle" grep -qiE 'cycle|circular' "$(skill_md scoping-epics)"
@@ -145,7 +145,7 @@ check "#102 building-stories names the slice branch" grep -qF '<epic-key>-<epic-
 check "#102 building-stories settles no ambiguity with the owner" lacks "$(skill_md building-stories)" -iE 'resolve (any |the )?ambiguit(y|ies) with the owner'
 check "#102 building-stories reports a gap" grep -qi 'gap' "$(skill_md building-stories)"
 check "#102 building-stories titles the PR for the slice" has_line "$(skill_md building-stories)" 'title' 'slice'
-check "#102 building-stories' PR body closes its stories" grep -qiE '\bcloses\b' "$(skill_md building-stories)"
+check "#102 building-stories' PR body closes its stories" grep -qi 'closes each' "$(skill_md building-stories)"
 check "#102 building-stories: ready moves every story the PR closes" has_line "$(skill_md building-stories)" 'ready' '(each|every) stor(y|ies)'
 check "#102 making-walkthroughs speaks of a slice in its description" description_names making-walkthroughs slice
 check "#102 making-walkthroughs has Our slice" grep -qF '**Our slice**' "$(skill_md making-walkthroughs)"
