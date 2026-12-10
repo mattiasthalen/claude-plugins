@@ -24,7 +24,7 @@ In this order. Drop a heading with nothing under it, except Common questions.
 7. **It's working if**: signs the reader can check in their own work, without reading the code.
 8. **Common questions**: bold question, answer beneath, sharpest first. Only questions with evidence: a design interview, a PR review comment, the scope's why, real use. With none yet, say how to ask one: file a ticket in the project's tracker, named from the tracker setting.
 
-A change adds under the existing headings: the guide is organized by topic, and each change lands in the topics it touches.
+A change adds under the existing headings: the guide is organized by topic, and each change lands in the topics it touches, updating any text that describes behaviour it changes.
 
 ## Conventions
 
@@ -33,13 +33,13 @@ A change adds under the existing headings: the guide is organized by topic, and 
 - Steps: goal before action, one action per step, the result right after it.
 - Branches go in tables or lists.
 - Say the unflattering thing where it is true, such as a known gap.
-- A change to behaviour the guide describes updates that text in the same change.
 
 ## Done when
 
 - The introduction states the defining constraint and names where a newcomer starts.
 - Every how-to runs as written from a fresh context, with real commands, file names and messages.
 - Every rule the guide states matches the code.
+- When to reach for it states the trigger boundary and the neighbour that fits outside it.
 - Every how-to is titled by task; the guide holds no tutorial.
 - Every heading present has content, except Common questions, which is always present.
 - Every It's working if sign is checkable without reading the code.

@@ -41,9 +41,9 @@ Each project then needs its *project settings* and *project rules*: [Set up a pr
 ### Deliver an epic
 
 1. Ask the coordinator to scope an epic. It starts one thread per stage, each as the stage before reports:
-   - **Scope** interviews you and drafts `scope/<epic>/epic-draft.md`; once you agree the draft, it captures the epic and its stories in the tracker.
+   - **Scope** interviews you and drafts `scope/<epic>/epic-draft.md`; once you agree the draft, it captures the epic and its *stories* in the tracker.
    - **Design** runs the design interview; each branch closes only on your explicit confirmation. It saves `design/<epic>/tree.md` and the draft records.
-   - **Plan** checks every *story* ships alone, merges any that can't, orders them into one PR stack and writes `plan/<epic>/brief-<i>-<story>.md` for each; you approve the plan in its thread.
+   - **Plan** checks every story ships alone, merges any that can't, orders them into one PR stack and writes `plan/<epic>/brief-<i>-<story>.md` for each; you approve the plan in its thread.
    - **Build** starts for each story as soon as its base (main or the story below) exists. Each opens a draft PR on branch `<story-key>-<story-kebab>`.
    - **Walkthrough** makes a *walkthrough* of each story's PR and reports its page; the build thread links it under the PR's Evidence.
 2. Watch each walkthrough and approve it in its build thread, which also asks you to share the page with the org.
@@ -56,7 +56,7 @@ Ask the coordinator for a `Set up project` thread and run setup again; it propos
 
 ### Use GitHub issues as the tracker
 
-Set the tracker to GitHub issues reached with `gh`, and map the ticket types: epic = milestone, story = issue labelled `story`, task = issue labelled `task`, subtask = sub-issue. The ticket key is the issue number, so a branch reads like `95-install-from-marketplace`. Name the review, blocked and paused statuses and the columns Leave it better screens as your repository tracks them.
+Set the tracker to GitHub issues reached with `gh`, and map the ticket types: epic = milestone, story = issue labelled `story`, task = issue labelled `task`, subtask = sub-issue. The ticket key is the issue number, so a branch reads like `95-install-from-marketplace`. Name the review, blocked and paused statuses and the columns Leave it better (`delivering-epics`, which screens them for tickets a change could close) uses, as your repository tracks them.
 
 ### Run a spike from a design
 
@@ -95,14 +95,16 @@ New work moves through five stages, each its own thread. A stage thread never st
 
 ```mermaid
 flowchart LR
-  S["Scope<br/>owner agrees the epic draft"] -->|epic and stories| D["Design<br/>owner confirms each branch"]
-  D -->|design tree and draft records| P["Plan<br/>owner approves the plan"]
-  P -->|one brief per story| B["Build, one per story<br/>draft PR"]
-  B -->|branch and draft PR| W["Walkthrough<br/>video page"]
-  W -->|page link| B
-  B -->|owner approves every walkthrough| R["PRs marked ready"]
-  D -->|one open question| K["Spike"]
-  K -->|answer| D
+  subgraph C["The coordinator starts each thread and passes on each report"]
+    S["Scope<br>owner agrees the epic draft"] -->|epic and stories| D["Design<br>owner confirms each branch"]
+    D -->|design tree and draft records| P["Plan<br>owner approves the plan"]
+    P -->|one brief per story| B["Build, one per story<br>draft PR"]
+    B -->|branch and draft PR| W["Walkthrough<br>video page"]
+    W -->|page link| B
+    B -->|owner approves every walkthrough| R["PRs marked ready"]
+    D -->|one open question| K["Spike"]
+  end
+  K -->|answer, straight back| D
 ```
 
 Every hand-off is a report to the coordinator, which starts or wakes the next thread; only a spike reports straight to its design thread. The plugin has eight skills, each shown as `code-projects:<skill>`:
@@ -149,4 +151,4 @@ See also: [assumptions](assumptions.md) A6, A9 to A11.
 
 ## Common questions
 
-None asked yet. To ask one about code-projects, file a ticket in this project's tracker: an issue in [mattiasthalen/claude-plugins](https://github.com/mattiasthalen/claude-plugins/issues).
+None asked yet. To ask one about code-projects, file a ticket in the plugin's tracker: an issue in [mattiasthalen/claude-plugins](https://github.com/mattiasthalen/claude-plugins/issues).
