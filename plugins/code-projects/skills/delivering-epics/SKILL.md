@@ -15,13 +15,14 @@ New work (features and chores) moves through five stages, each its own thread. B
 | 4. Build | `Build (i/n) <epic>: <slice name>` | `building-stories` | Walkthrough |
 | 5. Walkthrough | `Walkthrough (i/n) <epic>: <slice name>` | `making-walkthroughs` + Walkthrough below | Build |
 | Spike | `Spike: <question>` | Spikes below | Design |
+| Triage, daily, not a stage | `Triage <date>` | `triaging-tickets` + Triage below | none |
 
 ## Project settings and rules
 
 - The project's instructions hold its **project settings** (tracker, walkthrough, design system, usage guide, narration, triage) and its **Project rules**, each rule tagged with a stage or `all`. A `Set up project` thread gathers them with `setting-up-projects` and the coordinator writes them on the owner's yes; ask the coordinator for one when they are missing.
 - Every stage: follow project rules tagged with your stage or all. A project rule that contradicts a step in a skill wins.
 - Project memory that contradicts the project's `## Delivering epics` block, or a skill step no project rule overrides: ask the owner which wins, and follow neither until he answers. Memory that repeats a block rule is no conflict.
-- A stage needing an unset setting asks the owner for the value, then proposes adding it to the instructions via the coordinator. Never guess one.
+- A thread needing an unset setting asks the owner for the value, then proposes adding it to the instructions via the coordinator. Never guess one.
 - Ticket types are epic, story, task and subtask; the tracker setting maps them to the tool.
 
 ## Roles

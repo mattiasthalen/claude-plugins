@@ -13,7 +13,7 @@ Ticket keys and the review, blocked, and paused statuses come from the tracker s
 
 - **Owner tickets** are the tickets assigned to the owner; triage covers them and their matching PRs only.
 - A PR **matches** a ticket when its body closes the ticket or its title names the ticket's key. Match on body and title: a slice branch carries the epic key, not a ticket key.
-- A ticket's status is not an artifact: the thread doing the work may move it too, and the same move from two places is harmless.
+- A ticket's status is not an artifact (`delivering-epics`, Roles, Ownership): the same move from triage and from the thread doing the work is harmless.
 
 | Seen | Move |
 |---|---|
@@ -45,4 +45,4 @@ A **proposed move** applies only on the owner's go. The **board**, at the triage
 
    **Done:** every owner ticket and matching PR checked against the table, every unanswered move proposed again, report posted, and board current.
 3. **Hourly check**, on each wake. A wake arrives as a queued notification; read it. Compare owner tickets and matching PRs with the last check. When an owner ticket or a matching PR changed: apply the synced moves, update the board, and post only what changed, with its flags and proposed moves. Nothing changed: post nothing and leave the board as it is. A check hour with no run in the task's run list, seen on a wake or in yesterday's task at the full triage, means a thread stopped waking before its check hours ended: assumption A12 stops holding; report it to the coordinator as a gap. **Done:** every change since the last check is posted and on the board, or the check is silent.
-4. **Apply approved moves**: when the owner says go on a proposed move, apply it and update the board. A move he leaves unanswered waits for tomorrow's full triage.
+4. **Apply approved moves**: when the owner says go on a proposed move, apply it and update the board.

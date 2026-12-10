@@ -23,7 +23,7 @@ claude plugin install code-projects@mattiasthalen
 
 The install reports `(+ 3 dependencies: design, implementation, mattpocock-skills)`. Existing sdlc installs move over via the marketplace rename once `claude plugin marketplace update mattiasthalen` has run (auto-update is off, A4); the next session loads code-projects. Then remove any account-skill copies of the old stage skills (`developing-features`, `scoping-features`, `designing-features`, `planning-slices`, `building-slices`, `walking-through-changes`; old sdlc names, not today's slices), so no session loads one (A10).
 
-Each project then needs its *project settings* and *project rules*: [Set up a project](#set-up-a-project-or-re-run-setup). The settings are tracker, walkthrough, design system, usage guide, narration, and triage; the triage setting (morning start time, check hours, time zone, board location) is what the daily `Triage <date>` thread runs on.
+Each project then needs its *project settings* and *project rules*: [Set up a project](#set-up-a-project-or-re-run-setup). Among them, the triage setting (morning start time, check hours, time zone, board location) is what the daily `Triage <date>` thread runs on.
 
 ## Using it
 
@@ -208,8 +208,7 @@ Each thread owns its artifacts: briefs, design trees, plans, records, slice brie
 
 The tracker and the triage setting supply everything the `Triage <date>` thread names: ticket keys; the review, blocked, and paused statuses; and the start time, check hours, time zone, and board location. `triaging-tickets` names no tracker tool, site, or status of its own. The coordinator has no direct tracker or GitHub access, so every check runs in the Triage thread ([assumptions](assumptions.md), Measured, 2026-12-10).
 
-- **Hourly wakes.** At its start the thread books one recurring task bound to itself: an hourly cron in the setting's time zone, limited to the check hours and pinned to that day's date. The thread deletes it on the day's last check, and the next day's thread deletes it if it is still there. One hour is the shortest interval the scheduler takes, and it anchors the minute to when the task was created, so checks land at any minute past the hour. You asked for these wakes through the triage setting, so the thread keeps them when the harness warns it about scheduling itself. Each wake arrives as a queued notification the thread reads. That the wakes hold through a whole day is assumption A12, and it is untested: a spike saw 12 of 12 one-shot wakes arrive in about 70 minutes, but the recurring task was never seen firing, and hours of silence were not tried.
-- **Shared status.** A ticket's status is not an artifact: the Triage thread and the thread doing the work may both move it, and the same move from two places is harmless.
+- **Hourly wakes.** Through the check hours the thread wakes itself once an hour, at some minute past the hour, from one scheduled task it books for that day alone; you asked for these wakes through the triage setting. That they hold through a whole day is assumption A12, still untested for hours of silence.
 - **The board** lives at the triage setting's board location; each day's thread updates the same board whenever something changed.
 
 ### Where each rule lives

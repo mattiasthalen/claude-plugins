@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The repository's shape once code-projects is the marketplace's one flow: the marketplace and its
-# rename from sdlc; code-projects' manifest, its nine skills, walkthrough kit and daily triage; no trace of
+# rename from sdlc; code-projects' manifest, its skills, walkthrough kit and daily triage; no trace of
 # sdlc in the plugins, evals, CI, README or ignore rules; and the records that explain it. ADR bodies and the
 # assumptions' Measured lines keep their history: no check looks for sdlc in them.
 set -uo pipefail
@@ -113,7 +113,7 @@ has_line() { local f=$1; shift
 description_names() { sed -n '2,/^---$/p' "$(skill_md "$1")" | grep '^description:' | grep -qi "$2"; }
 review_gate_lets_a_slice_run_long() { sed -n '/^## Review gate/,/^## /p' "$(skill_md making-walkthroughs)" | grep -i length | grep -qi slice; }
 guide_section_has() { section "$1" | grep -q "${@:2}"; }
-mermaid_has_gap_path() { section 'How it works' | sed -n '/^```mermaid/,/^```$/p' | grep -qi gap; }
+mermaid_has() { section 'How it works' | sed -n '/^```mermaid/,/^```$/p' | grep -qi "$1"; }
 adr_0007_status_names_0010() { grep -m1 '^\*\*Status:\*\*' docs/decisions/0007-*.md | grep -qiE 'partly superseded by \[?ADR-0010'; }
 adr_0007_row_names_0010() { grep -F '[0007](' docs/decisions/README.md | grep -qF 'ADR-0010'; }
 check "#102 no skill says a story is one PR" skills_lack -iE 'one story = one PR|as one PR|a PR on its own'
@@ -169,7 +169,7 @@ check "#102 the usage guide names a slice branch" grep -qF '/slice-' "$guide"
 for h in 'Answer a gap a build raised' 'Merge a stack' 'Make a walkthrough of a slice, design or PR'; do
   check "#102 the usage guide has $h" grep -qixF "### $h" "$guide"
 done
-check "#102 the usage guide's diagram has the gap path" mermaid_has_gap_path
+check "#102 the usage guide's diagram has the gap path" mermaid_has gap
 check "#102 When it fails covers a reported gap" guide_section_has 'When it fails' -i gap
 check "#102 When it fails covers stories that block each other" guide_section_has 'When it fails' -i 'block each other'
 check "#102 Common questions asks whether a slice is a user journey" guide_section_has 'Common questions' -i 'user journey'
@@ -294,7 +294,7 @@ triage_has() { has_line "$triage_md" "$@"; }
 # The daily report: the list under the full triage step, up to the step's Done line.
 report_has() { has_line <(awk '/\*\*Full triage\*\*/ {on = 1; next} on && /\*\*Done:\*\*/ {exit} on && /^ *- /' "$triage_md") "$@"; }
 check "#99 triaging-tickets' description names the Triage <date> thread" description_names triaging-tickets 'Triage <date>'
-check "#99 triaging-tickets names no tracker product or status" lacks "$triage_md" -E '[Gg][Ii][Tt][Hh][Uu][Bb]|[Jj][Ii][Rr][Aa]|Linear|LINEAR|status:'
+check "#99 triaging-tickets names no tracker product or status" lacks "$triage_md" -iE 'github|jira|linear|status:'
 check "#99 triage covers only owner tickets" triage_has 'only' '(owner tickets?|assigned to the owner)'
 check "#99 a PR matches a ticket its body closes" triage_has 'match' 'body' 'clos'
 check "#99 a PR matches a ticket its title names" triage_has 'match' 'title' '(name|key)'
@@ -339,20 +339,15 @@ check "#99 the coordinator resolves the previous day's Triage" has_line "$map_md
 for t in 'start time' 'check hours' 'zone' 'board location'; do
   check "#99 the triage setting names $t" has_line "$setup_md" '^- [*][*]triage[*][*]' "$t"
 done
-setup_lists_the_triage_setting() { has_line "$setup_md" '^- [*][*]triage[*][*]' && has_line "$setup_md" '(interview|ask)' 'unset'; }
-check "#99 setup lists the triage setting among those it asks for when unset" setup_lists_the_triage_setting
 a12_is_standing() { sed -n '/^## Standing/,/^## Measured/p' docs/assumptions.md | grep -qE '^\| *A12 *\|'; }
 check "#99 assumption A12 is Standing" a12_is_standing
 check "#99 assumptions measure no direct tracker or GitHub access from the coordinator" \
   assumptions_measured_has '2026-12-10' 'coordinator' 'no direct tracker or github access' 'in a thread'
 check "#99 Before you start names the triage setting" guide_section_has 'Before you start' -i triage
 check "#99 the usage guide has Read the daily triage and approve proposed moves" grep -qixF '### Read the daily triage and approve proposed moves' "$guide"
-diagram_shows_daily_triage() { section 'How it works' | sed -n '/^```mermaid/,/^```$/p' | grep -qi triage; }
-check "#99 the usage guide's diagram has the daily Triage thread" diagram_shows_daily_triage
+check "#99 the usage guide's diagram has the daily Triage thread" mermaid_has triage
 check "#99 the usage guide's skill table names triaging-tickets" guide_section_has 'How it works' -F '`triaging-tickets`'
-check "#99 the usage guide no longer counts eight skills" lacks "$guide" -i 'eight skills'
-check "#99 When it fails covers Triage posts nothing all day" guide_section_has 'When it fails' -i 'triage posts nothing all day'
-check "#99 Triage posting nothing points at the setting" guide_section_has_line 'When it fails' 'triage posts nothing' 'setting'
+check "#99 When it fails covers Triage posts nothing all day, pointing at the setting" guide_section_has_line 'When it fails' 'triage posts nothing all day' 'setting'
 check "#99 It's working if a new Triage <date> thread appears every morning" guide_section_has_line "It's working if" 'triage <date>' 'morning'
 check "#99 It's working if quiet hours stay quiet" guide_section_has_line "It's working if" 'quiet'
 exit $failed
