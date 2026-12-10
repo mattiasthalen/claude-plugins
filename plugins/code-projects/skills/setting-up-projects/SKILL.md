@@ -3,15 +3,22 @@ name: "setting-up-projects"
 description: "Set up a project for delivering-epics: interview the owner for its project settings and project rules, propose the instructions block, and have the coordinator write it. Load in a Set up project thread, or when a project's settings or rules need adding or changing."
 ---
 
-Give a project what the stage skills need from it: its **project settings** and **project rules**, in its project instructions. The map and shared rules stay in the plugin (`delivering-epics`), so a plugin update reaches every project. Thread title: `Set up project`. Run it again to change a setting or a rule.
+Give a project what the stage skills need from it: its **project settings** and **project rules**, in its project instructions. The map and shared rules stay in the plugin (`delivering-epics`), so a plugin update reaches every project. After setup, every rule that touches the stages has **one source**: an installed skill or the block. Thread title: `Set up project`. Run it again to change a setting or a rule, or after a plugin update.
 
 ## Steps
 
-1. **Read** the project instructions as they stand, including any block an earlier setup wrote. **Done:** you know which settings are set, which rules exist, and what else in the instructions touches the stages.
+1. **Read** the project instructions as they stand, including any block an earlier setup wrote; project memory; and the owner's preferences. When the thread can't see the preferences, ask the owner to paste them. On a re-run, read each project rule in the existing block too. **Done:** you know which settings are set and hold every line from these sources that touches the stages, each with its source.
 2. **Interview** the owner, one question at a time: each setting below, or part of one, that is unset or that the owner wants changed, then project rules, anything the project does differently from a skill step or adds to it. Tag each rule with a stage (scope, design, plan, build, walkthrough), `spike`, or `all`. **Done:** every setting has a value or the owner leaves it unset; every rule has a tag.
-3. **Propose** the whole block (Block below), its pointer line included, for the owner to read. A project rule that contradicts a skill step wins, so word each rule as what the project does. **Done:** owner says yes.
-4. **Write**: send the approved block to the coordinator to write into the project instructions. On a re-run it replaces the earlier block in place; the instructions never hold two. **Done:** the coordinator confirms the block is written.
-5. **Report** to the coordinator. Resolve.
+3. **Sort** every line from step 1 into one fate, judging "covered" by reading the installed skills:
+   - **covered**: an installed skill already does it; name the skill. A covered block rule leaves the block.
+   - **moved** into the block; name the rule, tagged as in step 2.
+   - **kept** where it is.
+
+   **Done:** every line has a fate.
+4. **Check the sort.** A fresh reviewer subagent gets the lines, their sources, the installed skills and the sort, not your reasoning, and reports findings. Each finding goes to its own fresh adversarial subagent, which confirms or refutes it. Only confirmed findings change the sort. **Done:** every finding is confirmed or refuted, and the sort holds the confirmed ones.
+5. **Propose** the whole block (Block below), its pointer and version lines included, plus the final sort: each line with its source and fate. List memory lines whose rule moves into the block under "also in memory"; they stay in memory. A project rule that contradicts a skill step wins, so word each rule as what the project does. If the owner says no, nothing is written; revise with him and propose again. **Done:** owner says yes.
+6. **Write** on that one yes: send the block and the superseded instruction lines (those covered or moved) to the coordinator, which writes the block in place of any earlier one, so the instructions never hold two, and removes those lines. Give the owner the list of preference lines covered or moved, to remove himself. Setup never edits project memory. **Done:** the coordinator confirms the write, and the owner has his list.
+7. **Report** to the coordinator. Resolve.
 
 ## Settings
 
@@ -23,10 +30,13 @@ Give a project what the stage skills need from it: its **project settings** and 
 
 ## Block
 
+`<version>` is the installed code-projects version, as `claude plugin list` shows it.
+
 ```markdown
 ## Delivering epics
 
 Coordinator: load `code-projects:delivering-epics` when coordinating stage work
+Set up with code-projects <version>.
 
 ### Project settings
 
