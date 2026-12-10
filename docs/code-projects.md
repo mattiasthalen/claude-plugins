@@ -180,6 +180,7 @@ See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees
 - **A build stopped and says it reported a gap.** Expected: a build never settles a gap in its brief itself. Answer design's question when the coordinator reopens it ([Answer a gap a build raised](#answer-a-gap-a-build-raised)).
 - **Plan says two stories block each other.** A circular dependency between stories. Plan waits while scope fixes the blocked-by relations; stories that need each other are one story.
 - **`git log --merges <base>..HEAD` is not empty.** A merge commit slipped into a slice branch. Ask the coordinator to reopen that slice's build thread: it owns the branch, rebases the merge commit out and pushes, and the build threads of the slices above then rebase with `git rebase --onto`.
+- **`gh stack merge` refuses because the stack is not linear.** The default branch moved after slice 1 branched, or a lower slice was pushed without the slices above rebasing. Don't press GitHub's Rebase stack: each branch belongs to its build thread. Ask the coordinator to reopen slice 1's build, which rebases on the default branch; the builds above then rebase with `git rebase --onto`, lowest first. Merge again once all have pushed.
 
 ## It's working if
 
