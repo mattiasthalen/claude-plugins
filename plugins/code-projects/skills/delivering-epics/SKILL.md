@@ -58,11 +58,11 @@ The owner merges the whole stack at once with `gh stack`, from the top; the stac
 
 ## Ready
 
-PRs stay draft. When every walkthrough of the epic is approved, the coordinator wakes each build thread to mark its PR ready for review and move each story it closes, then tells the owner to merge the whole stack with `gh stack` (Stack).
+PRs stay draft. When every walkthrough of the epic is approved, the coordinator wakes each build thread to mark its PR ready for review and move each story it closes, then tells the owner to merge (Stack).
 
 ## Tracker sync
 
-Each thread keeps its own tickets current; a status is not an artifact (Roles, Ownership).
+Each thread keeps its own tickets current.
 - PR marked ready (never on draft): every story it closes to the tracker setting's review status.
 - Owner says blocked or paused: tickets to the tracker setting's blocked / paused status.
 

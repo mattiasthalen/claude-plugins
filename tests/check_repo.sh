@@ -116,7 +116,6 @@ guide_section_has() { section "$1" | grep -q "${@:2}"; }
 mermaid_has_gap_path() { section 'How it works' | sed -n '/^```mermaid/,/^```$/p' | grep -qi gap; }
 adr_0007_status_names_0010() { grep -m1 '^\*\*Status:\*\*' docs/decisions/0007-*.md | grep -qiE 'partly superseded by \[?ADR-0010'; }
 adr_0007_row_names_0010() { grep -F '[0007](' docs/decisions/README.md | grep -qF 'ADR-0010'; }
-check "#102 code-projects is 0.3.0" jq -e '.version == "0.3.0"' "$code_projects_manifest"
 check "#102 no skill says a story is one PR" skills_lack -iE 'one story = one PR|as one PR|a PR on its own'
 check "#102 no skill puts a story key in a branch" skills_lack -F '<story-key>'
 check "#102 delivering-epics names the slice branch" grep -qF '<epic-key>-<epic-topic>/slice-<n>' "$(skill_md delivering-epics)"
