@@ -195,7 +195,8 @@ check "#109 no skill or guide checks merges against a bare <base>" bash -c '! gr
 check "#102 scope reviews its drafted stories with an adversarial check" has_line "$(skill_md scoping-epics)" 'review' 'adversarial'
 check "#102 plan never merges stories or closes a ticket as a duplicate" skills_lack -iE 'merge any that|as a duplicate'
 check "#102 plan never edits ticket content" grep -qi 'never edits ticket' "$(skill_md planning-epics)"
-check "#102 no skill names slice-<i>" skills_lack -F 'slice-<i>'
+check "#102 no skill or guide line names slice-<i>" bash -c '! grep -rnF "slice-<i>" "$1/skills" "$2"' _ "$plugin_dir" "$guide"
+check "#102 the guide sends any story change to scope, not only criteria" bash -c '! grep -qF "changes a story'"'"'s acceptance criteria" "$1"' _ "$guide"
 check "#102 a re-cut that adds or removes a slice retitles threads" has_line "$(skill_md delivering-epics)" 'adds or removes a slice'
 check "#102 ADR-0009 says a view rebuilt from the tracker is not an artifact" grep -qF 'triage board' docs/decisions/0009-each-thread-owns-its-artifacts.md
 check "#102 the Measured record has the ready_for_review route" grep -qF 'ccr/ready_for_review' docs/assumptions.md

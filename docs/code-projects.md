@@ -57,7 +57,7 @@ If a build stops on a gap in its brief, see [Answer a gap a build raised](#answe
 A gap is anything in a slice brief that is ambiguous, wrong or missing, wording included. The build that finds one does not ask you or edit its brief; the gap goes back to the stages that wrote the brief ([ADR-0009](decisions/0009-each-thread-owns-its-artifacts.md)).
 
 1. The build thread stops work on that part, reports the gap to the coordinator, and carries on with the rest.
-2. The coordinator reopens the design thread. Answer its question there. Design updates `design/<epic>/tree.md` and `design/<epic>/brief.md`; if your answer changes a story's acceptance criteria, design sends that to the scope thread through the coordinator.
+2. The coordinator reopens the design thread. Answer its question there. Design updates `design/<epic>/tree.md` and `design/<epic>/brief.md`; if your answer changes a story, design sends that to the scope thread through the coordinator.
 3. The coordinator reopens the plan thread, which re-cuts the briefs of the slices the gap touches. A built slice (its walkthrough approved) keeps its stories: a fix in place adds no acceptance criteria, and new work goes to an unbuilt slice or a new slice on top.
 4. The coordinator reopens the builds of those slices, lowest first; each resumes from its re-cut brief. If the re-cut renamed a slice, the coordinator renames its threads and the build renames its PR; if it added or removed one, the coordinator renames every thread whose `(i/n)` changed.
 
@@ -179,7 +179,7 @@ See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees
 - **An old skill copy loads.** Remove the account copy (A10).
 - **A build stopped and says it reported a gap.** Expected: a build never settles a gap in its brief itself. Answer design's question when the coordinator reopens it ([Answer a gap a build raised](#answer-a-gap-a-build-raised)).
 - **Plan says two stories block each other.** A circular dependency between stories. Plan waits while scope fixes the blocked-by relations; stories that need each other are one story.
-- **`git log --merges origin/<base>..HEAD` is not empty, or fails.** A bare `<base>` that isn't a local branch fails silently, so the check names `origin/`. A merge commit slipped into a slice branch. Ask the coordinator to reopen that slice's build thread: it owns the branch, rebases the merge commit out and pushes, and the build threads of the slices above then rebase with `git rebase --onto`.
+- **`git log --merges origin/<base>..HEAD` is not empty, or fails.** A bare `<base>` that isn't a local branch errors with nothing on stdout, so a "prints nothing" check would pass it; the check names `origin/` and needs exit 0. A merge commit slipped into a slice branch. Ask the coordinator to reopen that slice's build thread: it owns the branch, rebases the merge commit out and pushes, and the build threads of the slices above then rebase with `git rebase --onto`.
 - **`gh stack merge` refuses because the stack is not linear.** The default branch moved after slice 1 branched, or a lower slice was pushed without the slices above rebasing. Don't press GitHub's Rebase stack: each branch belongs to its build thread. Ask the coordinator to reopen slice 1's build, which rebases on the default branch; the builds above then rebase with `git rebase --onto`, lowest first. Merge again once all have pushed.
 
 ## It's working if
