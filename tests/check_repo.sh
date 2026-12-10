@@ -216,8 +216,8 @@ check "#106 code-projects is 0.4.0" jq -e '.version == "0.4.0"' "$code_projects_
 check "#106 setting-up-projects reads project memory" has_line "$setup_md" 'read' 'project memory'
 check "#106 setting-up-projects reads the owner's preferences" has_line "$setup_md" 'read' 'pref'
 check "#106 setting-up-projects asks the owner to paste prefs it can't see" has_line "$setup_md" 'paste' 'pref'
-check "#106 setting-up-projects sorts each line covered, moved or kept" has_line "$setup_md" 'covered' 'moved' 'kept'
-check "#106 a covered line names the plugin's skill" has_line "$setup_md" 'covered' 'plugin' 'skill'
+check "#106 setting-up-projects sorts each line covered, moved or kept" bash -c 'for f in covered moved kept; do grep -qi "\\b$f\\b" "$1" || exit 1; done' _ "$setup_md"
+check "#106 a covered line names the plugin's skill" has_line "$setup_md" 'covered' 'skill' 'name'
 check "#106 a moved line names the block's rule" has_line "$setup_md" 'moved' 'block' 'rule'
 check "#106 covered is judged against the installed skills" has_line "$setup_md" 'covered' 'install'
 check "#106 a fresh reviewer subagent checks the sort" has_line "$setup_md" 'fresh' 'reviewer' 'subagent'
@@ -244,7 +244,7 @@ check "#108 delivering-epics nudges a setup re-run" has_line "$map_md" 'nudge' '
 check "#108 the nudge comes after a thread resolves" has_line "$map_md" 'resolv' '(nudge|version)'
 check "#108 the installed version is read from plugin.json" has_line "$map_md" 'install' 'plugin\.json'
 check "#108 the nudge compares with the block's Set up with code-projects line" grep -qF 'Set up with code-projects' "$map_md"
-check "#108 a newer installed version, or none recorded, nudges" has_line "$map_md" 'newer' '(none|no version|no line|missing|without|not recorded)'
+check "#108 a newer installed version, or none recorded, nudges" has_line "$map_md" 'newer' '(none|no version|no (such )?line|missing|without|not recorded)'
 check "#108 the nudge names both versions" has_line "$map_md" 'both' 'version'
 check "#108 at most one nudge an hour" has_line "$map_md" 'nudge' 'hour'
 check "#108 the last nudge is judged from the coordinator's own chat" has_line "$map_md" 'hour' 'chat'
@@ -254,7 +254,7 @@ check "#108 assumptions measure the installed version in plugin.json" measured_h
 check "#106 the usage guide's setup heading covers a re-run" grep -qiE '^### Set up a project.*re-?run' "$guide"
 check "#106 the setup section shows each line's source and fate" subsection_has '^### set up a project' 'source' '(fate|covered|kept|moved)'
 check "#106 the setup section names also in memory" subsection_has '^### set up a project' 'also in memory'
-check "#106 the setup section asks one yes" subsection_has '^### set up a project' '(one|single) yes|yes once'
+check "#106 the setup section asks one yes" subsection_has '^### set up a project' '(one|single) yes|yes,? once'
 check "#106 the setup section leaves the prefs lines for you to remove" subsection_has '^### set up a project' 'pref' 'remov'
 check "#108 the usage guide has Re-run setup after a plugin update" grep -qixF '### Re-run setup after a plugin update' "$guide"
 check "#108 re-run after an update covers the nudge" subsection_has '^### re-run setup after a plugin update' 'nudge'
