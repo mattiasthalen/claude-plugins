@@ -98,7 +98,7 @@ Ask the coordinator for a `Set up project` thread and run setup again; it propos
 
 ### Use GitHub issues as the tracker
 
-Set the tracker to GitHub issues reached with `gh`, and map the ticket types: epic = milestone, story = issue labelled `story`, task = issue labelled `task`, subtask = sub-issue. The ticket key is the issue number, so a slice PR's body closes its stories with lines like `Closes #102`. Set the epic key format to `M-<n>`, the milestone's number, so slice 1 of milestone 3 reads like `M-3-fixes-from-first-real-use/slice-1`; a bare milestone number would read like an issue number. Scope records blocked-by as GitHub issue dependencies: `gh api -X POST repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by -F issue_id=<id>`, where `<id>` is the blocking issue's `id` field (from `gh api repos/<owner>/<repo>/issues/<m>`), not its number; a GET on the same path lists them. Name the review, blocked and paused statuses and the columns Leave it better (`delivering-epics`, which screens them for tickets a change could close) uses, as your repository tracks them.
+Set the tracker to GitHub issues reached with `gh`, and map the ticket types: epic = milestone, story = issue labelled `story`, task = issue labelled `task`, subtask = sub-issue. The ticket key is the issue number, so a slice PR's body closes its stories with lines like `Closes #102`. GitHub ignores those lines on a PR whose base is not the default branch, as a stacked slice PR's is, so triage reads the body text, not GitHub's links. Set the epic key format to `M-<n>`, the milestone's number, so slice 1 of milestone 3 reads like `M-3-fixes-from-first-real-use/slice-1`; a bare milestone number would read like an issue number. Scope records blocked-by as GitHub issue dependencies: `gh api -X POST repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by -F issue_id=<id>`, where `<id>` is the blocking issue's `id` field (from `gh api repos/<owner>/<repo>/issues/<m>`), not its number; a GET on the same path lists them. Name the review, blocked and paused statuses and the columns Leave it better (`delivering-epics`, which screens them for tickets a change could close) uses, as your repository tracks them.
 
 ### Read the daily triage and approve proposed moves
 
@@ -109,7 +109,7 @@ Every morning, weekends included, at the triage setting's start time and in its 
 
    | The thread sees | It does |
    |---|---|
-   | an open non-draft PR matching a ticket | moves the ticket to the tracker setting's review status |
+   | an open non-draft PR matching an open ticket not in review | moves the ticket to the tracker setting's review status, unless you moved it out of review while that PR was open |
    | a draft PR | leaves the ticket |
    | you moved a ticket out of review while its PR is open | flags the stale PR and leaves the ticket where you put it |
    | a ticket in review with no matching PR | flags it |
@@ -170,7 +170,7 @@ flowchart LR
     P -.->|re-cut briefs| B
     D -->|one open question| K["Spike"]
     T["Triage, one thread a day<br>not a stage: keeps tickets in step"]
-    B ---|PRs matching your tickets, checked hourly| T
+    T ---|reads PRs matching your tickets, hourly| B
   end
   K -->|answer, straight back| D
   R -->|owner merges the stack with gh stack| M["Stack merged<br>retro reminder"]
@@ -206,7 +206,7 @@ Each thread owns its artifacts: briefs, design trees, plans, records, slice brie
 
 ### Daily triage
 
-The tracker and the triage setting supply everything the `Triage <date>` thread names: ticket keys; the review, blocked, and paused statuses; and the start time, check hours, time zone, and board location. `triaging-tickets` names no tracker tool, site, or status of its own. The coordinator has no direct tracker or GitHub access, so every check runs in the Triage thread ([assumptions](assumptions.md), Measured, 2026-12-10).
+The tracker and the triage setting supply everything the `Triage <date>` thread names: ticket keys; the review, blocked, and paused statuses; and the start time, check hours, time zone, and board location. `triaging-tickets` names no tracker tool or site, and no status of its own apart from Done. The coordinator has no direct tracker or GitHub access, so every check runs in the Triage thread ([assumptions](assumptions.md), Measured, 2026-12-10).
 
 - **Hourly wakes.** Through the check hours the thread wakes itself once an hour, at some minute past the hour, from one scheduled task it books for that day alone; you asked for these wakes through the triage setting. That they hold through a whole day is assumption A12, still untested for hours of silence.
 - **The board** lives at the triage setting's board location; each day's thread updates the same board whenever something changed.
@@ -234,7 +234,7 @@ See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dep
 - **`render.js` stops with `ReferenceError: seek is not defined`.** `--radius` or `--margin` is unfilled, or `scenes.html`'s `:root` is still empty as shipped; the kit stops before it can say which. Fill every token in `:root` from the design-system setting.
 - **The install reports a missing dependency.** Check the marketplace is added and the upstream repository is reachable ([ADR-0008](decisions/0008-code-projects-declares-its-upstream-plugins-unpinned-and-uncopied.md), A6).
 - **An old skill copy loads.** Remove the account copy (A10).
-- **Triage posts nothing all day.** Usually nothing changed: an hourly check posts only when one of your tickets or a matching PR changed. Otherwise the triage setting's check hours or time zone are not what you expect; check the setting and correct it through setup ([Change a setting or add a project rule](#change-a-setting-or-add-a-project-rule)); the next day's thread runs on the new values. If a PR you opened never shows up, check it matches: its body closes the ticket or its title names the ticket's key. If the thread stopped waking before the check hours ended, assumption A12 no longer holds; the thread reports that to the coordinator when it sees a check hour with no run, at the latest at the next morning's triage.
+- **Triage posts nothing all day.** Usually nothing changed: an hourly check posts only when one of your tickets or a matching PR changed. Otherwise the triage setting's check hours or time zone are not what you expect; check the setting and correct it through setup ([Change a setting or add a project rule](#change-a-setting-or-add-a-project-rule)); the next day's thread runs on the new values. If a PR you opened never shows up, check it matches: its body closes the ticket or its title names the ticket's key. If the thread stopped waking before the check hours ended, assumption A12 no longer holds; the next morning's triage finds the day's scheduled task still there and reports it to the coordinator.
 - **A build stopped and says it reported a gap.** Expected: a build never settles a gap in its brief itself. Answer design's question when the coordinator reopens it ([Answer a gap a build raised](#answer-a-gap-a-build-raised)).
 - **Plan says two stories block each other.** A circular dependency between stories. Plan waits while scope fixes the blocked-by relations; stories that need each other are one story.
 - **`git log --merges origin/<base>..HEAD` is not empty, or fails.** A bare `<base>` that isn't a local branch errors with nothing on stdout, so a "prints nothing" check would pass it; the check names `origin/` and needs exit 0. A merge commit slipped into a slice branch. Ask the coordinator to reopen that slice's build thread: it owns the branch, rebases the merge commit out and pushes, and the build threads of the slices above then rebase with `git rebase --onto`.

@@ -328,6 +328,14 @@ check "#99 triage reads keys, statuses and hours from the tracker and triage set
 check "#99 a ticket's status is not an artifact" triage_has 'status' 'artifact'
 check "#99 triage asks the owner when the triage setting is unset" triage_has 'triage setting' '(unset|not set|missing)' 'ask'
 check "#99 a thread that stops waking before the hours end is reported as a gap" triage_has 'wak' 'gap'
+check "#99 the review sync row yields to the owner's move out of review" triage_has '^[|] open non-draft pr matching' 'unless the owner moved'
+check "#99 the review sync row moves only an open ticket" triage_has '^[|] open non-draft pr matching' 'open ticket'
+check "#99 a missed wake is read from what the scheduler shows, not a run history" lacks "$triage_md" -iE 'run list|compare its runs'
+check "#99 yesterday's task still listed means its thread stopped waking" triage_has "yesterday's task" 'still listed' 'stopped waking'
+check "#99 the hourly check compares with the state after the last check's own moves" triage_has 'compare' 'after its own moves'
+check "#99 a PR matches by the closing line in its body text, not a link the tracker records" triage_has 'body text' '(link|record)'
+check "#99 the task's date is today's in the triage setting's time zone" triage_has "today.s day of month and month in the triage setting.s time zone"
+check "#99 the full triage deletes every leftover task from an earlier day" triage_has 'delete' '(every|any)' 'earlier'
 check "#99 delivering-epics names Triage <date>" grep -qF 'Triage <date>' "$map_md"
 check "#99 delivering-epics names triaging-tickets" grep -qF triaging-tickets "$map_md"
 check "#99 delivering-epics places triage beside the stages, not as one" has_line "$map_md" 'triage' '(not a stage|beside|outside|alongside)'

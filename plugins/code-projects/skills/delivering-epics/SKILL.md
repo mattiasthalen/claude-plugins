@@ -1,6 +1,6 @@
 ---
 name: "delivering-epics"
-description: "Delivery map for new work, one thread per stage: scope, design, plan, build, walkthrough. Load when starting, running or handing off a Scope, Design, Plan, Build, Walkthrough or Spike thread, or coordinating new work."
+description: "Delivery map for new work, one thread per stage: scope, design, plan, build, walkthrough. Load when starting, running or handing off a Scope, Design, Plan, Build, Walkthrough, Spike or Triage thread, or coordinating new work."
 ---
 
 New work (features and chores) moves through five stages, each its own thread. Beside the stages, and not one of them, a daily `Triage <date>` thread keeps the tracker in step with the work (Triage). Research, bug analysis and reviews run as single threads outside this pipeline. This skill is the **map**: find your stage, load its skill, meet its **done** bar, report. Stage order and who starts the next thread live here only, for the coordinator; stage skills end at their report. Rules below apply to every stage.
