@@ -31,6 +31,7 @@ Give a project what the stage skills need from it: its **project settings** and 
 - **design system**: name, where to find it, token snapshot (colours for ink, paper, surface, accent, highlight, error, muted, mark, success and action; fonts; radius and page margin, in any CSS length).
 - **usage guide**: landing path, title.
 - **narration**: how much build threads post.
+- **triage**: morning start time, check hours, time zone, board location.
 
 ## Block
 
@@ -49,6 +50,7 @@ Set up with code-projects <version>.
 - design system: …
 - usage guide: …
 - narration: …
+- triage: …
 
 ### Project rules
 

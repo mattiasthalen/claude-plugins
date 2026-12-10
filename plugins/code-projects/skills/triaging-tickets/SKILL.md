@@ -1,0 +1,48 @@
+---
+name: "triaging-tickets"
+description: "Daily triage beside delivering-epics: runs the `Triage <date>` thread, a full triage each morning and hourly checks that keep the owner's tickets in step with their PRs and finished work. Load in a Triage thread."
+---
+
+Keep the tracker in step with the work: what it shows done or in review is done or in review, including work finished without a PR. One `Triage <date>` thread a day, weekends included; the coordinator starts it and resolves the day before's (`delivering-epics`, Triage). Map, roles, and shared rules: `delivering-epics`.
+
+## Settings
+
+Ticket keys and the review, blocked, and paused statuses come from the tracker setting; the morning start time, check hours, time zone, and board location from the triage setting. Name every tool, status, and place from them. Triage setting unset: ask the owner for it (`delivering-epics`, Project settings and rules).
+
+## In step
+
+- **Owner tickets** are the tickets assigned to the owner; triage covers them and their matching PRs only.
+- A PR **matches** a ticket when its body closes the ticket or its title names the ticket's key. Match on body and title: a slice branch carries the epic key, not a ticket key.
+- A ticket's status is not an artifact: the thread doing the work may move it too, and the same move from two places is harmless.
+
+| Seen | Move |
+|---|---|
+| Open non-draft PR matching a ticket | ticket to the review status, at once (a **synced** move) |
+| Draft PR | leave the ticket |
+| Owner moved a ticket out of review while its PR is open | flag the stale PR; leave the ticket |
+| Merged PR, or work done without a PR seen in a resolved thread, the project chat, or the coordinator's news | propose Done |
+| Ticket in review with no matching PR | flag it |
+| Owner says blocked or paused | leave it to the thread where he says it (`delivering-epics`, Tracker sync) |
+
+A **proposed move** applies only on the owner's go. The **board**, at the triage setting's board location, is the same board every day; update it whenever something changed.
+
+## Steps
+
+1. **Schedule** the day's hourly checks: one recurring scheduled task bound to this thread, an hourly cron in the triage setting's time zone, limited to its check hours and pinned to today's day of month and month, so it never fires after today: `CRON_TZ=<zone> 0 <first>-<last hour> <day> <month> *`. One hour is the minimum interval, and the server jitters the minute. The owner asked for these hourly wakes: keep the task when the harness warns about repeated self check-ins. **Done:** one task, firing hourly through today's check hours only.
+2. **Full triage**, at the start time: read yesterday's `Triage <date>` thread for its proposed moves the owner left unanswered, then every owner ticket and matching PR. Apply the synced moves, update the board, and post the daily report, in this order, dropping each section that is empty:
+   - open count by status, with the change since yesterday
+   - ready for review
+   - in progress, with their PRs
+   - blocked
+   - paused
+   - bugs waiting
+   - stale: unchanged for over three weeks
+   - since yesterday
+   - synced
+   - proposed moves, yesterday's unanswered ones again
+   - today: two or three suggestions
+   - board link
+
+   **Done:** every owner ticket and matching PR checked against the table, every unanswered move proposed again, report posted, and board current.
+3. **Hourly check**, on each wake. A wake arrives as a queued notification; read it. Compare owner tickets and matching PRs with the last check. When an owner ticket or a matching PR changed: apply the synced moves, update the board, and post only what changed, with its flags and proposed moves. Nothing changed: post nothing and leave the board as it is. **Done:** every change since the last check is posted and on the board, or the check is silent.
+4. **Go**: when the owner says go on a proposed move, apply it and update the board. A move he leaves unanswered waits for tomorrow's full triage.

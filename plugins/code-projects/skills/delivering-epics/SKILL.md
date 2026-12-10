@@ -3,7 +3,7 @@ name: "delivering-epics"
 description: "Delivery map for new work, one thread per stage: scope, design, plan, build, walkthrough. Load when starting, running or handing off a Scope, Design, Plan, Build, Walkthrough or Spike thread, or coordinating new work."
 ---
 
-New work (features and chores) moves through five stages, each its own thread. Research, bug analysis and reviews run as single threads outside this pipeline. This skill is the **map**: find your stage, load its skill, meet its **done** bar, report. Stage order and who starts the next thread live here only, for the coordinator; stage skills end at their report. Rules below apply to every stage.
+New work (features and chores) moves through five stages, each its own thread. Beside the stages, and not one of them, a daily `Triage <date>` thread keeps the tracker in step with the work (Triage). Research, bug analysis and reviews run as single threads outside this pipeline. This skill is the **map**: find your stage, load its skill, meet its **done** bar, report. Stage order and who starts the next thread live here only, for the coordinator; stage skills end at their report. Rules below apply to every stage.
 
 ## Stages
 
@@ -18,7 +18,7 @@ New work (features and chores) moves through five stages, each its own thread. R
 
 ## Project settings and rules
 
-- The project's instructions hold its **project settings** (tracker, walkthrough, design system, usage guide, narration) and its **Project rules**, each rule tagged with a stage or `all`. A `Set up project` thread gathers them with `setting-up-projects` and the coordinator writes them on the owner's yes; ask the coordinator for one when they are missing.
+- The project's instructions hold its **project settings** (tracker, walkthrough, design system, usage guide, narration, triage) and its **Project rules**, each rule tagged with a stage or `all`. A `Set up project` thread gathers them with `setting-up-projects` and the coordinator writes them on the owner's yes; ask the coordinator for one when they are missing.
 - Every stage: follow project rules tagged with your stage or all. A project rule that contradicts a step in a skill wins.
 - Project memory that contradicts the project's `## Delivering epics` block, or a skill step no project rule overrides: ask the owner which wins, and follow neither until he answers. Memory that repeats a block rule is no conflict.
 - A stage needing an unset setting asks the owner for the value, then proposes adding it to the instructions via the coordinator. Never guess one.
@@ -66,6 +66,10 @@ PRs stay draft. When every walkthrough of the epic is approved, the coordinator 
 Each thread keeps its own tickets current.
 - PR marked ready (never on draft): every story it closes to the tracker setting's review status.
 - Owner says blocked or paused: tickets to the tracker setting's blocked / paused status.
+
+## Triage
+
+Each morning, weekends included, at the triage setting's start time, the coordinator starts `Triage <date>`, which loads `triaging-tickets`, and resolves the previous day's `Triage <date>` thread.
 
 ## Leave it better
 

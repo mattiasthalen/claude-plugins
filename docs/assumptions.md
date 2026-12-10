@@ -12,6 +12,7 @@ What this marketplace's designs rest on without having verified, each with how y
 | A9 | The flow runs only in Claude Code projects: a coordinator, one thread per stage, shared project files. | code-projects | The owner needs a stage to run outside a Claude Code project. |
 | A10 | Until the owner removes the account-skill copies (right after install), a session may load an old copy, chiefly the coordinator loading the old map. New names differ from the old, so stage skills rarely collide. | code-projects / claude.ai | A session loads an account copy after removal. |
 | A11 | The coordinator follows project instructions as standing rules, so it loads `code-projects:delivering-epics` from the pointer line. | code-projects / claude.ai | A coordinator starts stage work without loading the map while the pointer is in instructions. |
+| A12 | A project thread woken hourly by a recurring scheduled task bound to it keeps waking through a whole day, including hours with nothing posted (spike 2026-12-10: 12 of 12 one-shot wakes arrived through the same scheduler over 70 minutes with nothing posted; the hourly task was created but not seen firing; hours-long silence and container reclaim untested). | code-projects / triage | A Triage thread stops waking before the day's check hours end. |
 | A13 | The coordinator sees each thread's pull requests and their state in its thread list, possibly late, so it can tell when an epic's stack has merged. | code-projects / coordinator | The coordinator's thread list stops showing pull requests, or a merged stack never triggers the retro reminder. |
 | A14 | `gh stack` does not run in cloud threads, so threads sync a stack with `git rebase --onto`; the owner merges with `gh stack` on his machine. | code-projects / build | `gh stack` runs in a cloud thread. |
 | A15 | Merging the stack with `gh stack` closes the stories each merged slice PR's body names, although GitHub documents closing keywords only for PRs to the default branch (#104 closing #98 suggests yes). Probed when M-3's stack merges. | code-projects / tracker | A merged slice's stories stay open. |
@@ -30,6 +31,7 @@ What this marketplace's designs rest on without having verified, each with how y
 - 2026-12-09, `gh api repos/mattiasthalen/claude-plugins/issues/107/dependencies/blocked_by` returns `[]`: GitHub issue dependencies are reachable with `gh api`.
 - 2026-12-10: cloud threads have no GitHub GraphQL; a PR is marked ready with the REST `pulls/{n}/ccr/ready_for_review` route, not `gh pr ready`.
 - 2026-12-10, CLI 2.1.341: a thread reads the synced `plugin.json` directly; the coordinator's chat carries `created_at` on its messages, enough for the once-an-hour check.
+- 2026-12-10: the coordinator has no direct tracker or GitHub access; checks against either run in a thread.
 
 From the ship-flow eval spike, Claude Code on Linux cloud, `claude-opus-5-5`, 2026-11-10:
 
