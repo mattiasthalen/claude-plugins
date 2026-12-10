@@ -66,8 +66,8 @@ A gap is anything in a slice brief that is ambiguous, wrong or missing, wording 
 Merge the whole epic at once, after every slice PR is marked ready ([Deliver an epic](#deliver-an-epic), step 3). Do it on your own machine: `gh stack` does not run in cloud threads (A14).
 
 1. Install the extension once: `gh extension install github/gh-stack`.
-2. Check out the top slice's branch, for example `git checkout M-3-fixes-from-first-real-use/slice-<n>`, so `gh stack` picks that stack.
-3. Run `gh stack merge --merge`. It merges every slice PR into the default branch with a merge commit each, all or nothing: if one PR can't merge (still a draft, a failing check), none merges.
+2. Link the slice PRs into a stack, bottom to top: `gh stack link M-3-fixes-from-first-real-use/slice-1 … M-3-fixes-from-first-real-use/slice-<n>`. The build threads open plain PRs, so the stack exists only once you link it.
+3. Run `gh stack merge <top PR number> --merge`. It merges every slice PR up to that one into the default branch, all or nothing: if one PR can't merge (still a draft, or blocked by branch protection), none merges.
 4. Leave the build threads alone afterwards: they never rebase after a merge. The coordinator's retro reminder follows once it sees every slice PR merged.
 
 ### Change a setting or add a project rule
@@ -179,7 +179,7 @@ See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees
 - **An old skill copy loads.** Remove the account copy (A10).
 - **A build stopped and says it reported a gap.** Expected: a build never settles a gap in its brief itself. Answer design's question when the coordinator reopens it ([Answer a gap a build raised](#answer-a-gap-a-build-raised)).
 - **Plan says two stories block each other.** A circular dependency between stories. Plan waits while scope fixes the blocked-by relations; stories that need each other are one story.
-- **`git log --merges <base>..HEAD` is not empty, or `gh stack merge` says the stack has no linear history.** A merge commit slipped into a slice branch. On that branch run `git rebase <base>` (a plain rebase drops merge commits), then `git push --force-with-lease`; the build threads of the slices above then rebase with `git rebase --onto`.
+- **`git log --merges <base>..HEAD` is not empty.** A merge commit slipped into a slice branch. Ask the coordinator to reopen that slice's build thread: it owns the branch, rebases the merge commit out and pushes, and the build threads of the slices above then rebase with `git rebase --onto`.
 
 ## It's working if
 
