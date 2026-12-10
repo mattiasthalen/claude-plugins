@@ -118,6 +118,7 @@ adr_0007_status_names_0010() { grep -m1 '^\*\*Status:\*\*' docs/decisions/0007-*
 adr_0007_row_names_0010() { grep -F '[0007](' docs/decisions/README.md | grep -qF 'ADR-0010'; }
 check "#102 no skill says a story is one PR" skills_lack -iE 'one story = one PR|as one PR|a PR on its own'
 check "#102 no skill puts a story key in a branch" skills_lack -F '<story-key>'
+check "#102 no skill advises merging a stack bottom-up" skills_lack -iE 'merge[a-z ]*bottom[- ]up|from main after .* merges'
 check "#102 delivering-epics names the slice branch" grep -qF '<epic-key>-<epic-topic>/slice-<n>' "$(skill_md delivering-epics)"
 check "#102 delivering-epics names gh stack" grep -qF 'gh stack' "$(skill_md delivering-epics)"
 for t in Build Walkthrough; do
@@ -131,14 +132,14 @@ check "#102 delivering-epics: a ready PR moves every story it closes" has_line "
 check "#102 scoping-epics records blocked-by" grep -qiE 'blocked[- ]by' "$(skill_md scoping-epics)"
 check "#102 scoping-epics never records a cycle" grep -qiE 'cycle|circular' "$(skill_md scoping-epics)"
 check "#102 designing-epics captures the epic brief" grep -qF 'design/<epic>/brief.md' "$(skill_md designing-epics)"
-check "#102 designing-epics answers a gap" grep -qi 'gap' "$(skill_md designing-epics)"
+check "#102 designing-epics answers a gap" grep -qi 'reopened for a gap' "$(skill_md designing-epics)"
 check "#102 planning-epics speaks of slices in its description" description_names planning-epics slice
 check "#102 planning-epics names the slice brief" grep -qF 'plan/<epic>/brief-<i>-<slice>.md' "$(skill_md planning-epics)"
 check "#102 planning-epics puts each story in exactly one slice" grep -qi 'exactly one slice' "$(skill_md planning-epics)"
 check "#102 planning-epics keeps a blocker below what it blocks" grep -qiE 'blocks? it|blocked[- ]by' "$(skill_md planning-epics)"
 check "#102 planning-epics sends a cycle back to scope" grep -qiE 'cycle|circular' "$(skill_md planning-epics)"
 check "#102 planning-epics names preconditions" grep -qi 'precondition' "$(skill_md planning-epics)"
-check "#102 planning-epics keeps a built slice's stories" grep -qi 'built' "$(skill_md planning-epics)"
+check "#102 planning-epics keeps a built slice's stories" grep -qi 'built slice keeps its stories' "$(skill_md planning-epics)"
 check "#102 building-stories speaks of a slice brief in its description" description_names building-stories 'slice brief'
 check "#102 building-stories names the slice branch" grep -qF '<epic-key>-<epic-topic>/slice-<n>' "$(skill_md building-stories)"
 check "#102 building-stories settles no ambiguity with the owner" lacks "$(skill_md building-stories)" -iE 'resolve (any |the )?ambiguit(y|ies) with the owner'
