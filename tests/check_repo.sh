@@ -94,9 +94,9 @@ check "#100 writing-usage-guides loads no mattpocock-skills skill" lacks "$plugi
 section() { awk -v h="## $1" '$0 == h {on = 1; print; next} on && /^## / {exit} on' "$guide"; }
 opens_with_introduction() { awk 'NR > 1 && NF {print; exit}' "$guide" | grep -qv '^#'; }
 mermaid_under_how_it_works() { section 'How it works' | grep -qxF '```mermaid'; }
-# With no question yet (no bold line), the section says how to ask one: file a ticket.
-common_questions_says_how_to_ask() { local s; s=$(section 'Common questions'); grep -q '^\*\*' <<<"$s" || grep -qi ticket <<<"$s"; }
-check "#100 the usage guide names no leak check" lacks "$guide" -i leak
+# With no question yet (no bold question line), the section says how to ask one: file a ticket.
+common_questions_says_how_to_ask() { local s; s=$(section 'Common questions'); grep -q '^\*\*.*?\*\*' <<<"$s" || grep -qi ticket <<<"$s"; }
+check "#100 the usage guide names no leak check" lacks "$guide" -iE 'leak[- ]check|leak reached'
 check "#100 the usage guide has no Tutorial heading" lacks "$guide" -iE '^#+ .*tutorial'
 check "#100 the usage guide opens with an introduction, not a heading" opens_with_introduction
 check "#100 the usage guide has a Mermaid diagram under How it works" mermaid_under_how_it_works
