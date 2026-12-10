@@ -12,6 +12,8 @@ What this marketplace's designs rest on without having verified, each with how y
 | A9 | The flow runs only in Claude Code projects: a coordinator, one thread per stage, shared project files. | code-projects | The owner needs a stage to run outside a Claude Code project. |
 | A10 | Until the owner removes the account-skill copies (right after install), a session may load an old copy, chiefly the coordinator loading the old map. New names differ from the old, so stage skills rarely collide. | code-projects / claude.ai | A session loads an account copy after removal. |
 | A11 | The coordinator follows project instructions as standing rules, so it loads `code-projects:delivering-epics` from the pointer line. | code-projects / claude.ai | A coordinator starts stage work without loading the map while the pointer is in instructions. |
+| A13 | The coordinator sees each thread's pull requests and their state in its thread list, possibly late, so it can tell when an epic's stack has merged. | code-projects / coordinator | The coordinator's thread list stops showing pull requests, or a merged stack never triggers the retro reminder. |
+| A14 | `gh stack` does not run in cloud threads, so threads sync a stack with `git rebase --onto`; the owner merges with `gh stack` on his machine. | code-projects / build | `gh stack` runs in a cloud thread. |
 
 ## Measured
 
@@ -19,6 +21,7 @@ What this marketplace's designs rest on without having verified, each with how y
 - 2026-11-10, CLI 2.1.322, read from the bundle: a `tool_used` grader's `input_match` is tested against `JSON.stringify(input)`, compact. A `regex` grader on `trace` is tested against `trace.map(JSON.stringify).join("\n")`, one whole stream-json event per line, so a pattern anchored with `^`, `$` or the `m` flag sees the event, not a bare `tool_use` block.
 - 2026-11-10, CLI 2.1.322: `claude plugin install sdlc@mattiasthalen` in a fresh config installs sdlc plus its three dependencies, and `claude plugin validate` alone does not fetch upstream sources (a wrong upstream `path` passes validate and fails install).
 - 2026-12-09, CLI 2.1.322 and 2.1.340: `validate --strict` accepts a top-level `renames` and fails one whose target has no entry. With `renames: {"sdlc": "code-projects"}`, an installed sdlc stays enabled through new sessions until `claude plugin marketplace update` runs; the next CLI read then enables code-projects in its place, and its dependencies stay installed.
+- 2026-12-09, `gh api repos/mattiasthalen/claude-plugins/issues/107/dependencies/blocked_by` returns `[]`: GitHub issue dependencies are reachable with `gh api`.
 
 From the ship-flow eval spike, Claude Code on Linux cloud, `claude-opus-5-5`, 2026-11-10:
 

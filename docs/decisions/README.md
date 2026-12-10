@@ -12,8 +12,10 @@ Architecture decision records for this marketplace, in Michael Nygard's format. 
 | [0004](0004-code-projects-replaces-sdlc.md) | code-projects replaces sdlc | Accepted |
 | [0005](0005-projects-supply-their-own-settings-and-rules.md) | Projects supply their own settings and rules; the plugin names none | Accepted |
 | [0006](0006-skill-lines-are-earned-after-delivery.md) | Skill lines are earned after delivery | Accepted |
-| [0007](0007-working-documents-live-in-the-projects-shared-files.md) | Working documents live in the project's shared files; a change commits only lasting records | Accepted |
+| [0007](0007-working-documents-live-in-the-projects-shared-files.md) | Working documents live in the project's shared files; a change commits only lasting records | Accepted; partly superseded by ADR-0010 |
 | [0008](0008-code-projects-declares-its-upstream-plugins-unpinned-and-uncopied.md) | code-projects declares its upstream plugins, unpinned and uncopied | Accepted |
+| [0009](0009-each-thread-owns-its-artifacts.md) | Each thread owns its artifacts; a gap goes back to the stage that wrote it | Accepted |
+| [0010](0010-an-epic-ships-as-a-stack-of-slices.md) | An epic ships as a stack of slices, each one pull request of whole stories | Accepted |
 
 ## Conventions
 
