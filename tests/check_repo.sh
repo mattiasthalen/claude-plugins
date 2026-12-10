@@ -279,7 +279,7 @@ check "#106 the sort checks the bar on the proposed block, interview rules inclu
 check "#106 a line whose rule goes into the block is moved, never kept" has_line "$setup_md" 'moved' 'never kept'
 check "#106 the sort splits a line that holds several rules" has_line "$setup_md" 'split' 'rule'
 check "#107 setting-up-projects names the (owner's call) tag" grep -qF "(owner's call)" "$setup_md"
-check "#107 a re-run keeps tagged lines and never sorts them as covered" has_line "$setup_md" "owner.s call" 'never' 'covered'
+check "#107 a re-run keeps tagged lines and never sorts them as covered" has_line "$setup_md" "owner.s call" 're-?run' 'never sorted as covered'
 check "#107 a re-run suggests a your-call line where it stands now" has_line "$setup_md" 'your call' 'where it stands'
 check "#108 A17 names the account marketplace's sync" has_line docs/assumptions.md '^\| *a17 *\|' 'account marketplace'
 check "#108 A19 names a stale coordinator as the likely, silent failure" has_line docs/assumptions.md '^\| *a19 *\|' 'stale coordinator' 'silent'
