@@ -1,10 +1,10 @@
 ---
 name: "making-walkthroughs"
-description: "Walkthrough: a narrated, captioned MP4 of a story, a design or a PR, what it changes, why and how, watched instead of reading it. Load in a Walkthrough thread, in a thread asked for a walkthrough, or when making or reviewing one."
+description: "Walkthrough: a narrated, captioned MP4 of a slice, a design or a PR, what it changes, why and how, watched instead of reading it. Load in a Walkthrough thread, in a thread asked for a walkthrough, or when making or reviewing one."
 ---
 
 The viewer watches the walkthrough instead of reading what it shows: what changes, why, how, and what shows it works. One idea per scene, spoken plainly, shown in the project's design system. Uses:
-- **Our story** (Walkthrough thread). Input: the story's branch and drafted PR body. Output: `walkthrough/<epic>/walkthrough-<i>-<story>.mp4`, linked as the first bullet under the PR's Evidence section.
+- **Our slice** (Walkthrough thread), one walkthrough per slice. Input: the slice's branch and drafted PR body. Output: `walkthrough/<epic>/walkthrough-<i>-<slice>.mp4`, linked as the first bullet under the PR's Evidence section.
 - **A story before design.** Input: the epic draft, `scope/<epic>/epic-draft.md`. Output in `scope/<epic>/`.
 - **A design.** Input: its tree, `design/<epic>/tree.md`. Output in `design/<epic>/`.
 - **A teammate's PR** (Review thread). Input: the PR's description and diff. Output: `walkthrough/review/<repo>-<pr>.mp4`, linked from the review report.
@@ -15,7 +15,7 @@ Each with its `.srt` and `.vtt` beside it, published as a page.
 
 ## Steps
 
-1. **Script.** From the input (a teammate's PR: its description and diff; claim nothing the input does not show): what was built, why, what shows it works. 60-120 s spoken, 5-8 scenes, at most 2 sentences a scene. Write `script.json`: `[{"id":"s1","lines":["Sentence one.","Sentence two."]}, ...]`, for the ear (Spoken script). **Done:** every claim in the input maps to one scene, the script reads aloud with nothing spelled out, and a fresh-context check of the script against the input passes (numbers, attribution, no overclaims such as "every"). Fix wording here, while it costs no audio or render.
+1. **Script.** From the input (a teammate's PR: its description and diff; claim nothing the input does not show): what was built, why, what shows it works. 60-120 s spoken (a slice's walkthrough may run longer, as short as covering each of its stories allows), 5-8 scenes, at most 2 sentences a scene. Write `script.json`: `[{"id":"s1","lines":["Sentence one.","Sentence two."]}, ...]`, for the ear (Spoken script). **Done:** every claim in the input maps to one scene, the script reads aloud with nothing spelled out, and a fresh-context check of the script against the input passes (numbers, attribution, no overclaims such as "every"). Fix wording here, while it costs no audio or render.
 2. **Voice.** Copy this skill's `scripts/` to the thread's scratch folder, then `mkdir -p out` and `python voice.py script.json out/ --voice <voice> --lang <lang> --speed <speed>`. It writes `voice.wav` (mastered), `timeline.json` (scene starts, caption cues), `captions.srt` and `captions.vtt`, and prints every line's phonemes: fix any new misread (Voice) and re-run. The audio leads, the picture follows. **Done:** every line's phonemes checked, loudness in range.
 3. **Look.** Fill `scenes.html`'s `:root` roles (`--ink --paper --surface --accent --highlight --error --muted --mark --success --action`), `--radius` and `--margin` from the design system's token snapshot; open the system itself only when a scene needs a token the snapshot lacks. Put its fonts in `fonts/` as local files and point the `@font-face` rules at them; a missing font silently falls back. An unfilled colour role stops the render with `design token <name> is unfilled in scenes.html`; an unfilled radius or margin stops it with `ReferenceError: seek is not defined`. **Done:** no colour, font, size or radius in the scenes that the system lacks.
 4. **Scenes.** In `scenes.html`, paste `timeline.json` and write one `scene(id, build)` per scene: `build(g)` draws into its group and returns `update(t)`. Use `isoWorld`, `blocks` and `arrow` for diagrams, `card` for numbers, code and lists, `ramp(t, from, len)` to time things to the cues. Block fills are roles (`"var(--accent)"`). Follow Diagrams and Layout. **Done:** every scene renders correctly at any `t`.
@@ -54,5 +54,5 @@ Each with its `.srt` and `.vtt` beside it, published as a page.
 - Every arrow touches both its blocks and points the right way.
 - Nothing overlaps the caption band, another label or another block.
 - Loudness -16 LUFS +/-1, true peak at most -1 dBTP (`ffmpeg -af ebur128`).
-- Length 60-120 s; every scene at least 4 s.
+- Length 60-120 s, or longer for a slice that needs it to cover each of its stories; length alone never fails a slice's walkthrough. Every scene at least 4 s.
 - Each scene's picture changes when the narration says it does (check 3 scene starts).

@@ -11,9 +11,9 @@ New work (features and chores) moves through five stages, each its own thread. R
 |---|---|---|---|
 | 1. Scope | `Scope: <epic>` | `scoping-epics` | Design |
 | 2. Design | `Design: <epic>` | `designing-epics` | Plan |
-| 3. Plan | `Plan: <epic>` | `planning-epics` | one Build per story, each started as soon as its base exists |
-| 4. Build | `Build (i/n) <epic>: <story>` | `building-stories` | Walkthrough |
-| 5. Walkthrough | `Walkthrough (i/n) <epic>: <story>` | `making-walkthroughs` + Walkthrough below | Build |
+| 3. Plan | `Plan: <epic>` | `planning-epics` | one Build per slice, each started as soon as its base (the default branch or the slice below) exists |
+| 4. Build | `Build (i/n) <epic>: <slice name>` | `building-stories` | Walkthrough |
+| 5. Walkthrough | `Walkthrough (i/n) <epic>: <slice name>` | `making-walkthroughs` + Walkthrough below | Build |
 | Spike | `Spike: <question>` | Spikes below | Design |
 
 ## Project settings and rules
@@ -27,13 +27,15 @@ New work (features and chores) moves through five stages, each its own thread. R
 
 - **Coordinator** only coordinates: starts and steers threads, relays news to the thread that owns it, never does the work.
 - **Stage thread** owns its stage and its tickets. Done: it reports its deliverable to the coordinator. It never starts a thread itself.
-- **Coordinator** on a stage report: starts the next stage per Stages, passing the deliverable. On the plan's report it starts each build as soon as its base (main or the story below) exists; no cap on open PRs.
+- **Ownership.** Each thread owns its artifacts: briefs, design trees, plans, records, slice briefs, and the code on its own branch. No thread edits an artifact another thread wrote. A PR's state and a ticket's status are not artifacts; more than one thread may move them.
+- **Gap.** A build that finds a gap in its slice brief, wording included, stops work on it and reports it to the coordinator. The coordinator reopens design, which closes the gap with the owner and updates its tree and epic brief; then plan, which re-cuts the briefs of the slices the gap touches; then those slices' build threads, lowest first.
+- **Coordinator** on a stage report: starts the next stage per Stages, passing the deliverable. On the plan's report it starts each build as soon as its base (the default branch or the slice below) exists; no cap on open PRs.
 - **Resolve** your thread the moment its report is sent (build: once the owner approves its walkthrough).
 
 ## Naming
 
 - Thread titles: as in Stages.
-- Only build threads branch. One story = one PR = one branch: `<story-key>-<story-kebab>` (e.g. `95-install-from-marketplace`). Never thread or session ids.
+- Only build threads branch. One slice = one PR = one branch: `<epic-key>-<epic-topic>/slice-<n>`, the epic key in the format the tracker setting names (e.g. `M-3-fixes-from-first-real-use/slice-1`). Plan picks the epic topic once. Never a story key, thread or session id.
 - Names are **intent-revealing**, in the domain's **ubiquitous language**: every folder, type, method and field says what the thing is or does. Archiving a document is `Document.Archive()`. Meeting a name that describes mechanism (`setArchivedFlag()`, `archived = true`), propose the intent-revealing one.
 
 ## Spikes
@@ -48,16 +50,20 @@ Scope and design threads may also ask for a walkthrough of a story or a design, 
 
 ## Stack
 
-The epic is one PR stack: each story's branch is based on the story below it, the first on main. A fix on a lower story reopens the build threads above it, resolved or still running, from the bottom up: the coordinator wakes the one directly above, which rebases on its base and reports once pushed, then the next; each walkthrough is re-run.
+The epic is one PR stack: slice 1's branch is based on the default branch, slice n's on slice n-1, and each PR targets the slice below. A fix on a lower slice reopens the build threads above it, resolved or still running, from the bottom up: the coordinator wakes the one directly above, which runs `git rebase --onto <new-base> <old-base>`, never a merge, re-runs its tests, pushes and reports; then the next. Each walkthrough is re-run.
+
+A slice is **built** once its walkthrough is approved. A built slice's stories never move to another slice; a fix in place changes only its own stories and adds no acceptance criteria. New work from a gap goes to an unbuilt slice or a new slice on top. When a re-cut renames a slice, the coordinator renames its threads and its build renames its PR.
+
+The owner merges the whole stack at once with `gh stack`, from the top; the stack merges all or nothing. Build threads never rebase after a merge.
 
 ## Ready
 
-PRs stay draft. When every walkthrough of the epic is approved, the coordinator wakes each build thread to mark its PR ready for review and move its ticket.
+PRs stay draft. When every walkthrough of the epic is approved, the coordinator wakes each build thread to mark its PR ready for review and move each story it closes, then tells the owner to merge the whole stack with `gh stack` (Stack).
 
 ## Tracker sync
 
-Each thread keeps its own tickets current:
-- PR marked ready (never on draft): ticket to the tracker setting's review status.
+Each thread keeps its own tickets current; a status is not an artifact (Roles, Ownership).
+- PR marked ready (never on draft): every story it closes to the tracker setting's review status.
 - Owner says blocked or paused: tickets to the tracker setting's blocked / paused status.
 
 ## Leave it better
@@ -66,4 +72,4 @@ On any ticket work, screen the columns the tracker setting names for tickets the
 
 ## Delivery end
 
-When every build PR of the epic is ready or merged, remind the owner to run `/retro` on each thread involved (scope, design, spikes, plan, builds, walkthroughs), linking each.
+On its wakes, the first time the coordinator's thread list shows every slice PR of an epic merged, it reminds the owner once to call the retro skill in the coordinator chat. The flow never runs a retro itself.
