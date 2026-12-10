@@ -159,7 +159,7 @@ done
 check "#102 ADR-0007's status line names ADR-0010" adr_0007_status_names_0010
 check "#102 ADR-0007's index row names ADR-0010" adr_0007_row_names_0010
 check "#102 the lexicon has a slice entry" grep -q '^\*\*slice\*\*' docs/lexicon.md
-for a in A13 A14; do check "#102 assumption $a is recorded" grep -qE "^\| *$a *\|" docs/assumptions.md; done
+for a in A13 A14 A15 A16; do check "#102 assumption $a is recorded" grep -qE "^\| *$a *\|" docs/assumptions.md; done
 check "#102 assumptions measure issue dependencies" grep -qF 'issues/107/dependencies/blocked_by' docs/assumptions.md
 check "#102 the usage guide has no <story-key>-<story-kebab>" lacks "$guide" -F '<story-key>-<story-kebab>'
 check "#102 the usage guide has no one story = one PR" lacks "$guide" -i 'one story = one PR'
@@ -182,4 +182,21 @@ check "#110 no skill lists threads for /retro" skills_lack -iE '/retro.*(each|ev
 check "#110 delivering-epics reminds the retro once, when every slice PR merged" has_line "$(skill_md delivering-epics)" 'retro' 'once' 'slice' 'merged'
 check "#110 the retro reminder points at the coordinator chat" has_line "$(skill_md delivering-epics)" 'retro' 'coordinator chat'
 check "#110 the usage guide has no /retro on each thread" lacks "$guide" -iE '/retro.*(each|every) thread'
+# Re-cut 2026-12-10: gaps from builds (G2.1 to G2.5).
+check "#102 CLAUDE.md lands records in the first slice PR" bash -c 'grep -qF "in the first slice PR that needs it" CLAUDE.md && grep -qF "with the slice that ships what it describes" CLAUDE.md && ! grep -qi "story PR" CLAUDE.md'
+for s in delivering-epics building-stories; do
+  check "#109 $s: a pushed fix reports its head before and after" has_line "$(skill_md $s)" 'head' 'before and after'
+done
+check "#109 the --onto rebase takes the relayed heads" grep -qF 'git rebase --onto <new-head> <old-head>' "$(skill_md building-stories)"
+check "#109 no skill or guide line rebases onto <old-base>" bash -c '! grep -rnF "<old-base>" "$1/skills" "$2"' _ "$plugin_dir" "$guide"
+check "#109 building-stories checks merges against origin/<base>" grep -qF 'git log --merges origin/<base>..HEAD' "$(skill_md building-stories)"
+check "#109 the merge check must exit 0" has_line "$(skill_md building-stories)" 'git log --merges origin' 'exits 0'
+check "#109 no skill or guide checks merges against a bare <base>" bash -c '! grep -rnF "git log --merges <base>" "$1/skills" "$2"' _ "$plugin_dir" "$guide"
+check "#102 scope reviews its drafted stories with an adversarial check" has_line "$(skill_md scoping-epics)" 'review' 'adversarial'
+check "#102 plan never merges stories or closes a ticket as a duplicate" skills_lack -iE 'merge any that|as a duplicate'
+check "#102 plan never edits ticket content" grep -qi 'never edits ticket' "$(skill_md planning-epics)"
+check "#102 no skill names slice-<i>" skills_lack -F 'slice-<i>'
+check "#102 a re-cut that adds or removes a slice retitles threads" has_line "$(skill_md delivering-epics)" 'adds or removes a slice'
+check "#102 ADR-0009 says a view rebuilt from the tracker is not an artifact" grep -qF 'triage board' docs/decisions/0009-each-thread-owns-its-artifacts.md
+check "#102 the Measured record has the ready_for_review route" grep -qF 'ccr/ready_for_review' docs/assumptions.md
 exit $failed
