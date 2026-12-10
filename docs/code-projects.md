@@ -1,6 +1,6 @@
 # Working with code-projects
 
-For whoever runs work through Claude Code projects with the `code-projects` plugin, and whoever maintains the plugin. It takes an *epic* from scope to merged pull requests. The flow runs only in Claude Code projects: a *coordinator*, one thread per *stage*, shared project files (A9). Start with [Set up a project](#set-up-a-project), then [Deliver an epic](#deliver-an-epic). Words in italics on first use are in the [lexicon](lexicon.md).
+For whoever runs work through Claude Code projects with the `code-projects` plugin, and whoever maintains the plugin. It takes an *epic* from scope to merged pull requests, one thread per *stage*, in Claude Code projects only: a *coordinator*, the stage threads, shared project files (A9). The constraint that shapes everything else: every thread owns its artifacts, and a gap goes back to the stage that wrote it ([ADR-0009](decisions/0009-each-thread-owns-its-artifacts.md)); a build never settles a question about its brief itself. Start with [Set up a project](#set-up-a-project), then [Deliver an epic](#deliver-an-epic). Words in italics on first use are in the [lexicon](lexicon.md).
 
 ## When to reach for it
 
@@ -41,30 +41,49 @@ Each project then needs its *project settings* and *project rules*: [Set up a pr
 ### Deliver an epic
 
 1. Ask the coordinator to scope an epic. It starts one thread per stage, each as the stage before reports:
-   - **Scope** interviews you and drafts `scope/<epic>/epic-draft.md`; once you agree the draft, it captures the epic and its *stories* in the tracker.
-   - **Design** runs the design interview; each branch closes only on your explicit confirmation. It saves `design/<epic>/tree.md` and the draft records.
-   - **Plan** checks every story ships alone, merges any that can't, orders them into one PR stack and writes `plan/<epic>/brief-<i>-<story>.md` for each; you approve the plan in its thread.
-   - **Build** starts for each story as soon as its base (main or the story below) exists. Each opens a draft PR on branch `<story-key>-<story-kebab>`.
-   - **Walkthrough** makes a *walkthrough* of each story's PR and reports its page; the build thread links it under the PR's Evidence.
+   - **Scope** interviews you and drafts `scope/<epic>/epic-draft.md`; once you agree the draft, it captures the epic and its *stories* in the tracker, with a blocked-by relation wherever one story needs another first.
+   - **Design** runs the design interview; each branch closes only on your explicit confirmation. It saves `design/<epic>/tree.md`, the epic brief `design/<epic>/brief.md` and the draft records.
+   - **Plan** checks every story ships alone, merges any that can't, groups the stories into *slices* and orders them into one PR stack. It writes `plan/<epic>/brief-<i>-<slice>.md` for each slice and `plan/<epic>/plan.md`; you approve the plan in its thread.
+   - **Build** starts for each slice, as `Build (i/n) <epic>: <slice name>`, as soon as its base (the default branch or the slice below) exists. Each opens a draft PR titled with the slice name, on branch `<epic-key>-<epic-topic>/slice-<n>`, whose body closes each of the slice's stories.
+   - **Walkthrough** makes one *walkthrough* per slice from its PR and reports its page; the build thread links it under the PR's Evidence.
 2. Watch each walkthrough and approve it in its build thread, which also asks you to share the page with the org.
-3. When every walkthrough of the epic is approved, the coordinator wakes each build thread to mark its PR ready and move its ticket.
-4. Run `/retro` on each thread the coordinator lists.
+3. When every walkthrough of the epic is approved, the coordinator wakes each build thread to mark its PR ready, which moves every story the PR closes to the tracker's review status. Then it tells you to merge the stack: [Merge a stack](#merge-a-stack).
+4. Once every slice PR of the epic has merged, the coordinator reminds you, once, to call the retro skill in the coordinator chat. The flow never runs a retro itself.
+
+If a build stops on a gap in its brief, see [Answer a gap a build raised](#answer-a-gap-a-build-raised).
+
+### Answer a gap a build raised
+
+A gap is anything in a slice brief that is ambiguous, wrong or missing, wording included. The build that finds one does not ask you or edit its brief; the gap goes back to the stages that wrote the brief ([ADR-0009](decisions/0009-each-thread-owns-its-artifacts.md)).
+
+1. The build thread stops work on that part, reports the gap to the coordinator, and carries on with the rest.
+2. The coordinator reopens the design thread. Answer its question there. Design updates `design/<epic>/tree.md` and `design/<epic>/brief.md`; if your answer changes a story's acceptance criteria, design sends that to the scope thread through the coordinator.
+3. The coordinator reopens the plan thread, which re-cuts the briefs of the slices the gap touches. A built slice (its walkthrough approved) keeps its stories: a fix in place adds no acceptance criteria, and new work goes to an unbuilt slice or a new slice on top.
+4. The coordinator reopens the builds of those slices, lowest first; each resumes from its re-cut brief. If the re-cut renamed a slice, the coordinator renames its threads and the build renames its PR.
+
+### Merge a stack
+
+Merge the whole epic at once, after every slice PR is marked ready ([Deliver an epic](#deliver-an-epic), step 3). Do it on your own machine: `gh stack` does not run in cloud threads (A14).
+
+1. Check out the top slice's branch, for example `git checkout M-3-fixes-from-first-real-use/slice-2`.
+2. Merge the stack from the top with `gh stack`. The stack merges all or nothing.
+3. Leave the build threads alone afterwards: they never rebase after a merge. The coordinator's retro reminder follows once it sees every slice PR merged.
 
 ### Change a setting or add a project rule
 
-Ask the coordinator for a `Set up project` thread and run setup again; it proposes the changed block and the coordinator writes it on your yes. Settings: tracker, walkthrough (voice, language, speed), design system (name, where to find it, token snapshot), usage guide (landing path, title), narration (how much build threads post). Tag each rule with a stage (scope, design, plan, build, walkthrough), `spike`, or `all`; a rule that contradicts a skill step wins.
+Ask the coordinator for a `Set up project` thread and run setup again; it proposes the changed block and the coordinator writes it on your yes. Settings: tracker (including the epic key format branch names use), walkthrough (voice, language, speed), design system (name, where to find it, token snapshot), usage guide (landing path, title), narration (how much build threads post). Tag each rule with a stage (scope, design, plan, build, walkthrough), `spike`, or `all`; a rule that contradicts a skill step wins.
 
 ### Use GitHub issues as the tracker
 
-Set the tracker to GitHub issues reached with `gh`, and map the ticket types: epic = milestone, story = issue labelled `story`, task = issue labelled `task`, subtask = sub-issue. The ticket key is the issue number, so a branch reads like `95-install-from-marketplace`. Name the review, blocked and paused statuses and the columns Leave it better (`delivering-epics`, which screens them for tickets a change could close) uses, as your repository tracks them.
+Set the tracker to GitHub issues reached with `gh`, and map the ticket types: epic = milestone, story = issue labelled `story`, task = issue labelled `task`, subtask = sub-issue. The ticket key is the issue number, so a slice PR's body closes its stories with lines like `Closes #102`. Set the epic key format to `M-<n>`, the milestone's number, so slice 1 of milestone 3 reads like `M-3-fixes-from-first-real-use/slice-1`; a bare milestone number would read like an issue number. Scope records blocked-by as GitHub issue dependencies, reachable with `gh api repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by`. Name the review, blocked and paused statuses and the columns Leave it better (`delivering-epics`, which screens them for tickets a change could close) uses, as your repository tracks them.
 
 ### Run a spike from a design
 
 The design thread asks the coordinator for `Spike: <question>`. The spike answers that one question, reports to the design thread and resolves; the branch closes on its answer. How cheap a spike must be is a project rule tagged `spike`.
 
-### Make a walkthrough of a story, design or PR
+### Make a walkthrough of a slice, design or PR
 
-Ask the coordinator for one. The input is a PR's body (or a teammate's PR description and diff), a story's epic draft, or a design's tree; the video lands in that stage's folder, a teammate's PR in `walkthrough/review/`. The kit is in the plugin's `skills/making-walkthroughs/scripts/`; the walkthrough thread copies it to its scratch folder, writes `script.json`, runs `voice.py`, fills `scenes.html` with the design system's tokens, `timeline.json` and one `scene()` per scene, then renders:
+Each slice gets one walkthrough without asking: `walkthrough/<epic>/walkthrough-<i>-<slice>.mp4`, made from its branch and drafted PR body. It aims for 60 to 120 seconds, and may run longer when the slice needs it to cover each of its stories. For any other, ask the coordinator. The input is a teammate's PR description and diff, a story's epic draft, or a design's tree; the video lands in that stage's folder, a teammate's PR in `walkthrough/review/`. The kit is in the plugin's `skills/making-walkthroughs/scripts/`; the walkthrough thread copies it to its scratch folder, writes `script.json`, runs `voice.py`, fills `scenes.html` with the design system's tokens, `timeline.json` and one `scene()` per scene, then renders:
 
 ```sh
 mkdir -p out
@@ -79,7 +98,7 @@ node render.js scenes.html out/
 The guide's path and title come from the usage-guide setting; set it first ([Change a setting or add a project rule](#change-a-setting-or-add-a-project-rule)). Then the stages carry it; design and build load `writing-usage-guides`:
 
 1. The design thread writes the usage guide outline in `design/<epic>/`.
-2. The plan names, in each brief, the guide sections that story writes.
+2. The plan names, in each slice brief, the guide sections that slice writes.
 3. Each build writes its sections from the built code, under the guide's existing headings, with real commands, file names and messages.
 4. Its review has a fresh-context reader follow the guide as written and check it against the skill's done-when list.
 
@@ -96,39 +115,56 @@ New work moves through five stages, each its own thread. A stage thread never st
 ```mermaid
 flowchart LR
   subgraph C["The coordinator starts each thread and passes on each report"]
-    S["Scope<br>owner agrees the epic draft"] -->|epic and stories| D["Design<br>owner confirms each branch"]
-    D -->|design tree and draft records| P["Plan<br>owner approves the plan"]
-    P -->|one brief per story| B["Build, one per story<br>draft PR"]
+    S["Scope<br>owner agrees the epic draft"] -->|epic, stories, blocked-by| D["Design<br>owner confirms each branch"]
+    D -->|design tree, epic brief, draft records| P["Plan<br>owner approves the plan"]
+    P -->|one brief per slice| B["Build, one per slice<br>draft PR"]
     B -->|branch and draft PR| W["Walkthrough<br>video page"]
     W -->|page link| B
     B -->|owner approves every walkthrough| R["PRs marked ready"]
+    B -.->|gap| D
+    D -.->|gap closed with the owner| P
+    P -.->|re-cut briefs| B
     D -->|one open question| K["Spike"]
   end
   K -->|answer, straight back| D
+  R -->|owner merges the stack with gh stack| M["Stack merged<br>retro reminder"]
 ```
 
-Every hand-off is a report to the coordinator, which starts or wakes the next thread; only a spike reports straight to its design thread. The plugin has eight skills, each shown as `code-projects:<skill>`:
+Every hand-off is a report to the coordinator, which starts or wakes the next thread; only a spike reports straight to its design thread. The dotted arrows are the gap path: a gap goes up through design and plan, then back down to the builds it touches, lowest first. The plugin has eight skills, each shown as `code-projects:<skill>`:
 
 | Skill | Thread | Does |
 |---|---|---|
 | `setting-up-projects` | `Set up project` | writes the project's settings and rules into its instructions |
 | `delivering-epics` | the coordinator | the map: stages, roles, naming, shared rules |
 | `scoping-epics` | `Scope: <epic>` | interviews you, drafts the epic and its stories, captures them in the tracker |
-| `designing-epics` | `Design: <epic>` | runs the design interview, saves the design tree, drafts the records |
-| `planning-epics` | `Plan: <epic>` | checks each story ships alone, orders them into one stack, briefs each |
-| `building-stories` | `Build (i/n) <epic>: <story>` | tests, implementation, review, draft PR |
-| `making-walkthroughs` | `Walkthrough (i/n) <epic>: <story>` | a narrated, captioned video, published as a page |
+| `designing-epics` | `Design: <epic>` | runs the design interview, saves the design tree and epic brief, drafts the records |
+| `planning-epics` | `Plan: <epic>` | checks each story ships alone, groups the stories into slices in one stack, briefs each slice |
+| `building-stories` | `Build (i/n) <epic>: <slice name>` | tests, implementation, review, draft PR |
+| `making-walkthroughs` | `Walkthrough (i/n) <epic>: <slice name>` | a narrated, captioned video, published as a page |
 | `writing-usage-guides` | loaded by Design and Build | the usage guide's shape, conventions and done-when list |
 
-Where each rule lives:
+### Slices and the stack
+
+A *slice* is an ordered group of an epic's whole *stories* that together work end to end: one branch, one PR, one build thread, one walkthrough ([ADR-0010](decisions/0010-an-epic-ships-as-a-stack-of-slices.md)). A story can ship alone, and ships in its slice. A slice is not a ticket: nothing is filed for it, and its PR closes each of its stories.
+
+- **Grouping.** Plan puts every story in exactly one slice. Slice 1 is the thinnest set usable end to end; each later slice widens it. One slice is fine; plan splits only when one PR would be too big to review.
+- **Order.** No story sits in a slice below one holding a story that blocks it. A blocked-by cycle goes back to scope. A story blocked by one outside the epic is a precondition in its slice brief, never pulled into a slice.
+- **Naming.** Branch `<epic-key>-<epic-topic>/slice-<n>`, the epic key in the format the tracker setting names; plan picks the epic topic once. The PR title is the slice name.
+- **Stack.** Slice 1 is based on the default branch, slice n on slice n-1, and each PR targets the slice below. Build branches hold no merge commits. A fix on a lower slice reopens the builds above it from the bottom up; each runs `git rebase --onto <new-base> <old-base>`, re-runs its tests and pushes, and its walkthrough is re-run.
+- **Freeze.** A slice is built once its walkthrough is approved; its stories never move to another slice after that.
+
+### Ownership
+
+Each thread owns its artifacts: briefs, design trees, plans, records, slice briefs, and the code on its own branch. No thread edits an artifact another thread wrote, so the latest version of each is the true one ([ADR-0009](decisions/0009-each-thread-owns-its-artifacts.md)). A PR's state and a ticket's status are shared: more than one thread may move them. The price is that a one-word gap reopens three threads: design, plan and the build.
+
+### Where each rule lives
 
 - The flow's map and shared rules live in the plugin (`delivering-epics`), so a plugin update reaches every project. The project's values live in its instructions, as project settings and project rules; the plugin names none ([ADR-0005](decisions/0005-projects-supply-their-own-settings-and-rules.md)).
-- One story = one PR = one branch `<story-key>-<story-kebab>` (`delivering-epics`, Naming).
-- Working documents live in the project's shared files (`scope/`, `design/`, `plan/`, `build/`, `walkthrough/<epic>/`) and are never committed. ADRs, the assumptions record, the lexicon and the usage guide are: each ADR, lexicon change and assumption in the first story PR that needs it, each usage-guide section with the story that ships what it describes ([ADR-0007](decisions/0007-working-documents-live-in-the-projects-shared-files.md)).
+- Working documents live in the project's shared files (`scope/`, `design/`, `plan/`, `build/`, `walkthrough/<epic>/`) and are never committed. ADRs, the assumptions record, the lexicon and the usage guide are: each ADR, lexicon change and assumption in the first slice PR that needs it, each usage-guide section with the slice that ships what it describes ([ADR-0007](decisions/0007-working-documents-live-in-the-projects-shared-files.md), partly superseded by [ADR-0010](decisions/0010-an-epic-ships-as-a-stack-of-slices.md)).
 - A skill change ships when it works; file its eval task under the epic ([ADR-0006](decisions/0006-skill-lines-are-earned-after-delivery.md)). Bump `version` in `plugins/code-projects/.claude-plugin/plugin.json` on every plugin change (this repository's `CLAUDE.md`).
 - A new misread or any other kit fix goes into `skills/making-walkthroughs/scripts/` in a plugin PR, with the version bump and an eval task.
 
-See also: [assumptions](assumptions.md) A6, A9 to A11.
+See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees a merged stack possibly late, so the retro reminder may come late) and A14 (`gh stack` runs only on your machine).
 
 ## When it fails
 
@@ -140,15 +176,26 @@ See also: [assumptions](assumptions.md) A6, A9 to A11.
 - **`render.js` stops with `ReferenceError: seek is not defined`.** `--radius` or `--margin` is unfilled, or `scenes.html`'s `:root` is still empty as shipped; the kit stops before it can say which. Fill every token in `:root` from the design-system setting.
 - **The install reports a missing dependency.** Check the marketplace is added and the upstream repository is reachable ([ADR-0008](decisions/0008-code-projects-declares-its-upstream-plugins-unpinned-and-uncopied.md), A6).
 - **An old skill copy loads.** Remove the account copy (A10).
+- **A build stopped and says it reported a gap.** Expected: a build never settles a gap in its brief itself. Answer design's question when the coordinator reopens it ([Answer a gap a build raised](#answer-a-gap-a-build-raised)).
+- **Plan says two stories block each other.** A circular dependency between stories. Plan waits while scope fixes the blocked-by relations; stories that need each other are one story.
+- **`git log --merges <base>..HEAD` is not empty, or GitHub can't rebase the stack.** A merge commit slipped into a slice branch. Rebase it out, so the branch holds only its own commits on its base, and push.
 
 ## It's working if
 
 - The project instructions hold one `## Delivering epics` block, its pointer line first.
 - Each stage thread reports to the coordinator and resolves, and the next stage's thread appears without you starting it.
-- Each story has one draft PR on branch `<story-key>-<story-kebab>`, its walkthrough page the first bullet under Evidence.
+- Each slice has one draft PR on a branch `<epic-key>-<epic-topic>/slice-<n>`, whose body closes each of its stories and whose first Evidence bullet is its walkthrough page.
 - No `scope/`, `design/`, `plan/`, `build/` or `walkthrough/` file appears in a PR's diff.
-- Once you approve every walkthrough of the epic, each PR is marked ready and its ticket shows the tracker setting's review status.
+- Once you approve every walkthrough of the epic, each PR is marked ready and the tracker shows that slice's stories in the review status, without you moving them.
 
 ## Common questions
 
-None asked yet. To ask one about code-projects, file a ticket in the plugin's tracker: an issue in [mattiasthalen/claude-plugins](https://github.com/mattiasthalen/claude-plugins/issues).
+**Isn't a slice a user journey?**
+
+No. A user journey is the order a user takes steps; a slice is the order the team ships, and often spans parts of several journeys ([lexicon](lexicon.md), *slice*; [ADR-0010](decisions/0010-an-epic-ships-as-a-stack-of-slices.md)). Asked in the design interview, 2026-12-10.
+
+**Is the stack the slice, or is a PR the slice?**
+
+A PR is the slice: one slice is one branch, one PR, one build thread and one walkthrough. The stack is the epic's slices in order, each PR on the slice below, merged all at once ([ADR-0010](decisions/0010-an-epic-ships-as-a-stack-of-slices.md)). Asked in the design interview, 2026-12-10.
+
+To ask another about code-projects, file a ticket in the plugin's tracker: an issue in [mattiasthalen/claude-plugins](https://github.com/mattiasthalen/claude-plugins/issues).
