@@ -45,14 +45,14 @@ check "#95 plugin.json has the description, author, repository and license" jq -
   '.description == $d and .author.name == "Mattias Thalén" and .repository == "https://github.com/mattiasthalen/claude-plugins" and .license == "MIT"' "$code_projects_manifest"
 check "#95 the marketplace entry has the description and category workflow" jq -e --arg d "$code_projects_description" \
   '.plugins[] | select(.name == "code-projects" and .description == $d and .category == "workflow")' "$market"
-exactly_the_eight_skills() {
+exactly_the_code_projects_skills() {
   local found s; found=$(ls "$plugin_dir/skills" | sort | tr '\n' ' ')
   [ "$found" = "${code_projects_skills[*]} " ] || { echo "skills found: $found"; return 1; }
   for s in "${code_projects_skills[@]}"; do
     sed -n '2,/^---$/p' "$plugin_dir/skills/$s/SKILL.md" | grep -qxE "name: (\"$s\"|$s)" || { echo "$s/SKILL.md is not named $s"; return 1; }
   done
 }
-check "#95 exactly the eight skills, each SKILL.md named for its directory" exactly_the_eight_skills
+check "#95 exactly the eight skills, each SKILL.md named for its directory" exactly_the_code_projects_skills
 for f in voice.py kit.js render.js scenes.html; do check "#95 the walkthrough kit has $f" test -f "$plugin_dir/skills/making-walkthroughs/scripts/$f"; done
 check "#95 no jira in code-projects" bash -c 'test -d "$1" && ! grep -rli jira "$1"' _ "$plugin_dir"
 check "#95 ADR-0003 is superseded" grep -q '^\*\*Status:\*\* Superseded by' docs/decisions/0003-working-documents-stay-out-of-the-repository.md
@@ -95,11 +95,12 @@ guide=docs/code-projects.md
 section() { awk -v h="## $1" '$0 == h {on = 1; print; next} on && /^## / {exit} on' "$guide"; }
 opens_with_introduction() { awk 'NR > 1 && NF {print; exit}' "$guide" | grep -qv '^#'; }
 mermaid_under_how_it_works() { section 'How it works' | grep -qxF '```mermaid'; }
-common_questions_says_file_a_ticket() { section 'Common questions' | grep -qi ticket; }
+# With no question yet (no bold line), the section says how to ask one: file a ticket.
+common_questions_says_how_to_ask() { local s; s=$(section 'Common questions'); grep -q '^\*\*' <<<"$s" || grep -qi ticket <<<"$s"; }
 check "#100 the usage guide names no leak check" lacks "$guide" -i leak
 check "#100 the usage guide has no Tutorial heading" lacks "$guide" -iE '^#+ .*tutorial'
 check "#100 the usage guide opens with an introduction, not a heading" opens_with_introduction
 check "#100 the usage guide has a Mermaid diagram under How it works" mermaid_under_how_it_works
 check "#100 the usage guide has a Common questions heading" grep -qxF '## Common questions' "$guide"
-check "#100 Common questions says how to ask one by filing a ticket" common_questions_says_file_a_ticket
+check "#100 Common questions holds a question or says how to ask one" common_questions_says_how_to_ask
 exit $failed
