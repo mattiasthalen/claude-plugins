@@ -41,9 +41,9 @@ Each project then needs its *project settings* and *project rules*: [Set up a pr
 ### Deliver an epic
 
 1. Ask the coordinator to scope an epic. It starts one thread per stage, each as the stage before reports:
-   - **Scope** interviews you and drafts `scope/<epic>/epic-draft.md`, then captures the epic and its stories in the tracker.
+   - **Scope** interviews you and drafts `scope/<epic>/epic-draft.md`; once you agree the draft, it captures the epic and its stories in the tracker.
    - **Design** runs the design interview; each branch closes only on your explicit confirmation. It saves `design/<epic>/tree.md` and the draft records.
-   - **Plan** checks every *story* ships alone, merges any that can't, orders them into one PR stack and writes `plan/<epic>/brief-<i>-<story>.md` for each.
+   - **Plan** checks every *story* ships alone, merges any that can't, orders them into one PR stack and writes `plan/<epic>/brief-<i>-<story>.md` for each; you approve the plan in its thread.
    - **Build** starts for each story as soon as its base (main or the story below) exists. Each opens a draft PR on branch `<story-key>-<story-kebab>`.
    - **Walkthrough** makes a *walkthrough* of each story's PR and reports its page; the build thread links it under the PR's Evidence.
 2. Watch each walkthrough and approve it in its build thread, which also asks you to share the page with the org.
@@ -52,7 +52,7 @@ Each project then needs its *project settings* and *project rules*: [Set up a pr
 
 ### Change a setting or add a project rule
 
-Ask the coordinator for a `Set up project` thread, or tell the coordinator the change directly; it writes the instructions on your yes. Settings: tracker, walkthrough (voice, language, speed), design system (name, where to find it, token snapshot), usage guide (landing path, title), narration (how much build threads post). Tag each rule with a stage (scope, design, plan, build, walkthrough), `spike`, or `all`; a rule that contradicts a skill step wins.
+Ask the coordinator for a `Set up project` thread and run setup again; it proposes the changed block and the coordinator writes it on your yes. Settings: tracker, walkthrough (voice, language, speed), design system (name, where to find it, token snapshot), usage guide (landing path, title), narration (how much build threads post). Tag each rule with a stage (scope, design, plan, build, walkthrough), `spike`, or `all`; a rule that contradicts a skill step wins.
 
 ### Use GitHub issues as the tracker
 
@@ -72,11 +72,11 @@ python voice.py script.json out/ --voice <voice> --lang <lang> --speed <speed>
 node render.js scenes.html out/
 ```
 
-`voice.py` needs `pip install kokoro-onnx soundfile`, ffmpeg, and the Kokoro weights `kokoro-v1.0.onnx` and `voices-v1.0.bin` in `/opt/kokoro/`; `render.js` needs Playwright with Chromium, and ffmpeg. `scenes.html` takes its colour roles (`--ink --paper --surface --accent --highlight --error --muted --mark --success --action`), `--radius`, `--margin` and fonts from the design-system setting. With no design system the walkthrough uses the default look of the claude-artifacts `guide` design topic.
+`voice.py` needs `pip install kokoro-onnx soundfile`, ffmpeg, and the Kokoro weights `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx GitHub release in `/opt/kokoro/`; `render.js` needs Playwright with Chromium, and ffmpeg. `scenes.html` takes its colour roles (`--ink --paper --surface --accent --highlight --error --muted --mark --success --action`), `--radius`, `--margin` and fonts from the design-system setting. With the design-system setting unset, the walkthrough asks you for it; when you say the project has none, it uses the default look of the claude-artifacts `guide` tool's design topic, and asks again if that is unavailable.
 
 ### Write a usage guide for what you ship
 
-The guide's path and title come from the usage-guide setting; set it first ([Change a setting or add a project rule](#change-a-setting-or-add-a-project-rule)). Then the stages carry it, each loading `writing-usage-guides`:
+The guide's path and title come from the usage-guide setting; set it first ([Change a setting or add a project rule](#change-a-setting-or-add-a-project-rule)). Then the stages carry it; design and build load `writing-usage-guides`:
 
 1. The design thread writes the usage guide outline in `design/<epic>/`: the reader and what they already know, their tasks, the rules they must keep, the failures they meet, and the guide's path and title.
 2. The plan names, in each brief, the guide sections that story writes.
@@ -134,7 +134,8 @@ See also: [assumptions](assumptions.md) A6, A9 to A11.
 - **A stage keeps asking for a setting.** It is unset; let the stage propose it and approve the coordinator's write, or add it through setup.
 - **`voice.py: error: the following arguments are required: --voice, --lang, --speed`.** The walkthrough setting is unset; the kit has no defaults. Set it.
 - **Text renders in the wrong font.** A font missing from `fonts/` beside `scenes.html` silently falls back; add the design system's font files to `fonts/` and point `scenes.html`'s `@font-face` rules at them.
-- **`design token --accent is unfilled in scenes.html`** (or another role, `--radius`, `--margin`). Fill it in `scenes.html`'s `:root` from the design-system setting.
+- **`design token --accent is unfilled in scenes.html`** (or another colour role). Fill it in `scenes.html`'s `:root` from the design-system setting.
+- **`render.js` stops with `ReferenceError: seek is not defined`.** `--radius` or `--margin` is unfilled, or `scenes.html`'s `:root` is still empty as shipped; the kit stops before it can say which. Fill every token in `:root` from the design-system setting.
 - **The install reports a missing dependency.** Check the marketplace is added and the upstream repository is reachable ([ADR-0008](decisions/0008-code-projects-declares-its-upstream-plugins-unpinned-and-uncopied.md), A6).
 - **An old skill copy loads.** Remove the account copy (A10).
 
@@ -148,4 +149,4 @@ See also: [assumptions](assumptions.md) A6, A9 to A11.
 
 ## Common questions
 
-None asked yet. To ask one, file a ticket in the project's tracker: an issue in [mattiasthalen/claude-plugins](https://github.com/mattiasthalen/claude-plugins/issues).
+None asked yet. To ask one about code-projects, file a ticket in this project's tracker: an issue in [mattiasthalen/claude-plugins](https://github.com/mattiasthalen/claude-plugins/issues).

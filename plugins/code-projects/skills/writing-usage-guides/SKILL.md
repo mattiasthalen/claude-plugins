@@ -7,7 +7,7 @@ A usage guide is for the teammates who use and maintain a feature, mainly humans
 
 ## Stages
 
-- **Design** outlines it: the reader and what they already know, the tasks they do, the rules they must keep, the failures they meet, the leading word, and the path and title from the usage-guide setting.
+- **Design** outlines it, following Shape below.
 - **Build** writes the sections from the built code.
 - **Build's review** checks them: a fresh-context reader follows the guide as written, and every item under Done when passes.
 
