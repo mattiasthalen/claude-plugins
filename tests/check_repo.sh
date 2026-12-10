@@ -271,6 +271,9 @@ check "#106 setting-up-projects: kept and also-in-memory lines stay where they a
 check "#106 setting-up-projects lists your-call lines, each with a suggested fate" has_line "$setup_md" 'your call' 'suggest' 'fate'
 check "#106 the owner's one reply settles the your-call lines" has_line "$setup_md" '(one|single|his) (reply|yes|answer)' 'settle'
 check "#106 the reviewer and adversarial checks never overrule the owner's answer" has_line "$setup_md" '(never|not|no|cannot|can.t)[a-z ]*(overrul|overrid|chang)' '(answer|reply|call|choice)'
+check "#106 your-call lines are only lines no installed skill covers" has_line "$setup_md" 'your call' '(no installed skill covers|not covered|uncovered)'
+check "#106 an answer that breaks the bar is exempt, like a kept line, and written" has_line "$setup_md" 'exempt' 'kept' 'writ'
+check "#106 setup never re-proposes over a broken bar" lacks "$setup_md" -iE 'sort is wrong'
 check "#106 the setup section names your call" subsection_has '^### set up a project' 'your call'
 for a in A17 A18 A19; do check "#108 assumption $a is recorded" grep -qE "^\| *$a *\|" docs/assumptions.md; done
 check "#108 Update the plugin: a synced install follows the default branch, per session" subsection_has '^### update the plugin' '(sync|claude[.]ai)' 'default branch' 'session'
