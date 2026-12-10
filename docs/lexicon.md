@@ -10,8 +10,10 @@ The words someone needs defined to talk about using or developing this marketpla
 
 **project setting** — A value the project supplies in its instructions, such as its tracker, walkthrough voice or design system. Distinct from Claude Code's settings files, which configure the harness.
 
+**slice** — An ordered group of an *epic*'s *stories* that together work end to end, shipped as one pull request on one branch. Distinct from a *story*, which is tracked as a ticket while a slice is not, and from a user journey, which is the order a user takes steps rather than the order the team ships. See [ADR-0010](decisions/0010-an-epic-ships-as-a-stack-of-slices.md).
+
 **stage** — One of the flow's five phases (scope, design, plan, build, walkthrough). Distinct from a step, a numbered part of a stage's skill.
 
-**story** — One independently shippable outcome of an *epic*. Two outcomes that cannot ship without each other are one story.
+**story** — One outcome of an *epic* that can ship alone; it ships in its *slice*. Two outcomes that cannot ship without each other are one story.
 
-**walkthrough** — A narrated, captioned video of a *story*, a design or a pull request, watched instead of reading it.
+**walkthrough** — A narrated, captioned video of a *slice*, a design or a pull request, watched instead of reading it.

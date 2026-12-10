@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "code-projects",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "description": "Mattias's way of working in Claude Code projects: set up a project, then take an epic through scope, design, plan, build and walkthrough, one thread per stage.",
   "author": {
     "name": "Mattias Thalén",

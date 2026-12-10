@@ -1,6 +1,6 @@
 # ADR-0007 — Working documents live in the project's shared files; a change commits only lasting records
 
-**Status:** Accepted (2026-12-09) · **Supersedes:** [ADR-0003](0003-working-documents-stay-out-of-the-repository.md)
+**Status:** Accepted (2026-12-09); partly superseded by [ADR-0010](0010-an-epic-ships-as-a-stack-of-slices.md) (where records land, 2026-12-10) · **Supersedes:** [ADR-0003](0003-working-documents-stay-out-of-the-repository.md)
 
 ## Context
 
