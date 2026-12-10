@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The repository's shape once code-projects is the marketplace's one flow: the marketplace and its
-# rename from sdlc; code-projects' manifest, skills and walkthrough kit; no trace of sdlc in
-# the plugins, evals, CI, README or ignore rules; and the records that explain it. ADR bodies and the
+# rename from sdlc; code-projects' manifest, its nine skills, walkthrough kit and daily triage; no trace of
+# sdlc in the plugins, evals, CI, README or ignore rules; and the records that explain it. ADR bodies and the
 # assumptions' Measured lines keep their history: no check looks for sdlc in them.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -28,7 +28,7 @@ check "#63 CLAUDE.md has no writing-for-agents line" bash -c 'test -f CLAUDE.md 
 plugin_dir=plugins/code-projects
 code_projects_manifest=$plugin_dir/.claude-plugin/plugin.json
 code_projects_description="Mattias's way of working in Claude Code projects: set up a project, then take an epic through scope, design, plan, build and walkthrough, one thread per stage."
-code_projects_skills=(building-stories delivering-epics designing-epics making-walkthroughs planning-epics scoping-epics setting-up-projects writing-usage-guides)
+code_projects_skills=(building-stories delivering-epics designing-epics making-walkthroughs planning-epics scoping-epics setting-up-projects triaging-tickets writing-usage-guides)
 check "#95 code-projects validates" claude plugin validate --strict "$plugin_dir"
 check "#95 code-projects installs with its three dependencies" installs_with_dependencies code-projects
 check "#95 code-projects is listed from its directory" jq -e '.plugins[] | select(.name == "code-projects" and .source == "./plugins/code-projects")' "$market"
@@ -52,7 +52,7 @@ exactly_the_code_projects_skills() {
     sed -n '2,/^---$/p' "$plugin_dir/skills/$s/SKILL.md" | grep -qxE "name: (\"$s\"|$s)" || { echo "$s/SKILL.md is not named $s"; return 1; }
   done
 }
-check "#95 exactly the ${#code_projects_skills[@]} skills, each SKILL.md named for its directory" exactly_the_code_projects_skills
+check "#99 exactly the ${#code_projects_skills[@]} skills, each SKILL.md named for its directory" exactly_the_code_projects_skills
 for f in voice.py kit.js render.js scenes.html; do check "#95 the walkthrough kit has $f" test -f "$plugin_dir/skills/making-walkthroughs/scripts/$f"; done
 check "#95 no jira in code-projects" bash -c 'test -d "$1" && ! grep -rli jira "$1"' _ "$plugin_dir"
 check "#95 ADR-0003 is superseded" grep -q '^\*\*Status:\*\* Superseded by' docs/decisions/0003-working-documents-stay-out-of-the-repository.md
@@ -212,7 +212,7 @@ block_template() { sed -n '/^## Block/,$p' "$setup_md" | sed -n '/^```markdown/,
 # The version line is the first non-blank line after the pointer line.
 version_line_under_pointer() { block_template | awk '/^Coordinator: load/ {on = 1; next} on && NF {print; exit}' | grep -qxF 'Set up with code-projects <version>.'; }
 assumptions_measured_has() { has_line <(sed -n '/^## Measured/,$p' docs/assumptions.md) "$@"; }
-check "#106 code-projects is 0.4.0" jq -e '.version == "0.4.0"' "$code_projects_manifest"
+check "#99 code-projects is 0.5.0" jq -e '.version == "0.5.0"' "$code_projects_manifest"
 check "#106 setting-up-projects reads project memory" has_line "$setup_md" 'read' 'project memory'
 check "#106 setting-up-projects reads the owner's preferences" has_line "$setup_md" 'read' 'pref'
 check "#106 setting-up-projects asks the owner to paste prefs it can't see" has_line "$setup_md" 'paste' 'pref'
@@ -288,4 +288,69 @@ check "#106 the setup section names your call" subsection_has '^### set up a pro
 for a in A17 A18 A19; do check "#108 assumption $a is recorded" grep -qE "^\| *$a *\|" docs/assumptions.md; done
 check "#108 Update the plugin: a synced install follows the default branch, per session" subsection_has '^### update the plugin' '(sync|claude[.]ai)' 'default branch' 'session'
 check "#108 Update the plugin: claude plugin update does not reach a synced install" subsection_has '^### update the plugin' 'claude plugin update' '(not|n.t|never)[a-z ]*reach'
+# A daily Triage thread keeps owner tickets in step with their PRs (#99).
+triage_md=$(skill_md triaging-tickets)
+triage_has() { has_line "$triage_md" "$@"; }
+check "#99 triaging-tickets' description names the Triage <date> thread" description_names triaging-tickets 'Triage <date>'
+check "#99 triaging-tickets names no tracker product or status" lacks "$triage_md" -E '[Gg]it[Hh]ub|[Jj]ira|JIRA|Linear|status:'
+check "#99 triage covers only owner tickets" triage_has 'only' '(owner tickets?|assigned to the owner)'
+check "#99 a PR matches a ticket its body closes" triage_has 'match' 'body' 'clos'
+check "#99 a PR matches a ticket its title names" triage_has 'match' 'title' '(name|key)'
+check "#99 the morning full triage runs at the setting's start time" triage_has 'full triage' 'start'
+check "#99 triage runs in the setting's time zone" triage_has 'zone'
+for s in 'open count|count by status' 'change since yesterday' 'ready for review' 'in progress' 'blocked' 'paused' 'bugs waiting' \
+  'stale' 'three weeks|3 weeks|21 days' 'since yesterday' 'synced' 'proposed moves' 'today' 'board link'; do
+  check "#99 the daily report has $s" triage_has "$s"
+done
+check "#99 an empty report section is dropped" triage_has '(drop|omit|left out|leave out|skip)' 'empty'
+check "#99 hourly checks run within the setting's hours" triage_has 'hourly' 'hours'
+check "#99 the hourly wakes come from one recurring scheduled task" triage_has 'recurring' 'schedul'
+check "#99 triage states the owner asked for the hourly wakes" triage_has 'owner' 'ask' '(hour|wake)'
+check "#99 a check posts only when an owner ticket or matching PR changed" triage_has 'post' 'only' 'chang'
+check "#99 no change: no post" triage_has '(no change|nothing changed|unchanged)' '(no post|posts? nothing|nothing is posted)'
+check "#99 no change: the board is untouched" triage_has '(no change|nothing changed|unchanged)' 'board' '(untouched|as is|leave|unchanged|not)'
+check "#99 an open non-draft PR moves its ticket to review automatically" triage_has 'non-draft' 'review' 'automatic'
+check "#99 a draft PR leaves its ticket" triage_has '(^|[^-])draft' 'leave'
+check "#99 a ticket moved out of review with its PR open: flag the PR" triage_has 'out of review' 'flag'
+check "#99 a ticket moved out of review with its PR open is not flipped" triage_has 'out of review' "(don.t|not|never|leave)"
+check "#99 a merged PR: propose Done" triage_has 'merged' 'propos' 'done'
+check "#99 work done without a PR in a resolved thread: propose Done" triage_has 'without a pr' 'resolved thread'
+check "#99 a ticket in review with no PR is flagged" triage_has 'review' '(no|without a) pr' 'flag'
+check "#99 blocked or paused is moved by the thread where the owner says it" triage_has 'blocked' 'paused' 'thread'
+check "#99 a proposed move applies only on the owner's go" triage_has 'propos' 'only' 'go([^a-z]|$)'
+check "#99 an unanswered proposed move is proposed again next day" triage_has 'answer' '(again|next day)'
+check "#99 the board is updated when something changed" triage_has 'board' 'updat' 'chang'
+check "#99 the board lives at the setting's board location" triage_has 'board' 'location'
+check "#99 the board passes to the next day's thread" triage_has 'board' '(next day|next thread|following day|tomorrow)'
+check "#99 triage reads keys, statuses and hours from the tracker and triage settings" triage_has 'tracker' 'triage' 'setting'
+check "#99 a ticket's status is not an artifact" triage_has 'status' 'artifact'
+check "#99 triage asks the owner when the triage setting is unset" triage_has 'triage setting' '(unset|not set|missing)' 'ask'
+check "#99 a thread that stops waking before the hours end is reported as a gap" triage_has 'wak' 'gap'
+check "#99 delivering-epics names Triage <date>" grep -qF 'Triage <date>' "$map_md"
+check "#99 delivering-epics names triaging-tickets" grep -qF triaging-tickets "$map_md"
+check "#99 delivering-epics places triage beside the stages, not as one" has_line "$map_md" 'triage' '(not a stage|beside|outside|alongside)'
+check "#99 delivering-epics lists the triage setting" has_line "$map_md" 'project settings' 'triage'
+check "#99 the coordinator starts Triage each morning" has_line "$map_md" 'start' 'triage' '(each|every) morning'
+check "#99 the coordinator starts Triage at the setting's start time" has_line "$map_md" 'triage' 'start time'
+check "#99 Triage runs on weekends too" has_line "$map_md" 'triage|morning' 'weekend'
+check "#99 the coordinator resolves the previous day's Triage" has_line "$map_md" 'resolv' '(previous|yesterday)'
+for t in 'start time' 'check hours' 'zone' 'board location'; do
+  check "#99 the triage setting names $t" has_line "$setup_md" '^- [*][*]triage[*][*]' "$t"
+done
+setup_asks_for_unset_triage() { has_line "$setup_md" '^- [*][*]triage[*][*]' && has_line "$setup_md" '(interview|ask)' 'unset'; }
+check "#99 setup asks for the triage setting when unset" setup_asks_for_unset_triage
+standing_has_a12() { sed -n '/^## Standing/,/^## Measured/p' docs/assumptions.md | grep -qE '^\| *A12 *\|'; }
+check "#99 assumption A12 is Standing" standing_has_a12
+check "#99 assumptions measure no direct tracker or GitHub access from the coordinator" \
+  assumptions_measured_has '2026-12-10' 'coordinator' 'no direct tracker or github access' 'in a thread'
+check "#99 Before you start names the triage setting" guide_section_has 'Before you start' -i triage
+check "#99 the usage guide has Read the daily triage and approve proposed moves" grep -qixF '### Read the daily triage and approve proposed moves' "$guide"
+mermaid_has_triage() { section 'How it works' | sed -n '/^```mermaid/,/^```$/p' | grep -qi triage; }
+check "#99 the usage guide's diagram has the daily Triage thread" mermaid_has_triage
+check "#99 the usage guide's skill table names triaging-tickets" guide_section_has 'How it works' -F '`triaging-tickets`'
+check "#99 the usage guide no longer counts eight skills" lacks "$guide" -i 'eight skills'
+check "#99 When it fails covers Triage posts nothing all day" guide_section_has 'When it fails' -i 'triage posts nothing all day'
+check "#99 Triage posting nothing points at the setting" guide_section_has_line 'When it fails' 'triage posts nothing' 'setting'
+check "#99 It's working if a new Triage <date> thread appears every morning" guide_section_has_line "It's working if" 'triage <date>' 'morning'
+check "#99 It's working if quiet hours stay quiet" guide_section_has_line "It's working if" 'quiet'
 exit $failed
