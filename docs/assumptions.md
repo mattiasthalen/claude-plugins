@@ -16,6 +16,9 @@ What this marketplace's designs rest on without having verified, each with how y
 | A14 | `gh stack` does not run in cloud threads, so threads sync a stack with `git rebase --onto`; the owner merges with `gh stack` on his machine. | code-projects / build | `gh stack` runs in a cloud thread. |
 | A15 | Merging the stack with `gh stack` closes the stories each merged slice PR's body names, although GitHub documents closing keywords only for PRs to the default branch (#104 closing #98 suggests yes). Probed when M-3's stack merges. | code-projects / tracker | A merged slice's stories stay open. |
 | A16 | A cloud thread can write a blocked-by relation (`POST issues/{n}/dependencies/blocked_by`); only the read is measured. | code-projects / scope | Scope's first write is refused. |
+| A17 | The claude.ai-synced code-projects copy follows the default branch and refreshes per session; `claude plugin update` on his machine does not reach it. | code-projects / claude.ai | A thread shows a version that differs from the default branch's plugin.json. |
+| A18 | The coordinator gets a turn when a thread resolves, with the map loaded. | code-projects / coordinator | A thread resolves with a newer plugin installed and no nudge follows within the hour. |
+| A19 | A setup thread and the coordinator see the same installed version. | code-projects / claude.ai | Setup records a version the coordinator then reports as older. |
 
 ## Measured
 

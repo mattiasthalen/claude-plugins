@@ -48,13 +48,13 @@ Each project then needs its *project settings* and *project rules*: [Set up a pr
    | moved | it becomes a project rule in the block; the proposal names the rule |
    | kept | it stays where it is |
 
-   Memory lines whose rule moved into the block are listed under "also in memory". On a re-run, each rule already in the block is sorted too: one the installed plugin now covers is marked covered, naming the skill, and left out of the new block. Before you see the sort, fresh subagents have checked it, a reviewer and an adversarial check of each finding.
-5. Say yes, once. The coordinator writes the block, replacing any earlier one in place, and removes the instruction lines outside the block that are covered or moved. Nothing asks you a second time. If you say no instead, nothing is written; tell the thread what to change and it proposes again.
+   Lines whose fate only you can choose, such as whether a PR auto-merges, are listed under "your call", each with the fate setup suggests. Memory lines whose rule moved into the block are listed under "also in memory". On a re-run, each rule already in the block is sorted too: one the installed plugin now covers is marked covered, naming the skill, and left out of the new block. Before you see the sort, fresh subagents have checked it, a reviewer and an adversarial check of each finding; they never overrule what you answer on a "your call" line.
+5. Say yes, once, naming a fate for any "your call" line where you differ from the suggestion; that one reply settles them with the rest. The coordinator writes the block, replacing any earlier one in place, and removes the instruction lines outside the block that are covered or moved. Nothing asks you a second time. If you say no instead, nothing is written; tell the thread what to change and it proposes again.
 6. Remove the preference lines the thread lists; setup can't reach your preferences. Project memory stays as it is: setup never edits it, so lines under "also in memory" stay until a memory cleanup skill exists ([#112](https://github.com/mattiasthalen/claude-plugins/issues/112)).
 
 ### Re-run setup after a plugin update
 
-The block's `Set up with code-projects <version>.` line records the plugin version it was set up with. After any thread resolves, the coordinator reads the installed version from the installed plugin's `plugin.json` and compares. When the installed version is newer, or the block has no version line, it nudges you to re-run setup, naming both versions. It nudges at most once an hour, judged from its own chat, so several threads resolving together bring one nudge. An installed version older than or equal to the block's brings none. The nudge never holds or delays a thread, and nothing is stored.
+The block's `Set up with code-projects <version>.` line records the plugin version it was set up with. After any thread resolves, the coordinator reads the installed version from the installed plugin's `plugin.json` and compares. When the installed version is newer, or the block has no version line, it nudges you to re-run setup, naming both versions. It nudges at most once an hour, judged from its own chat, so several threads resolving together bring one nudge. An installed version older than or equal to the block's brings none. The nudge never holds or delays a thread, and nothing is stored. It relies on the coordinator getting a turn when a thread resolves (A18), on setup and the coordinator seeing the same installed version (A19), and, on a claude.ai-synced install, on the synced copy refreshing (A17).
 
 1. Update the plugin ([Update the plugin](#update-the-plugin)).
 2. When the coordinator nudges, ask it for a `Set up project` thread and follow [Set up a project, or re-run setup](#set-up-a-project-or-re-run-setup). The new block records the installed version, and the nudges stop.
@@ -126,9 +126,13 @@ The guide's path and title come from the usage-guide setting; set it first ([Cha
 
 ### Update the plugin
 
+On your machine:
+
 ```sh
 claude plugin update code-projects
 ```
+
+A copy synced from claude.ai is not reached by that command: it follows the repository's default branch and refreshes at the start of each session, so a release reaches it once merged, in the next session (A17).
 
 ## How it works
 
@@ -184,15 +188,15 @@ Each thread owns its artifacts: briefs, design trees, plans, records, slice brie
 - The flow's map and shared rules live in the plugin (`delivering-epics`), so a plugin update reaches every project. The project's values live in its instructions, as project settings and project rules; the plugin names none ([ADR-0005](decisions/0005-projects-supply-their-own-settings-and-rules.md)).
 - Working documents live in the project's shared files (`scope/`, `design/`, `plan/`, `build/`, `walkthrough/<epic>/`) and are never committed. ADRs, the assumptions record, the lexicon and the usage guide are: each ADR, lexicon change and assumption in the first slice PR that needs it, each usage-guide section with the slice that ships what it describes ([ADR-0007](decisions/0007-working-documents-live-in-the-projects-shared-files.md), partly superseded by [ADR-0010](decisions/0010-an-epic-ships-as-a-stack-of-slices.md)).
 - A skill change ships when it works; file its eval task under the epic ([ADR-0006](decisions/0006-skill-lines-are-earned-after-delivery.md)). Bump `version` in `plugins/code-projects/.claude-plugin/plugin.json` on every plugin change (this repository's `CLAUDE.md`).
-- Each rule that touches the stages lives in one place after setup: a plugin skill, the project's block, or, for a line setup kept, where it was. Project memory and your preferences may still repeat a rule; setup lists those lines and never edits memory. Memory never wins over the block silently: a thread that finds project memory contradicting the block, or a skill step no project rule overrides, asks you which wins, and follows neither until you answer. A memory line that repeats a block rule, such as one listed under "also in memory", is no conflict.
+- Each rule that touches the stages lives in one source after setup: a plugin skill, the project's block, or, for a line setup kept, where it was ([It's working if](#its-working-if) says how to check). Project memory and your preferences may still repeat a block rule; setup lists those lines and never edits memory. Memory never wins over the block silently: a thread that finds project memory contradicting the block, or a skill step no project rule overrides, asks you which wins, and follows neither until you answer. A memory line that repeats a block rule, such as one listed under "also in memory", is no conflict.
 - A new misread or any other kit fix goes into `skills/making-walkthroughs/scripts/` in a plugin PR, with the version bump and an eval task.
 
-See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees a merged stack possibly late, so the retro reminder may come late) A14 (`gh stack` runs only on your machine), A15 (merging the stack closes every merged slice's stories, to be probed when the first stack merges), A16 (a thread can write a blocked-by relation), and the Measured line on where the installed plugin version is read, which the setup nudge rests on, and the measured path of the installed plugin version, which the setup nudge reads, and the Measured line on where a synced install's plugin version is read, which the setup nudge rests on.
+See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees a merged stack possibly late, so the retro reminder may come late), A14 (`gh stack` runs only on your machine), A15 (merging the stack closes every merged slice's stories, to be probed when the first stack merges), A16 (a thread can write a blocked-by relation), A17 to A19 (a synced install refreshes per session; the coordinator gets a turn when a thread resolves; setup and the coordinator see the same installed version), and the Measured line on where the installed plugin version is read, which the setup nudge rests on.
 
 ## When it fails
 
 - **The coordinator doesn't load the map.** The pointer line is missing from the project instructions; run setup again (A11).
-- **The coordinator keeps nudging to re-run setup.** The installed plugin is newer than the version on the block's `Set up with code-projects` line, or the block has no such line, as a block written before 0.4.0 does. Re-run setup ([Re-run setup after a plugin update](#re-run-setup-after-a-plugin-update)); the nudge comes at most once an hour until then.
+- **The coordinator keeps nudging to re-run setup.** The installed plugin is newer than the version on the block's `Set up with code-projects` line, or the block has no such line, as a block written before 0.4.0 does. Re-run setup ([Re-run setup after a plugin update](#re-run-setup-after-a-plugin-update)); the nudge comes at most once an hour until then. If it still nudges after a re-run, naming the version setup just recorded as older, setup and the coordinator saw different installed versions (A19); file a ticket in the plugin's tracker.
 - **A thread asks which rule wins, memory or the block.** A line in project memory contradicts the block, or a skill step no project rule overrides; usually it is stale. Answer it; the thread follows neither until you do. Remove the stale line from memory yourself; a cleanup skill comes with [#112](https://github.com/mattiasthalen/claude-plugins/issues/112).
 - **A stage keeps asking for a setting.** It is unset; let the stage propose it and approve the coordinator's write, or add it through setup.
 - **`voice.py: error: the following arguments are required: --voice, --lang, --speed`.** The walkthrough setting is unset; the kit has no defaults. Set it.
@@ -209,7 +213,7 @@ See also: [assumptions](assumptions.md) A6, A9 to A11, A13 (the coordinator sees
 ## It's working if
 
 - The project instructions hold one `## Delivering epics` block, its pointer line first.
-- After setup, no rule appears both in the block and in the instructions outside it.
+- After setup, no rule appears both in the block and in the instructions outside it, nor both in the block and in an installed skill. Kept lines and lines under "also in memory" may stay where they were.
 - Each stage thread reports to the coordinator and resolves, and the next stage's thread appears without you starting it.
 - Each slice has one draft PR on a branch `<epic-key>-<epic-topic>/slice-<n>`, whose body closes each of its stories and whose first Evidence bullet is its walkthrough page.
 - No `scope/`, `design/`, `plan/`, `build/` or `walkthrough/` file appears in a PR's diff.
