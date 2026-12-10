@@ -49,7 +49,7 @@ Each project then needs its *project settings* and *project rules*: [Set up a pr
    | kept | it stays where it is |
 
    Lines whose fate only you can choose, such as whether a PR auto-merges, are listed under "your call", each with the fate setup suggests. Memory lines whose rule moved into the block are listed under "also in memory". On a re-run, each rule already in the block is sorted too: one the installed plugin now covers is marked covered, naming the skill, and left out of the new block. Before you see the sort, fresh subagents have checked it, a reviewer and an adversarial check of each finding; they never overrule what you answer on a "your call" line.
-5. Say yes, once. A plain yes takes each suggested fate on a "your call" line; name a fate only where you differ. That one reply settles them with the rest. The coordinator writes the block, replacing any earlier one in place, and removes the instruction lines outside the block that are covered or moved. Nothing asks you a second time. If you say no instead, nothing is written; tell the thread what to change and it proposes again.
+5. Say yes, once. A plain yes takes each suggested fate on a "your call" line; name a fate only where you differ. The coordinator writes the block, replacing any earlier one in place, and removes the instruction lines outside the block that are covered or moved. Nothing asks you a second time. If you say no instead, nothing is written; tell the thread what to change and it proposes again.
 6. Remove the preference lines the thread lists; setup can't reach your preferences. Project memory stays as it is: setup never edits it, so lines under "also in memory" stay until a memory cleanup skill exists ([#112](https://github.com/mattiasthalen/claude-plugins/issues/112)).
 
 ### Re-run setup after a plugin update
@@ -131,8 +131,6 @@ The guide's path and title come from the usage-guide setting; set it first ([Cha
 | Synced from claude.ai (what a Claude Code project's coordinator and threads load) | Merge the release to the repository's default branch, then start a new session: the synced copy follows the default branch and refreshes per session (A17). |
 | On your machine | `claude plugin update code-projects`, then restart. It does not reach a synced copy. |
 
-`claude plugin update` does not reach a copy synced from claude.ai.
-
 ## How it works
 
 New work moves through five stages, each its own thread. A stage thread never starts another thread.
@@ -190,7 +188,7 @@ Each thread owns its artifacts: briefs, design trees, plans, records, slice brie
 - After setup, a block rule lives only in the block: not elsewhere in the instructions, nor in an installed skill. Kept lines stay where they were ([It's working if](#its-working-if) says how to check). Project memory and your preferences may still repeat a block rule; setup lists those lines and never edits memory. Memory never wins over the block silently: a thread that finds project memory contradicting the block, or a skill step no project rule overrides, asks you which wins, and follows neither until you answer. A memory line that repeats a block rule, such as one listed under "also in memory", is no conflict.
 - A new misread or any other kit fix goes into `skills/making-walkthroughs/scripts/` in a plugin PR, with the version bump and an eval task.
 
-See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dependencies synced the same way), A9 to A11, A13 (the coordinator sees a merged stack possibly late, so the retro reminder may come late), A14 (`gh stack` runs only on your machine), A15 (merging the stack closes every merged slice's stories, to be probed when the first stack merges), A16 (a thread can write a blocked-by relation), A17 to A19 (a synced install refreshes per session; the coordinator gets a turn when a thread resolves; setup and the coordinator see the same installed version), and the Measured line on where the installed plugin version is read, which the setup nudge rests on.
+See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dependencies synced the same way), A9 to A11, A13 (the coordinator sees a merged stack possibly late, so the retro reminder may come late), A14 (`gh stack` runs only on your machine), A15 (merging the stack closes every merged slice's stories, to be probed when the first stack merges), A16 (a thread can write a blocked-by relation), A17 to A19 (what the setup nudge relies on), and the Measured line on where the installed plugin version is read, which the setup nudge rests on.
 
 ## When it fails
 
