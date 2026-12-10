@@ -151,7 +151,7 @@ check "#102 making-walkthroughs speaks of a slice in its description" descriptio
 check "#102 making-walkthroughs has Our slice" grep -qF '**Our slice**' "$(skill_md making-walkthroughs)"
 check "#102 making-walkthroughs names walkthrough-<i>-<slice>" grep -qF 'walkthrough-<i>-<slice>' "$(skill_md making-walkthroughs)"
 check "#102 the review gate lets a slice's walkthrough run past 120 s" review_gate_lets_a_slice_run_long
-check "#102 the tracker setting names the epic key format" has_line "$(skill_md setting-up-projects)" '^- \*\*tracker\*\*' 'epic key'
+check "#102 the tracker setting names the epic key format" has_line "$(skill_md setting-up-projects)" '^- [*][*]tracker[*][*]' 'epic key'
 for n in 0009 0010; do check "#102 ADR-$n exists and is indexed" adr_indexed "$n"; done
 for f in docs/decisions/0009-each-thread-owns-its-artifacts.md docs/decisions/0010-an-epic-ships-as-a-stack-of-slices.md; do
   check "#102 $(basename "$f") has no draft comment" lacks "$f" -F '<!--'
