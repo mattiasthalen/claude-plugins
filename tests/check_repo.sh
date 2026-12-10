@@ -102,4 +102,84 @@ check "#100 the usage guide opens with an introduction, not a heading" opens_wit
 check "#100 the usage guide has a Mermaid diagram under How it works" mermaid_under_how_it_works
 check "#100 the usage guide has a Common questions heading" grep -qxF '## Common questions' "$guide"
 check "#100 Common questions holds a question or says how to ask one" common_questions_says_how_to_ask
+# An epic ships as a stack of slices (#102, #109); the retro is reminded once (#110).
+skill_md() { echo "$plugin_dir/skills/$1/SKILL.md"; }
+skills_lack() { ! grep -rnH "$@" "$plugin_dir/skills" --include=SKILL.md; }
+# has_line <file> <pattern>...: one line of the file matches every lowercase ERE, case ignored.
+has_line() { local f=$1; shift
+  awk -v pats="$(printf '%s\n' "$@")" 'BEGIN {n = split(pats, p, "\n")}
+    {l = tolower($0); ok = 1; for (i = 1; i <= n; i++) if (l !~ p[i]) ok = 0; if (ok) {found = 1; exit}}
+    END {exit !found}' "$f"; }
+description_names() { sed -n '2,/^---$/p' "$(skill_md "$1")" | grep '^description:' | grep -qi "$2"; }
+review_gate_lets_a_slice_run_long() { sed -n '/^## Review gate/,/^## /p' "$(skill_md making-walkthroughs)" | grep -i length | grep -qi slice; }
+guide_section_has() { section "$1" | grep -q "${@:2}"; }
+mermaid_has_gap_path() { section 'How it works' | sed -n '/^```mermaid/,/^```$/p' | grep -qi gap; }
+adr_0007_status_names_0010() { grep -m1 '^\*\*Status:\*\*' docs/decisions/0007-*.md | grep -qiE 'partly superseded by \[?ADR-0010'; }
+adr_0007_row_names_0010() { grep -F '[0007](' docs/decisions/README.md | grep -qF 'ADR-0010'; }
+check "#102 code-projects is 0.3.0" jq -e '.version == "0.3.0"' "$code_projects_manifest"
+check "#102 no skill says a story is one PR" skills_lack -iE 'one story = one PR|as one PR|a PR on its own'
+check "#102 no skill puts a story key in a branch" skills_lack -F '<story-key>'
+check "#102 delivering-epics names the slice branch" grep -qF '<epic-key>-<epic-topic>/slice-<n>' "$(skill_md delivering-epics)"
+check "#102 delivering-epics names gh stack" grep -qF 'gh stack' "$(skill_md delivering-epics)"
+for t in Build Walkthrough; do
+  check "#102 delivering-epics titles $t threads by slice" grep -qF "\`$t (i/n) <epic>: <slice name>\`" "$(skill_md delivering-epics)"
+done
+check "#102 plan hands off one build per slice" grep -qi 'one build per slice' "$(skill_md delivering-epics)"
+check "#102 delivering-epics: each thread owns its artifacts" grep -qi 'artifact' "$(skill_md delivering-epics)"
+check "#102 delivering-epics sends a gap back through design and plan" has_line "$(skill_md delivering-epics)" 'gap' 'design' 'plan'
+check "#102 delivering-epics freezes a built slice" has_line "$(skill_md delivering-epics)" 'built' 'slice'
+check "#102 delivering-epics: a ready PR moves every story it closes" has_line "$(skill_md delivering-epics)" 'ready' '(each|every) stor(y|ies)'
+check "#102 scoping-epics records blocked-by" grep -qiE 'blocked[- ]by' "$(skill_md scoping-epics)"
+check "#102 scoping-epics never records a cycle" grep -qiE 'cycle|circular' "$(skill_md scoping-epics)"
+check "#102 designing-epics captures the epic brief" grep -qF 'design/<epic>/brief.md' "$(skill_md designing-epics)"
+check "#102 designing-epics answers a gap" grep -qi 'gap' "$(skill_md designing-epics)"
+check "#102 planning-epics speaks of slices in its description" description_names planning-epics slice
+check "#102 planning-epics names the slice brief" grep -qF 'plan/<epic>/brief-<i>-<slice>.md' "$(skill_md planning-epics)"
+check "#102 planning-epics puts each story in exactly one slice" grep -qi 'exactly one slice' "$(skill_md planning-epics)"
+check "#102 planning-epics keeps a blocker below what it blocks" grep -qiE 'blocks? it|blocked[- ]by' "$(skill_md planning-epics)"
+check "#102 planning-epics sends a cycle back to scope" grep -qiE 'cycle|circular' "$(skill_md planning-epics)"
+check "#102 planning-epics names preconditions" grep -qi 'precondition' "$(skill_md planning-epics)"
+check "#102 planning-epics keeps a built slice's stories" grep -qi 'built' "$(skill_md planning-epics)"
+check "#102 building-stories speaks of a slice brief in its description" description_names building-stories 'slice brief'
+check "#102 building-stories names the slice branch" grep -qF '<epic-key>-<epic-topic>/slice-<n>' "$(skill_md building-stories)"
+check "#102 building-stories settles no ambiguity with the owner" lacks "$(skill_md building-stories)" -iE 'resolve (any |the )?ambiguit(y|ies) with the owner'
+check "#102 building-stories reports a gap" grep -qi 'gap' "$(skill_md building-stories)"
+check "#102 building-stories titles the PR for the slice" has_line "$(skill_md building-stories)" 'title' 'slice'
+check "#102 building-stories' PR body closes its stories" grep -qiE '\bcloses\b' "$(skill_md building-stories)"
+check "#102 building-stories: ready moves every story the PR closes" has_line "$(skill_md building-stories)" 'ready' '(each|every) stor(y|ies)'
+check "#102 making-walkthroughs speaks of a slice in its description" description_names making-walkthroughs slice
+check "#102 making-walkthroughs has Our slice" grep -qF '**Our slice**' "$(skill_md making-walkthroughs)"
+check "#102 making-walkthroughs names walkthrough-<i>-<slice>" grep -qF 'walkthrough-<i>-<slice>' "$(skill_md making-walkthroughs)"
+check "#102 the review gate lets a slice's walkthrough run past 120 s" review_gate_lets_a_slice_run_long
+check "#102 the tracker setting names the epic key format" has_line "$(skill_md setting-up-projects)" '^- \*\*tracker\*\*' 'epic key'
+for n in 0009 0010; do check "#102 ADR-$n exists and is indexed" adr_indexed "$n"; done
+for f in docs/decisions/0009-each-thread-owns-its-artifacts.md docs/decisions/0010-an-epic-ships-as-a-stack-of-slices.md; do
+  check "#102 $(basename "$f") has no draft comment" lacks "$f" -F '<!--'
+done
+check "#102 ADR-0007's status line names ADR-0010" adr_0007_status_names_0010
+check "#102 ADR-0007's index row names ADR-0010" adr_0007_row_names_0010
+check "#102 the lexicon has a slice entry" grep -q '^\*\*slice\*\*' docs/lexicon.md
+for a in A13 A14; do check "#102 assumption $a is recorded" grep -qE "^\| *$a *\|" docs/assumptions.md; done
+check "#102 assumptions measure issue dependencies" grep -qF 'issues/107/dependencies/blocked_by' docs/assumptions.md
+check "#102 the usage guide has no <story-key>-<story-kebab>" lacks "$guide" -F '<story-key>-<story-kebab>'
+check "#102 the usage guide has no one story = one PR" lacks "$guide" -i 'one story = one PR'
+check "#102 the usage guide says each thread owns its artifacts" grep -qi 'owns its artifacts' "$guide"
+check "#102 the usage guide names gh stack" grep -qF 'gh stack' "$guide"
+check "#102 the usage guide names a slice branch" grep -qF '/slice-' "$guide"
+for h in 'Answer a gap a build raised' 'Merge a stack' 'Make a walkthrough of a slice, design or PR'; do
+  check "#102 the usage guide has $h" grep -qixF "### $h" "$guide"
+done
+check "#102 the usage guide's diagram has the gap path" mermaid_has_gap_path
+check "#102 When it fails covers a reported gap" guide_section_has 'When it fails' -i gap
+check "#102 When it fails covers stories that block each other" guide_section_has 'When it fails' -i 'block each other'
+check "#102 Common questions asks whether a slice is a user journey" guide_section_has 'Common questions' -i 'user journey'
+check "#102 Common questions asks whether the stack is the slice" guide_section_has 'Common questions' -i 'is the stack the slice'
+check "#109 building-stories names git log --merges" grep -qF 'git log --merges' "$(skill_md building-stories)"
+check "#109 building-stories names git rebase --onto" grep -qF 'git rebase --onto' "$(skill_md building-stories)"
+check "#109 delivering-epics names git rebase --onto" grep -qF 'git rebase --onto' "$(skill_md delivering-epics)"
+check "#109 When it fails covers a merge commit in a slice" guide_section_has 'When it fails' -F 'git log --merges'
+check "#110 no skill lists threads for /retro" skills_lack -iE '/retro.*(each|every) thread|\(scope, design, spikes'
+check "#110 delivering-epics reminds the retro once, when every slice PR merged" has_line "$(skill_md delivering-epics)" 'retro' 'once' 'slice' 'merged'
+check "#110 the retro reminder points at the coordinator chat" has_line "$(skill_md delivering-epics)" 'retro' 'coordinator chat'
+check "#110 the usage guide has no /retro on each thread" lacks "$guide" -iE '/retro.*(each|every) thread'
 exit $failed
