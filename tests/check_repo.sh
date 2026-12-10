@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The repository's shape once code-projects is the marketplace's one flow: the marketplace and its
-# rename from sdlc; code-projects' manifest, seven skills and walkthrough kit; no trace of sdlc in
+# rename from sdlc; code-projects' manifest, eight skills and walkthrough kit; no trace of sdlc in
 # the plugins, evals, CI, README or ignore rules; and the records that explain it. ADR bodies and the
 # assumptions' Measured lines keep their history: no check looks for sdlc in them.
 set -uo pipefail
@@ -28,7 +28,7 @@ check "#63 CLAUDE.md has no writing-for-agents line" bash -c 'test -f CLAUDE.md 
 plugin_dir=plugins/code-projects
 code_projects_manifest=$plugin_dir/.claude-plugin/plugin.json
 code_projects_description="Mattias's way of working in Claude Code projects: set up a project, then take an epic through scope, design, plan, build and walkthrough, one thread per stage."
-code_projects_skills=(building-stories delivering-epics designing-epics making-walkthroughs planning-epics scoping-epics setting-up-projects)
+code_projects_skills=(building-stories delivering-epics designing-epics making-walkthroughs planning-epics scoping-epics setting-up-projects writing-usage-guides)
 check "#95 code-projects validates" claude plugin validate --strict "$plugin_dir"
 check "#95 code-projects installs with its three dependencies" installs_with_dependencies code-projects
 check "#95 code-projects is listed from its directory" jq -e '.plugins[] | select(.name == "code-projects" and .source == "./plugins/code-projects")' "$market"
@@ -45,14 +45,14 @@ check "#95 plugin.json has the description, author, repository and license" jq -
   '.description == $d and .author.name == "Mattias Thalén" and .repository == "https://github.com/mattiasthalen/claude-plugins" and .license == "MIT"' "$code_projects_manifest"
 check "#95 the marketplace entry has the description and category workflow" jq -e --arg d "$code_projects_description" \
   '.plugins[] | select(.name == "code-projects" and .description == $d and .category == "workflow")' "$market"
-exactly_the_seven_skills() {
+exactly_the_eight_skills() {
   local found s; found=$(ls "$plugin_dir/skills" | sort | tr '\n' ' ')
   [ "$found" = "${code_projects_skills[*]} " ] || { echo "skills found: $found"; return 1; }
   for s in "${code_projects_skills[@]}"; do
     sed -n '2,/^---$/p' "$plugin_dir/skills/$s/SKILL.md" | grep -qxE "name: (\"$s\"|$s)" || { echo "$s/SKILL.md is not named $s"; return 1; }
   done
 }
-check "#95 exactly the seven skills, each SKILL.md named for its directory" exactly_the_seven_skills
+check "#95 exactly the eight skills, each SKILL.md named for its directory" exactly_the_eight_skills
 for f in voice.py kit.js render.js scenes.html; do check "#95 the walkthrough kit has $f" test -f "$plugin_dir/skills/making-walkthroughs/scripts/$f"; done
 check "#95 no jira in code-projects" bash -c 'test -d "$1" && ! grep -rli jira "$1"' _ "$plugin_dir"
 check "#95 ADR-0003 is superseded" grep -q '^\*\*Status:\*\* Superseded by' docs/decisions/0003-working-documents-stay-out-of-the-repository.md
@@ -84,4 +84,22 @@ for n in 0004 0008; do check "#98 ADR-$n exists and is indexed" adr_indexed "$n"
 check "#98 the lexicon has no small change" lacks docs/lexicon.md '^\*\*small change\*\*'
 check "#98 assumptions A1, A2, A5, A7 and A8 are retired" lacks docs/assumptions.md -E '^\| *A(1|2|5|7|8) *\|'
 check "#98 the usage guide moves sdlc installs over" grep -qF 'Existing sdlc installs move over via the marketplace rename' docs/code-projects.md
+check "#100 code-projects version is 0.2.0" jq -e '.version == "0.2.0"' "$code_projects_manifest"
+for s in designing-epics building-stories; do
+  check "#100 $s names writing-usage-guides" grep -qF writing-usage-guides "$plugin_dir/skills/$s/SKILL.md"
+done
+check "#100 designing-epics no longer says tutorial first" lacks "$plugin_dir/skills/designing-epics/SKILL.md" -i 'tutorial first'
+check "#100 writing-usage-guides loads no mattpocock-skills skill" lacks "$plugin_dir/skills/writing-usage-guides/SKILL.md" -F 'mattpocock-skills:'
+guide=docs/code-projects.md
+# section <heading>: the guide's lines from that level-two heading up to the next one.
+section() { awk -v h="## $1" '$0 == h {on = 1; print; next} on && /^## / {exit} on' "$guide"; }
+opens_with_introduction() { awk 'NR > 1 && NF {print; exit}' "$guide" | grep -qv '^#'; }
+mermaid_under_how_it_works() { section 'How it works' | grep -qxF '```mermaid'; }
+common_questions_says_file_a_ticket() { section 'Common questions' | grep -qi ticket; }
+check "#100 the usage guide names no leak check" lacks "$guide" -i leak
+check "#100 the usage guide has no Tutorial heading" lacks "$guide" -iE '^#+ .*tutorial'
+check "#100 the usage guide opens with an introduction, not a heading" opens_with_introduction
+check "#100 the usage guide has a Mermaid diagram under How it works" mermaid_under_how_it_works
+check "#100 the usage guide has a Common questions heading" grep -qxF '## Common questions' "$guide"
+check "#100 Common questions says how to ask one by filing a ticket" common_questions_says_file_a_ticket
 exit $failed
