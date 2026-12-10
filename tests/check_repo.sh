@@ -200,4 +200,69 @@ check "#102 the guide sends any story change to scope, not only criteria" bash -
 check "#102 a re-cut that adds or removes a slice retitles threads" has_line "$(skill_md delivering-epics)" 'adds or removes a slice'
 check "#102 ADR-0009 says a view rebuilt from the tracker is not an artifact" grep -qF 'triage board' docs/decisions/0009-each-thread-owns-its-artifacts.md
 check "#102 the Measured record has the ready_for_review route" grep -qF 'ccr/ready_for_review' docs/assumptions.md
+# Setup leaves one source per rule (#106, #107); a plugin update suggests a setup re-run (#108).
+setup_md=$(skill_md setting-up-projects)
+map_md=$(skill_md delivering-epics)
+# subsection <heading ERE>: the guide's level-three section whose lowercased heading matches.
+subsection() { awk -v h="$1" 'on && /^##/ {exit} !on && /^### / && tolower($0) ~ h {on = 1} on' "$guide"; }
+subsection_has() { has_line <(subsection "$1") "${@:2}"; }
+section_has_line() { has_line <(section "$1") "${@:2}"; }
+block_template() { sed -n '/^## Block/,$p' "$setup_md" | sed -n '/^```markdown/,/^```$/p'; }
+block_template_has_version_line() { block_template | grep -qF 'Set up with code-projects'; }
+# The version line is the first non-blank line after the pointer line.
+version_line_under_pointer() { block_template | awk '/^Coordinator: load/ {on = 1; next} on && NF {print; exit}' | grep -qxF 'Set up with code-projects <version>.'; }
+measured_has() { has_line <(sed -n '/^## Measured/,$p' docs/assumptions.md) "$@"; }
+check "#106 code-projects is 0.4.0" jq -e '.version == "0.4.0"' "$code_projects_manifest"
+check "#106 setting-up-projects reads project memory" has_line "$setup_md" 'read' 'project memory'
+check "#106 setting-up-projects reads the owner's preferences" has_line "$setup_md" 'read' 'pref'
+check "#106 setting-up-projects asks the owner to paste prefs it can't see" has_line "$setup_md" 'paste' 'pref'
+check "#106 setting-up-projects sorts each line covered, moved or kept" has_line "$setup_md" 'covered' 'moved' 'kept'
+check "#106 a covered line names the plugin's skill" has_line "$setup_md" 'covered' 'plugin' 'skill'
+check "#106 a moved line names the block's rule" has_line "$setup_md" 'moved' 'block' 'rule'
+check "#106 covered is judged against the installed skills" has_line "$setup_md" 'covered' 'install'
+check "#106 a fresh reviewer subagent checks the sort" has_line "$setup_md" 'fresh' 'reviewer' 'subagent'
+check "#106 each finding goes to a fresh adversarial subagent" has_line "$setup_md" 'fresh' 'adversarial' 'subagent'
+check "#106 the reviewer is not given setup's reasoning" has_line "$setup_md" '(reviewer|subagent)' 'reasoning'
+check "#106 only confirmed findings change the sort" has_line "$setup_md" 'confirmed' 'finding'
+check "#106 the proposal shows each line's source and fate" has_line "$setup_md" 'source' 'fate'
+check "#106 memory lines whose rule moved are listed also in memory and stay" has_line "$setup_md" 'also in memory' '(stay|remain|left|kept)'
+check "#106 setting-up-projects never edits project memory" has_line "$setup_md" '(never|not|nor) [a-z ]*(edit|chang|writ|touch)' 'memory'
+check "#106 the owner gives one yes" has_line "$setup_md" '(one|single) yes'
+check "#106 nothing asks for a second approval" has_line "$setup_md" '(no|never|nothing|without)' '(second|another|further|separate)' '(approv|yes|confirm|ask)'
+check "#106 the coordinator removes the superseded instruction lines" has_line "$setup_md" 'supersed' '(remov|delet|retir)'
+check "#106 the owner gets the prefs lines to remove himself" has_line "$setup_md" 'pref' 'remov' '(himself|owner|yourself)'
+check "#106 the owner says no: nothing is written, setup revises" has_line "$setup_md" '(says no|say no|answers no|declin|reject|turns? down)' 'nothing' '(writ|revis)'
+check "#107 a re-run sorts each existing block rule" has_line "$setup_md" 're-?run' 'rule' '(sort|covered)'
+check "#107 a block rule the plugin now covers is retired" has_line "$setup_md" 'covered' '(retire|left out|leaves? (it )?out|drop|remov)'
+check "#108 the Block template holds Set up with code-projects" block_template_has_version_line
+check "#108 the version line sits under the pointer line" version_line_under_pointer
+check "#108 the version line takes the installed version" has_line "$setup_md" 'set up with code-projects|version' 'install'
+check "#106 delivering-epics: memory contradicting the block or a skill" has_line "$map_md" 'memory' '(contradict|conflict)'
+check "#106 delivering-epics: the thread asks the owner which wins" has_line "$map_md" 'ask' 'which wins'
+check "#106 delivering-epics: follow neither until the owner answers" has_line "$map_md" 'neither' 'until'
+check "#108 delivering-epics nudges a setup re-run" has_line "$map_md" 'nudge' 're-?run' 'setup'
+check "#108 the nudge comes after a thread resolves" has_line "$map_md" 'resolv' '(nudge|version)'
+check "#108 the installed version is read from plugin.json" has_line "$map_md" 'install' 'plugin\.json'
+check "#108 the nudge compares with the block's Set up with code-projects line" grep -qF 'Set up with code-projects' "$map_md"
+check "#108 a newer installed version, or none recorded, nudges" has_line "$map_md" 'newer' '(none|no version|no line|missing|without|not recorded)'
+check "#108 the nudge names both versions" has_line "$map_md" 'both' 'version'
+check "#108 at most one nudge an hour" has_line "$map_md" 'nudge' 'hour'
+check "#108 the last nudge is judged from the coordinator's own chat" has_line "$map_md" 'hour' 'chat'
+check "#108 the nudge never holds or delays a thread" has_line "$map_md" 'nudge' '(never|not|without)' '(hold|delay|wait|block)'
+check "#108 nothing about the nudge is stored" has_line "$map_md" '(nothing|never|no state)' '(stored|store|saved|persist)'
+check "#108 assumptions measure the installed version in plugin.json" measured_has '2026-12-09' 'install' 'version' 'plugin\.json'
+check "#106 the usage guide's setup heading covers a re-run" grep -qiE '^### Set up a project.*re-?run' "$guide"
+check "#106 the setup section shows each line's source and fate" subsection_has '^### set up a project' 'source' '(fate|covered|kept|moved)'
+check "#106 the setup section names also in memory" subsection_has '^### set up a project' 'also in memory'
+check "#106 the setup section asks one yes" subsection_has '^### set up a project' '(one|single) yes|yes once'
+check "#106 the setup section leaves the prefs lines for you to remove" subsection_has '^### set up a project' 'pref' 'remov'
+check "#108 the usage guide has Re-run setup after a plugin update" grep -qixF '### Re-run setup after a plugin update' "$guide"
+check "#108 re-run after an update covers the nudge" subsection_has '^### re-run setup after a plugin update' 'nudge'
+check "#108 re-run after an update says once an hour" subsection_has '^### re-run setup after a plugin update' 'hour'
+check "#106 How it works places a rule in the plugin, the block or memory" section_has_line 'How it works' 'memory' '(block|rule)'
+check "#106 How it works: a memory conflict is asked, never silent" section_has_line 'How it works' 'memory' '(ask|which wins|silent)'
+check "#108 When it fails covers the coordinator nudging a re-run" section_has_line 'When it fails' 'nudg' 're-?run'
+check "#108 the nudge failure names a newer install or no recorded version" section_has_line 'When it fails' 'nudg' '(newer|no version|not recorded|none)'
+check "#106 When it fails covers which rule wins, memory or the block" section_has_line 'When it fails' 'which (rule )?wins' 'memory'
+check "#106 It's working if no rule is both in the block and outside it" section_has_line "It's working if" 'rule' 'block' '(both|outside|twice)'
 exit $failed
