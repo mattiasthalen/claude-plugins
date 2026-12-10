@@ -336,6 +336,13 @@ check "#99 the hourly check compares with the state after the last check's own m
 check "#99 a PR matches by the closing line in its body text, not a link the tracker records" triage_has 'body text' '(link|record)'
 check "#99 the task's date is today's in the triage setting's time zone" triage_has "today.s day of month and month in the triage setting.s time zone"
 check "#99 the full triage deletes every leftover task from an earlier day" triage_has 'delete' '(every|any)' 'earlier'
+check "#99 the review sync row leaves blocked and paused tickets" triage_has '^[|] open non-draft pr matching' 'blocked' 'paused'
+check "#99 a merged PR proposes Done only for a ticket not yet done" triage_has '^[|] merged pr' 'not yet done'
+check "#99 a declined move is not proposed again until its ticket or PR changes" triage_has 'declin' 'not proposed again'
+check "#99 the morning report carries flags" report_has 'flag'
+check "#99 the hourly check deletes the task on the day's last check" has_line <(awk '/[*][*]Hourly check[*][*]/,/[*][*]Done:/' "$triage_md") 'last check' 'delete'
+check "#99 the out-of-review row needs a non-draft PR" triage_has 'out of review while its non-draft pr is open'
+check "#99 When it fails: no morning report means the thread never ran" guide_section_has_line 'When it fails' 'no morning report' '(start|unset)'
 check "#99 delivering-epics names Triage <date>" grep -qF 'Triage <date>' "$map_md"
 check "#99 delivering-epics names triaging-tickets" grep -qF triaging-tickets "$map_md"
 check "#99 delivering-epics places triage beside the stages, not as one" has_line "$map_md" 'triage' '(not a stage|beside|outside|alongside)'
