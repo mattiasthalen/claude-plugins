@@ -1,6 +1,6 @@
 # Working with code-projects
 
-For whoever runs work through Claude Code projects with the `code-projects` plugin, and whoever maintains the plugin. It takes an *epic* from scope to merged pull requests, one thread per *stage*. The flow runs only in Claude Code projects: a *coordinator*, one thread per stage, shared project files (A9). Start with [Set up a project](#set-up-a-project), then [Deliver an epic](#deliver-an-epic). Words in italics on first use are in the [lexicon](lexicon.md).
+For whoever runs work through Claude Code projects with the `code-projects` plugin, and whoever maintains the plugin. It takes an *epic* from scope to merged pull requests. The flow runs only in Claude Code projects: a *coordinator*, one thread per *stage*, shared project files (A9). Start with [Set up a project](#set-up-a-project), then [Deliver an epic](#deliver-an-epic). Words in italics on first use are in the [lexicon](lexicon.md).
 
 ## When to reach for it
 
@@ -29,7 +29,7 @@ Each project then needs its *project settings* and *project rules*: [Set up a pr
 ### Set up a project
 
 1. In the project, ask the coordinator for a `Set up project` thread; the thread loads `setting-up-projects`.
-2. Answer its questions, one at a time: each project setting (tracker, walkthrough, design system, usage guide, narration), then any project rules. Tag each rule with a stage (scope, design, plan, build, walkthrough), `spike`, or `all`.
+2. Answer its questions, one at a time: each project setting, then any project rules ([Change a setting or add a project rule](#change-a-setting-or-add-a-project-rule) lists them).
 3. Read the block it proposes for the project instructions, under a `## Delivering epics` heading, with the pointer line first:
 
    ```
@@ -78,10 +78,10 @@ node render.js scenes.html out/
 
 The guide's path and title come from the usage-guide setting; set it first ([Change a setting or add a project rule](#change-a-setting-or-add-a-project-rule)). Then the stages carry it; design and build load `writing-usage-guides`:
 
-1. The design thread writes the usage guide outline in `design/<epic>/`: the reader and what they already know, their tasks, the rules they must keep, the failures they meet, and the guide's path and title.
+1. The design thread writes the usage guide outline in `design/<epic>/`.
 2. The plan names, in each brief, the guide sections that story writes.
 3. Each build writes its sections from the built code, under the guide's existing headings, with real commands, file names and messages.
-4. Its review has a fresh-context reader follow the guide as written and checks it against the skill's done-when list.
+4. Its review has a fresh-context reader follow the guide as written and check it against the skill's done-when list.
 
 ### Update the plugin
 
@@ -91,7 +91,7 @@ claude plugin update code-projects
 
 ## How it works
 
-New work moves through five stages, each its own thread. The coordinator starts every thread, each as the stage before reports to it; a stage thread never starts one itself.
+New work moves through five stages, each its own thread. A stage thread never starts another thread.
 
 ```mermaid
 flowchart LR

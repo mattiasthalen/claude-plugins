@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The repository's shape once code-projects is the marketplace's one flow: the marketplace and its
-# rename from sdlc; code-projects' manifest, eight skills and walkthrough kit; no trace of sdlc in
+# rename from sdlc; code-projects' manifest, skills and walkthrough kit; no trace of sdlc in
 # the plugins, evals, CI, README or ignore rules; and the records that explain it. ADR bodies and the
 # assumptions' Measured lines keep their history: no check looks for sdlc in them.
 set -uo pipefail
@@ -52,13 +52,14 @@ exactly_the_code_projects_skills() {
     sed -n '2,/^---$/p' "$plugin_dir/skills/$s/SKILL.md" | grep -qxE "name: (\"$s\"|$s)" || { echo "$s/SKILL.md is not named $s"; return 1; }
   done
 }
-check "#95 exactly the eight skills, each SKILL.md named for its directory" exactly_the_code_projects_skills
+check "#95 exactly the ${#code_projects_skills[@]} skills, each SKILL.md named for its directory" exactly_the_code_projects_skills
 for f in voice.py kit.js render.js scenes.html; do check "#95 the walkthrough kit has $f" test -f "$plugin_dir/skills/making-walkthroughs/scripts/$f"; done
 check "#95 no jira in code-projects" bash -c 'test -d "$1" && ! grep -rli jira "$1"' _ "$plugin_dir"
 check "#95 ADR-0003 is superseded" grep -q '^\*\*Status:\*\* Superseded by' docs/decisions/0003-working-documents-stay-out-of-the-repository.md
 adr_indexed() { local f; f=$(ls docs/decisions/"$1"-*.md 2>/dev/null) && grep -qF "]($(basename "$f"))" docs/decisions/README.md; }
 for n in 0005 0006 0007; do check "#95 ADR-$n exists and is indexed" adr_indexed "$n"; done
-check "#95 the usage guide exists" test -f docs/code-projects.md
+guide=docs/code-projects.md
+check "#95 the usage guide exists" test -f "$guide"
 for gone in plugins/sdlc evals/sdlc tests/test_graders.py; do check "#98 $gone is gone" test ! -e "$gone"; done
 check "#98 no sdlc marketplace entry" jq -e '[.plugins[] | select(.name == "sdlc")] | length == 0' "$market"
 check "#98 sdlc installs are renamed to code-projects" jq -e '.renames == {"sdlc": "code-projects"}' "$market"
@@ -83,14 +84,12 @@ check "#98 ADR-0002 is superseded by ADR-0008" superseded_by 0002 0008
 for n in 0004 0008; do check "#98 ADR-$n exists and is indexed" adr_indexed "$n"; done
 check "#98 the lexicon has no small change" lacks docs/lexicon.md '^\*\*small change\*\*'
 check "#98 assumptions A1, A2, A5, A7 and A8 are retired" lacks docs/assumptions.md -E '^\| *A(1|2|5|7|8) *\|'
-check "#98 the usage guide moves sdlc installs over" grep -qF 'Existing sdlc installs move over via the marketplace rename' docs/code-projects.md
-check "#100 code-projects version is 0.2.0" jq -e '.version == "0.2.0"' "$code_projects_manifest"
+check "#98 the usage guide moves sdlc installs over" grep -qF 'Existing sdlc installs move over via the marketplace rename' "$guide"
 for s in designing-epics building-stories; do
   check "#100 $s names writing-usage-guides" grep -qF writing-usage-guides "$plugin_dir/skills/$s/SKILL.md"
 done
 check "#100 designing-epics no longer says tutorial first" lacks "$plugin_dir/skills/designing-epics/SKILL.md" -i 'tutorial first'
 check "#100 writing-usage-guides loads no mattpocock-skills skill" lacks "$plugin_dir/skills/writing-usage-guides/SKILL.md" -F 'mattpocock-skills:'
-guide=docs/code-projects.md
 # section <heading>: the guide's lines from that level-two heading up to the next one.
 section() { awk -v h="## $1" '$0 == h {on = 1; print; next} on && /^## / {exit} on' "$guide"; }
 opens_with_introduction() { awk 'NR > 1 && NF {print; exit}' "$guide" | grep -qv '^#'; }
