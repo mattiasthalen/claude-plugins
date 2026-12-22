@@ -93,7 +93,7 @@ check "#100 writing-usage-guides loads no mattpocock-skills skill" lacks "$plugi
 # section <heading>: the guide's lines from that level-two heading up to the next one.
 section() { awk -v h="## $1" '$0 == h {on = 1; print; next} on && /^## / {exit} on' "$guide"; }
 opens_with_introduction() { awk 'NR > 1 && NF {print; exit}' "$guide" | grep -qv '^#'; }
-mermaid_under_how_it_works() { section 'How it works' | grep -qxF '```mermaid'; }
+mermaid_under_how_it_works() { grep -qxF '```mermaid' <<<"$(section 'How it works')"; }
 # With no question yet (no bold question line), the section says how to ask one: file a ticket.
 common_questions_says_how_to_ask() { local s; s=$(section 'Common questions'); grep -q '^\*\*.*?\*\*' <<<"$s" || grep -qi ticket <<<"$s"; }
 check "#100 the usage guide names no leak check" lacks "$guide" -iE 'leak[- ]check|leak reached'
@@ -112,8 +112,9 @@ has_line() { local f=$1; shift
     END {exit !found}' "$f"; }
 description_names() { sed -n '2,/^---$/p' "$(skill_md "$1")" | grep '^description:' | grep -qi "$2"; }
 review_gate_lets_a_slice_run_long() { sed -n '/^## Review gate/,/^## /p' "$(skill_md making-walkthroughs)" | grep -i length | grep -qi slice; }
-guide_section_has() { section "$1" | grep -q "${@:2}"; }
-mermaid_has() { section 'How it works' | sed -n '/^```mermaid/,/^```$/p' | grep -qi "$1"; }
+# A here-string, not a pipe: grep -q stops at its match, and under pipefail the cut-off writer fails the check.
+guide_section_has() { grep -q "${@:2}" <<<"$(section "$1")"; }
+mermaid_has() { section 'How it works' | sed -n '/^```mermaid/,/^```$/p' | grep -i "$1" >/dev/null; }
 adr_0007_status_names_0010() { grep -m1 '^\*\*Status:\*\*' docs/decisions/0007-*.md | grep -qiE 'partly superseded by \[?ADR-0010'; }
 adr_0007_row_names_0010() { grep -F '[0007](' docs/decisions/README.md | grep -qF 'ADR-0010'; }
 check "#102 no skill says a story is one PR" skills_lack -iE 'one story = one PR|as one PR|a PR on its own'
@@ -411,7 +412,7 @@ check "#99 It's working if quiet hours stay quiet" guide_section_has_line "It's 
 # checked in the one skill that holds it; what the rules do in a live chat only a trial shows.
 matriarch_skills=(setting-up-the-matriarch running-the-matriarch reporting-to-the-matriarch)
 matriarch_md=(); for s in "${matriarch_skills[@]}"; do matriarch_md+=("$(skill_md "$s")"); done
-pointer_line='Coordinator: load `reporting-to-the-matriarch` when a thread needs the owner or finishes, and when The Matriarch messages. The Matriarch is the project `<her project name>`.'
+pointer_line='Coordinator: load `reporting-to-the-matriarch` when a thread needs the owner, stops waiting on him, or finishes, and when The Matriarch messages. The Matriarch is the project `<her project name>`.'
 # in_context <file>: each body line, frontmatter left out, behind its heading, the "...:" line or table
 # header that opens its list or table, and its parent list items, so a rule split over a stem and a bullet reads as one line.
 in_context() { awk '
@@ -642,9 +643,20 @@ while IFS='|' read -r t s l; do check "$t only $s says: ${l:0:70}" only_in "$s" 
 #142|running-the-matriarch|Settings live only in the settings block in your project instructions, which wins on a project's kind.
 #142|running-the-matriarch|The latest report about a thread wins.
 #142|running-the-matriarch|Turn it on for an alert
-#142|running-the-matriarch|to pick **Always allow**, so later messages need no tap
+#142|running-the-matriarch|to pick **Always allow**, so later messages between the two projects
 #142|running-the-matriarch|- denied, or left out: send nothing
-#142|running-the-matriarch|If it still reports, open no item
+#142|running-the-matriarch|post what needs him once and open no item
+#142|running-the-matriarch|You aren't told which button he pressed
+#142|running-the-matriarch|once per project and version of yours
+#142|setting-up-the-matriarch|tell him which one to delete himself, and don't call it gone
+#143|running-the-matriarch|it stays waiting on him with the lower count
+#143|running-the-matriarch|ask him which before relaying anything
+#144|running-the-matriarch|then those without a date, oldest first
+#144|reporting-to-the-matriarch|One finished report per piece of work
+#145|running-the-matriarch|If it errors or lists no project at all, change nothing, tell him
+#145|running-the-matriarch|closes only when the answer says it is done or the thread resolved
+#145|running-the-matriarch|Check the same way for one follow-up wake
+#145|running-the-matriarch|or for a project's first one its `connected` time
 #143|running-the-matriarch|once sent, the item waits on the project
 #143|running-the-matriarch|A relay whose ten minutes have passed by then counts as failed.
 #144|running-the-matriarch|a thread resolved since the last check-in counts as finished
@@ -669,7 +681,7 @@ check "#142 assumptions measure that a project chat books one-off wakes only" as
 check "#142 the lexicon has no Matriarch entry" lacks docs/lexicon.md -iE '^\*\*[^*]*matriarch'
 check "#142 the usage guide's setup example is at 0.6.0" grep -qE '^ *Set up with code-projects 0\.6\.0\.$' "$guide"
 check "#142 the usage guide no longer names 0.5.0" lacks "$guide" -F 'code-projects 0.5.0'
-guide_introduction_names_her() { sed '/^## /,$d' "$guide" | grep -qi matriarch; }
+guide_introduction_names_her() { sed '/^## /,$d' "$guide" | grep -i matriarch >/dev/null; }
 check "#142 the usage guide's introduction names The Matriarch" guide_introduction_names_her
 check "#142 When to reach for it has a row for The Matriarch" guide_section_has_line 'When to reach for it' '^[|]' 'matriarch'
 for h in 'Before you start' 'When it fails' "It's working if" 'Common questions'; do check "#142 $h covers The Matriarch" guide_section_has "$h" -i matriarch; done

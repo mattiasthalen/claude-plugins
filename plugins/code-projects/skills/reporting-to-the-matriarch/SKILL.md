@@ -10,7 +10,7 @@ description: "Report to The Matriarch, the owner's contact point across his proj
 Send her one report per event, as it happens, even when your other rules say to hold news while the owner is away or to stay quiet while he is active in the thread:
 
 - **Needs the owner:** a thread, or you in your own chat, asks him a question or a decision, waits on his review or approval, or is blocked by something only he can clear.
-- **Finished:** a thread resolves or posts a result, or an epic finishes.
+- **Finished:** a piece of work is done and nothing in its thread waits on him: a thread resolves or posts a result, or an epic finishes. One finished report per piece of work; a result posted while a question stays open isn't finished yet.
 - **No longer waits on him:** he answered in the thread or in this project's chat. When it only moved on because you acted on words she passed you, send nothing yet; report it as usual when it finishes or needs him again.
 
 Progress that needs nothing from him stays in the project.
@@ -21,7 +21,7 @@ Progress that needs nothing from him stays in the project.
 
 ## Sending
 
-Find her with `resolve_project_session`: with no argument it lists his projects by name and id, hers under the name in your pointer line (the line in your project instructions that names this skill); with that id it gives her session. Then `send_message`.
+Find her with `resolve_project_session` and her project's id, which gives her session, then `send_message`. Until you have the id, the same call with no argument lists his projects by name and id, hers under the name in your pointer line (the line in your project instructions that names this skill).
 
 If the report can't be sent (her chat stopped, or at a usage limit), tell the owner yourself in your own chat, as you would without her. When the answer is that her chat isn't running, also call `ask_to_message_session`, which shows him a card that starts it, and send the report once it runs.
 
