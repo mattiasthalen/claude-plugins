@@ -15,7 +15,7 @@ An **item** is one thread waiting on the owner or on its project, identified by 
 
 Book every wake with `send_later`, as a one-off and never a repeating task, named for its job: check-in, check-in cap, or follow-ups. Give it `initiation` `own_followup`: only such a wake can be cancelled with `delete_trigger` and `own_check_in` true. One you can't cancel: tell him which one to delete, and don't call it gone.
 
-The next check-in is the first time from now that the set time falls on a listed day in the set time zone, today included when it is still ahead.
+Book the next check-in for the first time from now that the set time falls on a listed day in the set time zone, today included when it is still ahead.
 
 ## Trust
 
