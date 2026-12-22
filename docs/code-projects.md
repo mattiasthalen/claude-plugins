@@ -28,8 +28,11 @@ Each project then needs its *project settings* and *project rules*: [Set up a pr
 
 For The Matriarch you also need:
 
+- a Pro, Max, or Ultra plan, the ones with messages between projects
+- **Let this project and other projects message each other** on, under Project settings > General, in her project and in each one you connect; it is on by default
+- memory on in your claude.ai settings, since she keeps what is open in project memory
 - a Claude Code project of your own for her, with nothing else in it; its coordinator becomes The Matriarch
-- your other projects under your own account: a project someone else shared with you can't connect to her
+- your other projects under your own account; a classic project, shared ones included, can't connect to her
 - notifications on for her project, since only she alerts your phone about what the others report
 
 A connected project needs no code-projects setup of its own; it needs only the installed plugin.
@@ -178,7 +181,7 @@ Each thread waiting on you, or on its project once you have answered, is one ite
    | asks for your answer in her chat (a coordinator acts on it) | answer her; she passes your words to that coordinator, marked as yours |
    | links you to the thread (a decision card, a permission prompt, an approval, an interview, or anything that can't be undone) | open the link and answer in the thread |
 
-2. An answer to a question counts wherever you give it: the thread, the project's own chat, or hers. Decision cards, permission prompts, and approvals need the thread. Answered in the thread or the project's chat, the item closes; answered in her chat, it stops waiting on you, and she follows it up with the project until it is done.
+2. An answer to a question counts wherever you give it: the thread, the project's own chat, or hers. A permission prompt takes your answer only in the thread. Decision cards and approvals belong there too; if you answer her anyway, she passes it on, and links you back when the project can't act on it. Answered in the thread or the project's chat, the item closes; answered in her chat, it stops waiting on you, and she follows it up with the project until it is done.
    When a thread holds several questions, the item keeps waiting on you until you have answered them all. When your words could fit more than one item, such as a bare "yes", she asks which you mean before passing anything on.
 3. Expect no confirmation. A coordinator that acts on your words stays silent. If it can't act, she links you to the thread. If the project reports no outcome, she asks it after an hour and then hourly, waiting for any time it gave; after three questions with no answer she tells you and leaves it to the daily check-in.
 
@@ -200,7 +203,7 @@ She passes on only what you ask her to. When one project asks her to tell anothe
 
 - **A project you just created:** wait. The next daily check-in finds it and sends it the first message; pick **Always allow** on the card, then tell her its kind. Until you do, it ranks as client.
 - **One you want connected now, or left out or denied earlier:** ask her to connect it.
-- **One you want kept out:** pick **Deny** on its card, or leave it out at setup. She sends it nothing more until you ask her to connect it.
+- **One you want kept out:** pick **Deny** on its card and tell her so, since she can't see which button you pressed; or leave it out at setup. She sends it nothing more until you ask her to connect it.
 - **One already connected:** ask her to leave it alone. She drops its open items and gives you the line to remove from that project's instructions.
 
 ### Write a usage guide for what you ship
@@ -338,18 +341,19 @@ See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dep
 - **Plan says two stories block each other.** A circular dependency between stories. Plan waits while scope fixes the blocked-by relations; stories that need each other are one story.
 - **`git log --merges origin/<base>..HEAD` is not empty, or fails.** A bare `<base>` that isn't a local branch errors with nothing on stdout, so a "prints nothing" check would pass it; the check names `origin/` and needs exit 0. A merge commit slipped into a slice branch. Ask the coordinator to reopen that slice's build thread: it owns the branch, rebases the merge commit out and pushes, and the build threads of the slices above then rebase with `git rebase --onto`.
 - **`gh stack merge` refuses because the stack is not linear.** The default branch moved after slice 1 branched, or a lower slice was pushed without the slices above rebasing. Don't press GitHub's Rebase stack: each branch belongs to its build thread. Ask the coordinator to reopen slice 1's build, which rebases on the default branch; the builds above then rebase with `git rebase --onto`, lowest first. Merge again once all have pushed.
-- **The Matriarch says a message didn't go through.** The project is paused or unreachable. Open or resume it, then tell her again; the item stays open meanwhile.
-- **An Allow card appears for a project you already allowed**, in her chat or in the project's. You picked Allow once, or its chat had stopped and Always allow didn't cover starting it (A28). Allow it, and the message goes.
+- **The Matriarch says a message didn't go through.** The project is paused or unreachable, or its setting to message other projects is off. Resume it or turn the setting on, then tell her again; the item stays open meanwhile.
+- **An Allow card appears for a project you already allowed**, in her chat or in the project's. You picked Allow once, its chat had stopped and Always allow didn't cover starting it (A28), or its setting to message other projects was turned off, which clears Always allow. Allow it, and the message goes; if it carried your words and about ten minutes have passed, she asks you to say them again.
 - **A project's coordinator tells you something that never shows up in her chat.** Her chat had stopped or hit a usage limit, so the report didn't go through. Allow the card that starts her chat if one appears, or answer in that project; her next check-in brings her items up to date. The same news in both chats is normal.
 - **She asks what you pressed on a card.** Nothing has reached her from that project since her first message, and she isn't told which button you chose. Tell her; if the card is still open, pick Always allow.
 - **She says her list of your projects came back empty or failed.** She changed nothing and went on with the projects she knows. If it repeats, check that your projects still open in claude.ai.
 - **She raises something from a project you never connected.** Its coordinator already has the line that names her. Say whether to connect it.
 - **She asks you to paste a line into a project.** Its coordinator didn't add the line that names her (A27). Paste it into that project's instructions as she gives it.
 - **"What's next" names a project that didn't answer the check-in.** It is paused, stopped, or busy; open it. An answer that comes later still updates her items.
-- **No "what's next" after the check-in time.** The scheduled task didn't run (A29), and nothing tells you. Write anything to her; she books the next check-in on that turn. Ask "what's next?" to see what she holds now.
+- **No "what's next" after the check-in time.** Give it about 20 minutes: a scheduled task can start a few minutes late, and she waits ten for the projects. After that, the task didn't run (A29), and nothing tells you. Write anything to her; she books the next check-in on that turn. Ask "what's next?" to see what she holds now.
 - **A thread asks you again after you answered through her.** Your words reached it as its coordinator's, not yours (A26). Answer in the thread.
 - **An alert reached neither your phone nor your desktop.** Check that notifications are on for her project. Phone alerts are untested (A23); the post is still in her chat, and "what's next" lists what waits.
-- **Alerts come from threads as well as from her.** Known gap: a thread's own alerts can't be switched off per project yet.
+- **Alerts come from threads as well as from her.** On the desktop, turn off **Notifications** in each connected project's sidebar menu and leave them on in hers. Known gap: a thread's own phone alerts have no such switch that we know of.
+- **She asks you to restart a project's chat.** Its coordinator still follows an older copy of the reporting skill after she asked it to reload. Restart it under Project settings > Advanced > Restart Claude.
 - **A report names its version as `account`.** An account copy of the skill loaded instead of the plugin's. Delete the account copies of the three skills, then ask that coordinator to load `reporting-to-the-matriarch` again.
 
 ## It's working if

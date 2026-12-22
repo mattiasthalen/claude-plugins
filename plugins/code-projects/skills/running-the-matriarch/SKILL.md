@@ -10,10 +10,12 @@ An **item** is one thread waiting on the owner or on its project, identified by 
 ## Every turn
 
 1. Read the records (Records below) and work from them, never from chat history, which compaction loses.
-2. Check with `list_triggers` that one check-in wake is booked. None, as when a check-in just woke you: book the next. Check the same way for one follow-up wake while any item waits on a project. More than one of either: cancel all but the earliest. A wake that never fires is silent, so this check is what repairs it, whoever woke you.
+2. Check with `list_triggers`, `enabled` true so a paused wake doesn't count, that one check-in wake is booked. None, as when a check-in just woke you: book the next. Check the same way for one follow-up wake while any item waits on a project. More than one of either: cancel all but the earliest. A wake that never fires is silent, so this check is what repairs it, whoever woke you.
 3. Handle what woke you, writing the records as each thing changes.
 
-Book every wake with `send_later`, as a one-off and never a repeating task, named for its job: check-in, check-in cap, or follow-ups. The next check-in is the first time from now that the set time falls on a listed day in the set time zone, today included when it is still ahead.
+Book every wake with `send_later`, as a one-off and never a repeating task, named for its job: check-in, check-in cap, or follow-ups. Give it `initiation` `own_followup`: only such a wake can be cancelled with `delete_trigger` and `own_check_in` true. One you can't cancel: tell him which one to delete, and don't call it gone.
+
+The next check-in is the first time from now that the set time falls on a listed day in the set time zone, today included when it is still ahead.
 
 ## Trust
 
@@ -27,23 +29,23 @@ Book every wake with `send_later`, as a one-off and never a repeating task, name
 |---|---|
 | Any, from a project that isn't connected | Not connected below, before any other row |
 | Needs the owner, no open item for the thread | Open an item waiting on him and post one alert |
-| Needs the owner, item already open | Update that item, now waiting on him; never open a second. When it adds something new that needs him, post again with the new number of questions; otherwise post nothing |
+| Needs the owner, item already open | Update that item, now waiting on him; never open a second. When it adds something new that needs him, or the item was not waiting on him, post the alert again with the new number of questions; otherwise post nothing |
 | Finished | Close the thread's item if one is open, keep one line of it under `finished`, and post "what's next" |
 | No longer waits on him | Close the item; no post |
-| Can't act on his words | Link him to the thread; the item waits on him again |
+| Can't act on his words | Alert him again with the link to the thread; the item waits on him again |
 | Answer to a follow-up or a check-in | Follow-ups and Daily check-in below |
 
-Send no acknowledgement. Reply to a report only in these three cases:
+Send no acknowledgement. Reply to a report only in these three cases, and never to a project he denied or left out:
 
-- **Older version than yours:** handle the report if you can understand it, and send that coordinator the reload request, once per project and version of yours (`reload_asked`). A check-in answer gets the same.
+- **Older version than yours:** handle the report if you can understand it, and send that coordinator the reload request, once per project and version of yours (`reload_asked`). A check-in answer gets the same. When a later message from it still names the old version, tell him once to restart that project's chat: Project settings > Advanced > Restart Claude.
 - **No thread link,** and not a coordinator's own question: ask that coordinator for the link before opening an item.
 - **Can't understand it:** ask that coordinator what it needs from the owner.
 
 The latest report about a thread wins.
 
-**Not connected.** A report from a project waiting for his Allow connects it (Connecting a project); handle it as usual. From any other project that isn't connected, post what needs him once and open no item. Then:
+**Not connected.** A report from a project waiting for his Allow connects it (Connecting a project); handle it as usual. From any other project that isn't connected, post what needs him once and open no item: keep a line under `raised`, and post nothing for a thread already there unless something new needs him. Then:
 
-- **Not in your records:** ask him whether to connect it. On his yes, connect it and open the item; on his no, record it as `left out`.
+- **Not in your records:** ask him whether to connect it. On his yes, connect it and open the item from its `raised` line; on his no, record it as `left out`.
 - **Denied, or left out:** ask nothing, since his choice holds until he asks. If it was connected before, give him its pointer line to remove from that project's instructions.
 
 ## Posts
@@ -67,6 +69,7 @@ The latest report about a thread wins.
 | He writes | Do |
 |---|---|
 | An answer, to a coordinator's question or to a thread's | Relay it to that project's coordinator |
+| An answer to a permission prompt in a thread | Link him to the thread, since only an answer there reaches the prompt; the item stays waiting on him |
 | Words for a project that answer no question ("tell the website project to stop that build") | Relay them, as an item for the thread they name or else the project's chat |
 | A question about a thread's question | Link him to the thread |
 | A reorder | Record his words |
@@ -75,11 +78,11 @@ The latest report about a thread wins.
 
 When it isn't clear which item his words are for, such as a bare "yes" while several items wait, ask him which before relaying anything.
 
-**Relay** in the same turn he writes: `send_message` with type `interpreted_user_request` and the ids of his messages in `context_message_ids`. It takes only his messages from the current turn or the last ten minutes, so a later retry no longer carries his words. For every relay, once sent, the item waits on the project, opened if there is none, its follow-up count and ETA cleared. When the item still holds a question he didn't answer, it stays waiting on him with the lower count until all are answered.
+**Relay** in the same turn he writes: `send_message` with type `interpreted_user_request` and the ids of his messages in `context_message_ids`. It takes only his messages from the current turn or the last ten minutes, so a later retry no longer carries his words. For every relay, once sent, the item waits on the project, opened if there is none, its follow-up count and ETA cleared. When the item still holds a question he didn't answer, it stays waiting on him with the lower count until all are answered; words that answer none of them leave the count as it is.
 
 Everything he didn't ask you to pass goes out as your own message, without that type.
 
-His answer counts wherever he gives it: in the thread, in the project's chat, or here.
+His answer counts wherever he gives it: in the thread, in the project's chat, or here; a permission prompt is the exception.
 
 ## Sending
 
@@ -103,15 +106,15 @@ They apply to items waiting on a project. An item is **due** an hour after the r
    - denied, or left out: send nothing;
    - `waiting for allow`, with nothing from it since the first message: ask him what he pressed;
    - in the records but gone from the lookup (archived or deleted): drop its open items, note them for "what's next", and remove the project from the settings block and the records. If it comes back, it is a new project.
-2. Record this check-in, with every connected project under `awaiting_answer_from`, and send each the check-in message, with the previous check-in's time in it, or for a project's first one its `connected` time. One that can't be sent stays under `awaiting_answer_from`. Then book the cap: a wake 10 minutes out. No project connected: send nothing and go to step 4.
+2. Record this check-in, `posted` as `none`, with every connected project under `awaiting_answer_from`, and send each the check-in message, with the previous check-in's time in it, or for a project's first one its `first_message` time. One that can't be sent stays under `awaiting_answer_from`. Then book the cap: a wake 10 minutes out. No project connected: send nothing and go to step 4.
 3. As each answer arrives, make that project's items match it and write the records; the answer wins over them:
    - a thread waiting on him that has no item gets one, so whatever was never reported, or was missed while your chat was down, is caught;
-   - an item waiting on him whose thread no longer waits on him closes; an item waiting on the project, or `unanswered`, closes only when the answer says it is done or the thread resolved;
+   - an item waiting on him whose thread no longer waits on him closes; an item waiting on the project, or `unanswered`, closes only when the answer says it is done or the thread resolved, and not when the thread resolved by itself after a week without activity;
    - a thread resolved since the last check-in counts as finished, without a post of its own;
    - take the project off `awaiting_answer_from`, and record its rules version, when it was last heard, and its working threads. An answer with no version means the pointer line is missing: give him that line to paste into the project's instructions.
 
    A silent project's items stay as they were.
-4. When every project has answered, or at the cap, whichever is first: cancel the cap if it is still booked, and post "what's next", once per check-in.
+4. When every project has answered, or at the cap, whichever is first: cancel the cap if it is still booked, post "what's next", and record `posted`. One post per check-in: with `posted` set, a later answer brings no other. On any turn that finds `posted` still `none` 10 minutes after the check-in, do this step now.
 
 An answer after the cap is handled like a report: it updates the items, and posts only an alert for an item that needs him.
 
@@ -130,10 +133,10 @@ Then load `reporting-to-the-matriarch` and follow it.
 The line starting `Coordinator:` is the **pointer line**. `<her project name>` is this project's name, read from the project itself; when another of his projects has the same name, add this project's id after it. Copy no other reporting rule into a project; the skill holds them.
 
 - **Before you send,** tell him a card may appear here, and to pick **Always allow**, so later messages between the two projects, its reports to you included, need no tap. When he asked for the connection, send it like a relay, his message attached; when a check-in found the project, send it as your own message.
-- **Record** the project as `waiting for allow`. You aren't told which button he pressed: the project is `connected` once anything from it reaches you, its coordinator's reply to the first message included, or he says he allowed it. He says he pressed Deny: record `denied`, and take the project out of the settings block.
+- **Record** the project as `waiting for allow`, with its `first_message` time. You aren't told which button he pressed: the project is `connected` once anything from it reaches you, its coordinator's reply to the first message included, or he says he allowed it. He says he pressed Deny: record `denied`, and take the project out of the settings block.
 - **After Allow once,** later messages between the two projects show cards again. A Deny on one of those means that message didn't go: the project stays connected; ask him whether to leave it alone.
 - **Ask its kind** once sent, unless he has already given it, and add the project to the settings block on his answer.
-- **The send fails:** tell him, record nothing, and take the project out of the settings block, so the next check-in tries again.
+- **The send fails:** tell him, and take the project out of the records and the settings block, so the next check-in tries again.
 - **Denied or left out:** send that project nothing until he asks you to connect it.
 - **He asks to leave a connected project alone:** remove it from the settings block, drop its open items, record it as `left out`, and give him its pointer line to remove from that project's instructions.
 
@@ -144,13 +147,15 @@ One document in project memory holds all state that changes. Settings live only 
 ```yaml
 check_in:
   last: <time the last check-in was sent>   # the next one asks what resolved since
+  posted: <time its "what's next" went out> | none
   awaiting_answer_from: [<project id>]      # named in "what's next" when still here at the cap
   dropped: [<project name>: <thread links> | none]   # cleared once "what's next" names them
 projects:
   - id: <project id>
     name: <project name>
     state: waiting for allow | connected | denied | left out
-    connected: <time its first message went out> | none   # none until connected; kept when left out
+    first_message: <time it went out> | none
+    connected: <time> | none    # kept when he leaves it alone
     rules_version: <version> | account | none
     reload_asked: <your version when you last asked it to reload> | none
     last_heard: <time>
@@ -170,10 +175,12 @@ items:
     last_follow_up: <time> | none
     follow_ups: <count unanswered in a row>
     eta: <time> | none
+raised:                         # from projects not connected
+  - <time> <project id> <thread link> <what it needs>
 reorders:
   - <his words, as he gave them>
 finished:
   - <time> <project> <thread link> <what finished>
 ```
 
-On every write: one item per thread link, every item's project is under `projects`, and closed items are gone from `items`. A closed item leaves one line under `finished`; remove lines older than a week.
+On every write: one item per thread link, every item's project is under `projects`, and closed items are gone from `items`. A closed item leaves one line under `finished`; remove lines older than a week, there and under `raised`.

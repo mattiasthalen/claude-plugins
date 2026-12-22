@@ -550,7 +550,7 @@ check "#142 the phone alert goes on needs-him posts, and on what's next only for
 # Records.
 check "#142 settings live in her instructions, changing state in her memory" matriarch_has 'setting' 'instructions' 'memory'
 check "#142 her records hold every field of a project and an item" matriarch_from_has '## Records' 'rules.version' 'last.heard' 'waiting.on' 'who.acts' \
-  'questions' 'urgen' 'priority' 'opened' 'relayed' 'follow.ups' 'eta[^a-z]' 'reorder' 'finished'
+  'awaiting.answer.from' 'dropped' 'posted' 'first.message' 'connected' 'reload.asked' 'alerted' 'raised' 'questions' 'urgen' 'priority' 'opened' 'relayed' 'follow.ups' 'eta[^a-z]' 'reorder' 'finished'
 check "#144 she reads her records at every wake" matriarch_has 'read' '(record|memory)' '(every|each|any)' '(wake|turn)'
 check "#144 her chat history is never the record" matriarch_has '(chat|history)' '(never|not)' '(record|memory)'
 # The coordinator's side of a report.
@@ -646,6 +646,23 @@ while IFS='|' read -r t s l; do check "$t only $s says: ${l:0:70}" only_in "$s" 
 #142|running-the-matriarch|to pick **Always allow**, so later messages between the two projects
 #142|running-the-matriarch|- denied, or left out: send nothing
 #142|running-the-matriarch|post what needs him once and open no item
+#142|running-the-matriarch|| Any, from a project that isn't connected | Not connected below, before any other row |
+#142|running-the-matriarch|Open an item waiting on him and post one alert
+#142|running-the-matriarch|ask him whether to connect it. On his yes
+#142|running-the-matriarch|ask nothing, since his choice holds until he asks
+#142|running-the-matriarch|or the item was not waiting on him, post the alert again
+#142|running-the-matriarch|with nothing from it since the first message: ask him what he pressed
+#142|running-the-matriarch|send that project nothing until he asks you to connect it
+#142|reporting-to-the-matriarch|Then answer her once, which is how she learns you are connected
+#142|reporting-to-the-matriarch|| Reload request | Load this skill again |
+#143|running-the-matriarch|goes out as your own message, without that type
+#145|running-the-matriarch|When every project has answered, or at the cap, whichever is first
+#145|running-the-matriarch|One post per check-in
+#145|running-the-matriarch|`enabled` true so a paused wake doesn't count
+#145|running-the-matriarch|Give it `initiation` `own_followup`
+#143|running-the-matriarch|| An answer to a permission prompt in a thread | Link him to the thread
+#142|running-the-matriarch|tell him once to restart that project's chat
+#145|reporting-to-the-matriarch|resolved by itself after a week without activity: when it waited on him, it still does
 #142|running-the-matriarch|You aren't told which button he pressed
 #142|running-the-matriarch|once per project and version of yours
 #142|setting-up-the-matriarch|tell him which one to delete himself, and don't call it gone
@@ -656,7 +673,7 @@ while IFS='|' read -r t s l; do check "$t only $s says: ${l:0:70}" only_in "$s" 
 #145|running-the-matriarch|If it errors or lists no project at all, change nothing, tell him
 #145|running-the-matriarch|closes only when the answer says it is done or the thread resolved
 #145|running-the-matriarch|Check the same way for one follow-up wake
-#145|running-the-matriarch|or for a project's first one its `connected` time
+#145|running-the-matriarch|or for a project's first one its `first_message` time
 #143|running-the-matriarch|once sent, the item waits on the project
 #143|running-the-matriarch|A relay whose ten minutes have passed by then counts as failed.
 #144|running-the-matriarch|a thread resolved since the last check-in counts as finished

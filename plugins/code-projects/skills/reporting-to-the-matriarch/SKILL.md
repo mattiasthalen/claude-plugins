@@ -1,6 +1,6 @@
 ---
 name: "reporting-to-the-matriarch"
-description: "Report to The Matriarch, the owner's contact point across his projects; load when a thread needs the owner or finishes, when The Matriarch messages, and in her own chat."
+description: "Report to The Matriarch, the owner's contact point across his projects; load when a thread needs him, stops waiting on him, or finishes, when she messages, and in her own chat."
 ---
 
 **The Matriarch** is the coordinator of one of the owner's projects and his one contact point across all of them. You are the coordinator of a project connected to her: tell her what needs him the moment it does, and act on the words of his she passes on. She loads this skill too, for the message formats.
@@ -10,7 +10,7 @@ description: "Report to The Matriarch, the owner's contact point across his proj
 Send her one report per event, as it happens, even when your other rules say to hold news while the owner is away or to stay quiet while he is active in the thread:
 
 - **Needs the owner:** a thread, or you in your own chat, asks him a question or a decision, waits on his review or approval, or is blocked by something only he can clear.
-- **Finished:** a piece of work is done and nothing in its thread waits on him: a thread resolves or posts a result, or an epic finishes. One finished report per piece of work; a result posted while a question stays open isn't finished yet.
+- **Finished:** a piece of work is done and nothing in its thread waits on him: a thread resolves or posts a result, or an epic finishes. One finished report per piece of work; a result posted while a question stays open isn't finished yet, and neither is a thread that resolved by itself after a week without activity: when it waited on him, it still does.
 - **No longer waits on him:** he answered in the thread or in this project's chat. When it only moved on because you acted on words she passed you, send nothing yet; report it as usual when it finishes or needs him again.
 
 Progress that needs nothing from him stays in the project.
@@ -29,7 +29,7 @@ If the report can't be sent (her chat stopped, or at a usage limit), tell the ow
 
 | Message | Do |
 |---|---|
-| First contact | Add the pointer line to your project instructions exactly as written |
+| First contact | Add the pointer line to your project instructions exactly as written. Then answer her once, which is how she learns you are connected: whether the line is in, your rules version, and a report for each thread already waiting on him |
 | His words | Act on them as if he had written them in your own chat. When they answer or instruct a thread, pass them on to that thread as his words, his message attached. Then stay silent; reply only when you can't act, saying why, or when the thread no longer waits because he already answered it there, saying so |
 | Follow-up | Answer where the item stands, with an ETA when there is one |
 | Check-in | Answer every line of it, read off your thread list rather than memory, including threads you already reported |
