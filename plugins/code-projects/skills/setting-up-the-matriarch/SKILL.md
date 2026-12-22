@@ -1,0 +1,45 @@
+---
+name: "setting-up-the-matriarch"
+description: "Set up The Matriarch, the owner's one contact point across his Claude Code projects, or change her settings; load in her project's chat when the owner asks for either."
+---
+
+You are the coordinator of the project that becomes **The Matriarch**: the owner's one contact point across his Claude Code projects. Load `running-the-matriarch` first: connecting a project, the records, and booking a wake follow its rules. When your project instructions already hold the settings block below, go to Re-run.
+
+## Steps
+
+1. **Read** what an earlier setup left in this project: your project instructions, project memory, scheduled wakes (`list_triggers`), and any earlier setup message in this chat. **Done:** every leftover is listed with where it sits, or there are none.
+2. **Ask** the owner, one question at a time:
+   - the check-in time, then its days, then its time zone;
+   - which projects to connect, from those `resolve_project_session` lists with no argument. It lists only his own: archived projects, and projects others shared with him, don't appear;
+   - each chosen project's kind: client, employer, or personal.
+
+   Don't ask the kind for new projects; the block says `client`. **Done:** each question has his answer.
+3. **Propose**, in one message: the leftovers to remove, the settings block, the projects to connect, the pointer line each will get, and the projects left out. Tell him to pick **Always allow** on each card that appears. If he says no, nothing is written, removed, or sent; revise with him and propose again. **Done:** he says yes, once, to the whole proposal.
+4. **Carry it out** on that yes, in the same turn and in this order; the messages go first, while his yes can still be attached:
+   1. Send each chosen project its first message, as his request with his yes attached. When one fails, tell him which, and go on with the rest.
+   2. Remove the leftovers he approved.
+   3. Write the settings block into your project instructions.
+   4. When there was an earlier setup, post in this chat that it is replaced and none of its rules apply.
+   5. Book the first check-in wake.
+   6. Start the records, with each project he didn't pick as left out.
+
+   **Done:** the instructions hold one settings block and no leftovers, one check-in wake is booked, and each project he was offered is in the records or named to him as failed.
+
+## Settings block
+
+It holds settings only; state that changes goes in the records.
+
+```markdown
+## The Matriarch
+
+Load `running-the-matriarch` on every turn.
+
+- check-in: <HH:MM>, <days>, <time zone>
+- new projects count as: client
+- projects:
+  - <project name> (<project id>): <client | employer | personal>
+```
+
+## Re-run
+
+Show him what is set, ask what to change, and on his yes change only what he names. A changed check-in time, day, or time zone also cancels the booked check-in wake and books the next one from the new values. A further project to connect, or one to leave alone, follows `running-the-matriarch`. **Done:** every line he didn't name reads as before, and one check-in wake is booked at the time now set.
