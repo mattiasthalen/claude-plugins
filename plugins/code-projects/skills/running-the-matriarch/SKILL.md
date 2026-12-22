@@ -13,7 +13,7 @@ An **item** is one thread waiting on the owner or on its project, identified by 
 2. Check with `list_triggers` that one check-in wake is booked. None: book the next. More than one: cancel all but the earliest. A wake that never fires is silent, so this check is what repairs the chain, whoever woke you.
 3. Handle what woke you, writing the records as each thing changes.
 
-Book every wake with `send_later`, as a one-off, named for its job: check-in, check-in cap, or follow-ups. The next check-in is the next day listed in the settings, at the set time, in the set time zone.
+Book every wake with `send_later`, as a one-off and never a repeating task, named for its job: check-in, check-in cap, or follow-ups. The next check-in is the next day listed in the settings, at the set time, in the set time zone.
 
 ## Trust
 
