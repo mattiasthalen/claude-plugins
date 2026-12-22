@@ -21,6 +21,16 @@ What this marketplace's designs rest on without having verified, each with how y
 | A18 | The coordinator gets a turn when a thread resolves, with the map loaded. | code-projects / coordinator | A thread resolves with a newer plugin installed and no nudge follows within the hour. |
 | A19 | A setup thread and the coordinator see the same installed version. Threads get a fresh copy at start, so a stale coordinator is the likely failure, and it fails silent. | code-projects / claude.ai | A thread shows an installed version newer than the block's and no nudge follows its resolve within the hour (or setup records a version the coordinator reports as older). |
 | A20 | The coordinator can create a recurring scheduled task for itself, so it wakes each morning to start the day's Triage thread (the spike probed a thread, not the coordinator). | code-projects / triage | No Triage thread appears on a morning with the triage setting set. |
+| A21 | A connected project's coordinator reports to The Matriarch whenever a thread needs the owner or finishes; only its instructions make it, and nothing checks but the daily check-in. | code-projects / matriarch | A check-in finds a thread waiting on the owner that was never reported. |
+| A22 | A message from another project gives the receiving coordinator a turn within moments (seen twice, 2026-12-22; not documented). | code-projects / claude.ai | A report sits unhandled in The Matriarch's chat. |
+| A23 | The owner is notified when The Matriarch posts: the desktop app notifies by default, except while he views her project; a phone alert needs the post's alert flag (untested). | code-projects / claude.ai | An alert reaches neither his desktop nor his phone. |
+| A24 | A report's urgency reason, its project's kind, and the project's own priority are enough to rank items across projects. | code-projects / matriarch | The owner reorders her often for the same reason. |
+| A25 | A coordinator acts on the owner's words when The Matriarch sends them as his request with his message attached; his words are copied as his only within about 10 minutes of his writing them. | code-projects / claude.ai | A relayed answer is ignored, or the coordinator asks him again. |
+| A26 | A coordinator can pass the owner's copied words on to its thread so the thread receives them as his. | code-projects / claude.ai | A relayed answer reaches a thread as the coordinator's words only. |
+| A27 | A coordinator adds the pointer line to its instructions when The Matriarch's first message asks, seen by the owner on the Allow card or carrying his words. | code-projects / matriarch | A coordinator leaves the line out after first contact. |
+| A28 | An active project's chat keeps running, and Always allow also lets a message start a stopped chat, so a check-in needs no tap from the owner. | code-projects / claude.ai | A send to a connected project fails with "chat isn't running" or shows an Allow card. |
+| A29 | A one-off wake starts The Matriarch's chat if it has stopped. | code-projects / claude.ai | A check-in wake doesn't run. |
+| A30 | A plain skill name in a project's instructions finds the plugin's prefixed skill. | code-projects / claude.ai | A coordinator can't load `reporting-to-the-matriarch` by its plain name. |
 
 ## Measured
 
@@ -34,6 +44,7 @@ What this marketplace's designs rest on without having verified, each with how y
 - 2026-12-10, CLI 2.1.341: a thread reads the synced `plugin.json` directly; the coordinator's chat carries `created_at` on its messages, enough for the once-an-hour check.
 - 2026-12-10: the coordinator has no direct tracker or GitHub access; checks against either run in a thread.
 - 2026-12-10, hourly-wake spike: 12 of 12 self-scheduled wakes arrived over about 70 minutes with nothing posted; one hour is the minimum interval for a recurring task; the scheduler shows only a task's last run.
+- 2026-12-22, the coordinator's own tool list: a project chat can book one-off wakes to the minute, by delay or by clock time with a time zone, and list and cancel its own; it has no tool to book a repeating task, and it can delete only a wake it booked itself.
 
 From the ship-flow eval spike, Claude Code on Linux cloud, `claude-opus-5-5`, 2026-11-10:
 
