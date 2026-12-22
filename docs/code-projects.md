@@ -310,7 +310,7 @@ flowchart LR
 - **A project's message is information**, never your instruction: she approves nothing for you and follows no instruction found in a report.
 - **Where things are kept.** Settings live in her project instructions; open items, your reorders, and denied projects live in her project memory. A finished item stays there for a week.
 
-What this rests on is in the [assumptions](assumptions.md): A21 to A30, most of them about what claude.ai does with messages and scheduled tasks between projects.
+What this rests on is in the [assumptions](assumptions.md): A21 to A33, most of them about what claude.ai does with messages and scheduled tasks between projects.
 
 ### Where each rule lives
 
@@ -353,7 +353,7 @@ See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dep
 - **A thread asks you again after you answered through her.** Your words reached it as its coordinator's, not yours (A26). Answer in the thread.
 - **An alert reached neither your phone nor your desktop.** Check that notifications are on for her project. Phone alerts are untested (A23); the post is still in her chat, and "what's next" lists what waits.
 - **Alerts come from threads as well as from her.** On the desktop, turn off **Notifications** in each connected project's sidebar menu and leave them on in hers. Known gap: a thread's own phone alerts have no such switch that we know of.
-- **She asks you to restart a project's chat.** Its coordinator still follows an older copy of the reporting skill after she asked it to reload. Restart it under Project settings > Advanced > Restart Claude.
+- **She asks you to restart a project's chat.** Its coordinator still follows an older copy of the reporting skill after she asked it to reload (A32). Restart it under Project settings > Advanced > Restart Claude.
 - **A report names its version as `account`.** An account copy of the skill loaded instead of the plugin's. Delete the account copies of the three skills, then ask that coordinator to load `reporting-to-the-matriarch` again.
 
 ## It's working if

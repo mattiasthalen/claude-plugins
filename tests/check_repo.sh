@@ -661,6 +661,7 @@ while IFS='|' read -r t s l; do check "$t only $s says: ${l:0:70}" only_in "$s" 
 #145|running-the-matriarch|`enabled` true so a paused wake doesn't count
 #145|running-the-matriarch|Give it `initiation` `own_followup`
 #143|running-the-matriarch|| An answer to a permission prompt in a thread | Link him to the thread
+#145|running-the-matriarch|a thread that resolved by itself after a week without activity is not resolved here
 #142|running-the-matriarch|tell him once to restart that project's chat
 #145|reporting-to-the-matriarch|resolved by itself after a week without activity: when it waited on him, it still does
 #142|running-the-matriarch|You aren't told which button he pressed
@@ -693,8 +694,9 @@ for n in 0011 0012; do
   check "#142 ADR-$n has no draft comment" lacks docs/decisions/"$n"-*.md -F '<!--'
 done
 stands_without_design_ids() { local row; row=$(standing_row "$1") && ! grep -E '\[[^]]*\]([^(]|$)' <<<"$row"; }
-for a in A{21..30}; do check "#142 assumption $a is Standing, with no bracketed design id" stands_without_design_ids "$a"; done
+for a in A{21..33}; do check "#142 assumption $a is Standing, with no bracketed design id" stands_without_design_ids "$a"; done
 check "#142 assumptions measure that a project chat books one-off wakes only" assumptions_measured_has '^- 2026-12-22' 'one-off wakes' 'no tool to book a repeating task'
+check "#142 assumptions measure what the lookup lists, the card's limit, and the unseen button" assumptions_measured_has '^- 2026-12-22' 'lookup' '2,000 characters' 'button'
 check "#142 the lexicon has no Matriarch entry" lacks docs/lexicon.md -iE '^\*\*[^*]*matriarch'
 check "#142 the usage guide's setup example is at 0.6.0" grep -qE '^ *Set up with code-projects 0\.6\.0\.$' "$guide"
 check "#142 the usage guide no longer names 0.5.0" lacks "$guide" -F 'code-projects 0.5.0'

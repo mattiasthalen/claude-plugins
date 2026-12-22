@@ -31,6 +31,9 @@ What this marketplace's designs rest on without having verified, each with how y
 | A28 | An active project's chat keeps running, and Always allow also lets a message start a stopped chat, so a check-in needs no tap from the owner. | code-projects / claude.ai | A send to a connected project fails with "chat isn't running" or shows an Allow card. |
 | A29 | A one-off wake starts The Matriarch's chat if it has stopped. | code-projects / claude.ai | A check-in wake doesn't run. |
 | A30 | A plain skill name in a project's instructions finds the plugin's prefixed skill. | code-projects / claude.ai | A coordinator can't load `reporting-to-the-matriarch` by its plain name. |
+| A31 | A running coordinator follows a line added to its project instructions from its next turn, without a restart. | code-projects / claude.ai | A coordinator that added the pointer line doesn't report until its chat restarts. |
+| A32 | Loading a skill again in a running chat reads the skill's current text. | code-projects / claude.ai | A report sent after a reload still names the old rules version. |
+| A33 | A thread waiting on the owner is not resolved by the platform's one-week inactivity rule, or is resolved in a way its coordinator can tell apart from finished work. | code-projects / claude.ai | A thread that waited on him shows as finished with nothing he did. |
 
 ## Measured
 
@@ -45,6 +48,7 @@ What this marketplace's designs rest on without having verified, each with how y
 - 2026-12-10: the coordinator has no direct tracker or GitHub access; checks against either run in a thread.
 - 2026-12-10, hourly-wake spike: 12 of 12 self-scheduled wakes arrived over about 70 minutes with nothing posted; one hour is the minimum interval for a recurring task; the scheduler shows only a task's last run.
 - 2026-12-22, the coordinator's own tool list: a project chat can book one-off wakes to the minute, by delay or by clock time with a time zone, and list and cancel its own; it has no tool to book a repeating task, and it can delete only a wake it booked itself.
+- 2026-12-22, the coordinator's tests and the claude-projects docs: the project lookup lists only the owner's own projects, archived ones dropped; the first message between two projects shows an Allow card that holds at most 2,000 characters; the docs name no way for the sender to learn which button the owner pressed, and say Deny "doesn't send the message".
 
 From the ship-flow eval spike, Claude Code on Linux cloud, `claude-opus-5-5`, 2026-11-10:
 

@@ -109,8 +109,9 @@ They apply to items waiting on a project. An item is **due** an hour after the r
 2. Record this check-in, `posted` as `none`, with every connected project under `awaiting_answer_from`, and send each the check-in message, with the previous check-in's time in it, or for a project's first one its `first_message` time. One that can't be sent stays under `awaiting_answer_from`. Then book the cap: a wake 10 minutes out. No project connected: send nothing and go to step 4.
 3. As each answer arrives, make that project's items match it and write the records; the answer wins over them:
    - a thread waiting on him that has no item gets one, so whatever was never reported, or was missed while your chat was down, is caught;
-   - an item waiting on him whose thread no longer waits on him closes; an item waiting on the project, or `unanswered`, closes only when the answer says it is done or the thread resolved, and not when the thread resolved by itself after a week without activity;
+   - an item waiting on him whose thread no longer waits on him closes; an item waiting on the project, or `unanswered`, closes only when the answer says it is done or the thread resolved;
    - a thread resolved since the last check-in counts as finished, without a post of its own;
+   - a thread that resolved by itself after a week without activity is not resolved here: its item stays as it was;
    - take the project off `awaiting_answer_from`, and record its rules version, when it was last heard, and its working threads. An answer with no version means the pointer line is missing: give him that line to paste into the project's instructions.
 
    A silent project's items stay as they were.
