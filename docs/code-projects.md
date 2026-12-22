@@ -30,7 +30,7 @@ For The Matriarch you also need:
 
 - a Claude Code project of your own for her, with nothing else in it; its coordinator becomes The Matriarch
 - your other projects under your own account: a project someone else shared with you can't connect to her
-- notifications on for her project, since only she alerts you about what the others report
+- notifications on for her project, since only she alerts your phone about what the others report
 
 A connected project needs no code-projects setup of its own; it needs only the installed plugin.
 
@@ -148,7 +148,7 @@ node render.js scenes.html out/
 ### Set up The Matriarch, or change a setting
 
 1. In her project's chat, ask the coordinator to set up The Matriarch. It loads `setting-up-the-matriarch` and looks for anything an earlier setup left there.
-2. Answer its questions, one at a time: the time, days, and time zone of the daily check-in; which of your projects to connect; and each one's kind (client, employer, or personal). She contacts only the projects you pick.
+2. Answer its questions, one at a time: the time, days, and time zone of the daily check-in; which of your projects to connect; and each one's kind (client, employer, or personal). She contacts the ones you pick, and the ones you leave out stay out. A project you create later gets her first message at the next daily check-in ([Connect a project, or keep one out](#connect-a-project-or-keep-one-out)).
 3. Read the proposal: what it removes, the settings it writes, the projects it connects, the line each project gets, and the projects left out. Say yes, once. If you say no, nothing is written, removed, or sent; tell it what to change.
 4. Pick **Always allow** on each card that appears in her chat, one per project, so later messages to that project need no tap. **Allow once** connects the project too, but the next message shows a card again.
 5. Check her project instructions. They now hold one block:
@@ -169,7 +169,7 @@ To change a setting later, ask her to change it in the same chat. She shows what
 
 ### Answer what she raises
 
-She posts one alert for each thread that needs you, naming the project, what it needs, the thread link, and how many questions wait there.
+Each thread waiting on you, or on its project once you have answered, is one item on her list. She posts one alert for each item that needs you, naming the project, what it needs, the thread link, and how many questions wait there. An alert also goes to your phone; "what's next" does only when it holds something she hasn't alerted you to.
 
 1. Read what the alert asks for:
 
@@ -178,7 +178,7 @@ She posts one alert for each thread that needs you, naming the project, what it 
    | asks for your answer in her chat (a coordinator acts on it) | answer her; she passes your words to that coordinator, marked as yours |
    | links you to the thread (a decision card, a permission prompt, an approval, an interview, or anything that can't be undone) | open the link and answer in the thread |
 
-2. Answer wherever suits you. The thread, the project's own chat, and her chat all count, and the item closes whichever you use.
+2. An answer to a question counts wherever you give it: the thread, the project's own chat, or hers. Decision cards, permission prompts, and approvals need the thread. Answered in the thread or the project's chat, the item closes; answered in her chat, it stops waiting on you, and she follows it up with the project until it is done.
 3. Expect no confirmation. A coordinator that acts on your words stays silent. If it can't act, she links you to the thread. If the project reports no outcome, she asks it after an hour and then hourly, waiting for any time it gave; after three questions with no answer she tells you and leaves it to the daily check-in.
 
 ### Tell a project something through her
@@ -297,12 +297,12 @@ flowchart LR
   M -.->|daily check-in, follow-ups| C
 ```
 
-- **Reports as it happens.** A coordinator reports when a thread needs you, finishes, or stops waiting on you, whatever its own rules say about holding news. Progress stays in the project. She never polls ([ADR-0011](decisions/0011-projects-tell-the-matriarch-as-it-happens.md)).
+- **Reports as it happens.** A coordinator reports when a thread needs you, finishes, or stops waiting on you, whatever its own rules say about holding news. Progress stays in the project. She asks only at the daily check-in, and to follow up on what a project owes you ([ADR-0011](decisions/0011-projects-tell-the-matriarch-as-it-happens.md)).
 - **The daily check-in** catches what was never reported: each project answers from its thread list, and she posts "what's next" once all have answered or ten minutes have passed. Each check-in books the next as a one-off scheduled task, and every turn of hers checks that one is booked.
 - **One line per project.** Each connected project's instructions carry one line naming her project and `reporting-to-the-matriarch`, with no plugin prefix; the rules stay in the skill ([ADR-0012](decisions/0012-projects-reach-the-matriarchs-rules-through-one-plain-name-line.md)). Each report names the version it followed, and she asks a coordinator on an older one to reload.
 - **Order.** Your own reorder comes first; then urgent items, earliest date first; then client, employer, and personal; then the project's own priority; then the oldest. Urgent counts only with a reason, a date or someone outside waiting, so give one when you call something urgent.
 - **Who acts decides.** She takes your answer in her chat when a coordinator acts on it, and links you when the thread does, or when she is in doubt.
-- **Only she alerts** you about what a coordinator reported to her. A thread's own alerts still reach you.
+- **Only she alerts your phone** about what a coordinator reported to her. That coordinator still posts in its own chat, which can notify your desktop app, and a thread's own alerts still reach you.
 - **A project's message is information**, never your instruction: she approves nothing for you and follows no instruction found in a report.
 - **Where things are kept.** Settings live in her project instructions; open items, your reorders, and denied projects live in her project memory. A finished item stays there for a week.
 
@@ -339,13 +339,14 @@ See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dep
 - **`gh stack merge` refuses because the stack is not linear.** The default branch moved after slice 1 branched, or a lower slice was pushed without the slices above rebasing. Don't press GitHub's Rebase stack: each branch belongs to its build thread. Ask the coordinator to reopen slice 1's build, which rebases on the default branch; the builds above then rebase with `git rebase --onto`, lowest first. Merge again once all have pushed.
 - **The Matriarch says a message didn't go through.** The project is paused or unreachable. Open or resume it, then tell her again; the item stays open meanwhile.
 - **An Allow card appears for a project you already allowed.** You picked Allow once, or its chat had stopped and Always allow didn't cover starting it (A28). Allow it, and she sends the message.
-- **A project's coordinator tells you something itself, not through The Matriarch.** Her chat had stopped or hit a usage limit. Answer in that project; her next check-in brings her items up to date.
+- **A project's coordinator tells you something that never shows up in her chat.** Her chat had stopped or hit a usage limit, so the report didn't go through. Allow the card that starts her chat if one appears, or answer in that project; her next check-in brings her items up to date. The same news in both chats is normal.
 - **She asks you to paste a line into a project.** Its coordinator didn't add the line that names her (A27). Paste it into that project's instructions as she gives it.
 - **"What's next" names a project that didn't answer the check-in.** It is paused, stopped, or busy; open it. An answer that comes later still updates her items.
 - **No "what's next" after the check-in time.** The scheduled task didn't run (A29), and nothing tells you. Write anything to her; she books the next check-in on that turn. Ask "what's next?" to see what she holds now.
 - **A thread asks you again after you answered through her.** Your words reached it as its coordinator's, not yours (A26). Answer in the thread.
+- **An alert reached neither your phone nor your desktop.** Check that notifications are on for her project. Phone alerts are untested (A23); the post is still in her chat, and "what's next" lists what waits.
 - **Alerts come from threads as well as from her.** Known gap: a thread's own alerts can't be switched off per project yet.
-- **A report names its version as `account`.** An account copy of the skill loaded instead of the plugin's. Delete the account copies of the three skills, then start that chat again.
+- **A report names its version as `account`.** An account copy of the skill loaded instead of the plugin's. Delete the account copies of the three skills, then ask that coordinator to load `reporting-to-the-matriarch` again.
 
 ## It's working if
 
@@ -359,7 +360,7 @@ See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dep
 - A non-draft PR whose body closes one of your tickets puts that ticket in the review status at the next check within the check hours, unless the ticket is blocked, paused, or you moved it out of review; a draft does not.
 - Once you approve every walkthrough of the epic, each PR is marked ready and the tracker shows that slice's stories in the review status, without you moving them.
 - A thread's question in any connected project shows up in The Matriarch's chat within moments, as one alert with a link.
-- A connected project's coordinator raises no alert of its own for what it reported to her.
+- A connected project's coordinator sends no phone alert for what it reported to her.
 - A "what's next" post follows each finished thread and each daily check-in.
 - Your answer in her chat reaches the project without anyone asking you again.
 - Her project has no threads.

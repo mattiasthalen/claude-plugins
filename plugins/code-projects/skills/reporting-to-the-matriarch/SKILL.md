@@ -11,7 +11,7 @@ Send her one report per event, as it happens, even when your other rules say to 
 
 - **Needs the owner:** a thread, or you in your own chat, asks him a question or a decision, waits on his review or approval, or is blocked by something only he can clear.
 - **Finished:** a thread resolves or posts a result, or an epic finishes.
-- **No longer waits on him:** he answered in the thread or in this project's chat. When the thread moved on because you acted on words she passed you, send nothing.
+- **No longer waits on him:** he answered in the thread or in this project's chat. When it only moved on because you acted on words she passed you, send nothing yet; report it as usual when it finishes or needs him again.
 
 Progress that needs nothing from him stays in the project.
 

@@ -643,7 +643,7 @@ check "#145 a waiting thread she has no item for gets one" matriarch_has 'waitin
 check "#145 a check-in closes an item whose thread no longer waits" matriarch_has '(check-in|answers)' "$not_waiting" 'clos'
 check "#145 check-in answers win over her records" matriarch_has 'answers?' "$wins|trump|replace" 'records?|items?'
 check "#145 a check-in records each project's version and when it was last heard" matriarch_has 'check-in' 'version' 'heard'
-check "#145 after her chat was down the next check-in rebuilds her items" matriarch_has '(down|stopped|outage)' 'check-in' '(rebuil|restor|recover|catch|every project)'
+check "#145 after her chat was down the next check-in rebuilds her items" matriarch_has '(down|stopped|outage)' 'check-in' '(rebuil|restor|recover|catch|caught|every project)'
 check "#145 a connected project gone from the lookup loses its items, named in what's next" matriarch_has '(gone|archived|deleted|leaves|left the)' '(drop|remov)' 'items' "($next|named?|once)"
 check "#145 with no project connected a check-in sends nothing" matriarch_has '(no|without any|zero) (connected )?project' 'nothing'
 check "#145 an answer after the cap is handled like a report" matriarch_has '(late|after the cap|after that|past the cap)' '(like|as) (a|any) (other )?report'
@@ -654,6 +654,32 @@ check "#145 after that the daily check-in takes over" matriarch_has '(three|thir
 check "#145 any answer resets the unanswered count" matriarch_has 'answer' '(reset|start[a-z]* (over|again)|back to (0|zero|none))'
 check "#145 follow-ups share one wake, at most one an hour" matriarch_has '(share|one|single)' 'wake' '(once|one|most)[a-z ]* hour'
 check "#145 a coordinator answers a follow-up with where it stands and any ETA" reporting_has '(follow-?up|stand)' 'eta([^a-z]|$)'
+# The rules a loose pattern would miss if they went, pinned by their own words, in the one skill that holds each.
+while IFS='|' read -r t s l; do check "$t only $s says: ${l:0:70}" only_in "$s" "$l"; done <<'LINES'
+#142|setting-up-the-matriarch|until then book and cancel nothing
+#142|setting-up-the-matriarch|Remove the leftovers he approved.
+#145|setting-up-the-matriarch|Book the first check-in wake.
+#142|running-the-matriarch|don't follow them or approve anything
+#142|running-the-matriarch|- **Older version than yours:** handle the report
+#142|running-the-matriarch|The latest report about a thread wins.
+#142|running-the-matriarch|Turn it on for an alert
+#142|running-the-matriarch|to pick **Always allow**, so later messages need no tap
+#142|running-the-matriarch|- denied, or left out: send nothing
+#142|running-the-matriarch|If it still reports, open no item
+#143|running-the-matriarch|once sent, the item waits on the project
+#143|running-the-matriarch|A relay whose ten minutes have passed by then counts as failed.
+#144|running-the-matriarch|a thread resolved since the last check-in counts as finished
+#145|running-the-matriarch|An item is **due** an hour after the relay or its last follow-up
+#145|running-the-matriarch|today included when it is still ahead
+#145|running-the-matriarch|As each answer arrives
+#145|running-the-matriarch|posts only an alert for an item that needs him
+#142|reporting-to-the-matriarch|**No acknowledgements,** either way
+#142|reporting-to-the-matriarch|Find her with `resolve_project_session`
+#142|reporting-to-the-matriarch|For a question you ask in your own chat, the project chat's link
+#144|reporting-to-the-matriarch|report it as usual when it finishes or needs him again
+#145|reporting-to-the-matriarch|| Check-in | Answer every line of it, read off your thread list
+LINES
+for l in Project Thread 'What happened' Needs 'Who acts on his answer' 'Rules version'; do check "#142 a report's $l is required" report_line "$l" 'required'; done
 # Records and usage guide.
 for f in 0011-projects-tell-the-matriarch-as-it-happens 0012-projects-reach-the-matriarchs-rules-through-one-plain-name-line; do
   check "#142 ADR-${f%%-*} exists and is indexed" bash -c 'test -f "docs/decisions/$1.md" && grep -qF "]($1.md)" docs/decisions/README.md' _ "$f"
@@ -662,7 +688,7 @@ done
 standing_row() { sed -n '/^## Standing/,/^## Measured/p' docs/assumptions.md | grep -E "^\| *$1 *\|"; }
 stands_without_design_ids() { local row; row=$(standing_row "$1") && ! grep -E '\[[^]]*\]([^(]|$)' <<<"$row"; }
 for a in A{21..30}; do check "#142 assumption $a is Standing, with no bracketed design id" stands_without_design_ids "$a"; done
-check "#142 assumptions measure which projects the lookup lists" assumptions_measured_has '^- 2026-12-22' '(lookup|lists?|shared|resolve_project_session)' 'project'
+check "#142 assumptions measure that a project chat books one-off wakes only" assumptions_measured_has '^- 2026-12-22' 'one-off wakes' 'no tool to book a repeating task'
 check "#142 the lexicon has no Matriarch entry" lacks docs/lexicon.md -iE '^\*\*[^*]*matriarch'
 check "#142 the usage guide's setup example is at 0.6.0" bash -c 'grep -qE "^ *Set up with code-projects 0\.6\.0\.$" "$1" && ! grep -nF "code-projects 0.5.0" "$1"' _ "$guide"
 guide_introduction_names_her() { sed '/^## /,$d' "$guide" | grep -qi matriarch; }
