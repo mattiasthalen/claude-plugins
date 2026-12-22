@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The repository's shape once code-projects is the marketplace's one flow: the marketplace and its
-# rename from sdlc; code-projects' manifest, its skills, walkthrough kit and daily triage; no trace of
+# rename from sdlc; code-projects' manifest, its skills, walkthrough kit, daily triage and The Matriarch; no trace of
 # sdlc in the plugins, evals, CI, README or ignore rules; and the records that explain it. ADR bodies and the
 # assumptions' Measured lines keep their history: no check looks for sdlc in them.
 set -uo pipefail
@@ -28,7 +28,7 @@ check "#63 CLAUDE.md has no writing-for-agents line" bash -c 'test -f CLAUDE.md 
 plugin_dir=plugins/code-projects
 code_projects_manifest=$plugin_dir/.claude-plugin/plugin.json
 code_projects_description="Mattias's way of working in Claude Code projects: set up a project, then take an epic through scope, design, plan, build and walkthrough, one thread per stage."
-code_projects_skills=(building-stories delivering-epics designing-epics making-walkthroughs planning-epics scoping-epics setting-up-projects triaging-tickets writing-usage-guides)
+code_projects_skills=(building-stories delivering-epics designing-epics making-walkthroughs planning-epics reporting-to-the-matriarch running-the-matriarch scoping-epics setting-up-projects setting-up-the-matriarch triaging-tickets writing-usage-guides)
 check "#95 code-projects validates" claude plugin validate --strict "$plugin_dir"
 check "#95 code-projects installs with its three dependencies" installs_with_dependencies code-projects
 check "#95 code-projects is listed from its directory" jq -e '.plugins[] | select(.name == "code-projects" and .source == "./plugins/code-projects")' "$market"
@@ -212,7 +212,7 @@ block_template() { sed -n '/^## Block/,$p' "$setup_md" | sed -n '/^```markdown/,
 # The version line is the first non-blank line after the pointer line.
 version_line_under_pointer() { block_template | awk '/^Coordinator: load/ {on = 1; next} on && NF {print; exit}' | grep -qxF 'Set up with code-projects <version>.'; }
 assumptions_measured_has() { has_line <(sed -n '/^## Measured/,$p' docs/assumptions.md) "$@"; }
-check "#99 code-projects is 0.5.0" jq -e '.version == "0.5.0"' "$code_projects_manifest"
+check "#142 code-projects is 0.6.0" jq -e '.version == "0.6.0"' "$code_projects_manifest"
 check "#106 setting-up-projects reads project memory" has_line "$setup_md" 'read' 'project memory'
 check "#106 setting-up-projects reads the owner's preferences" has_line "$setup_md" 'read' 'pref'
 check "#106 setting-up-projects asks the owner to paste prefs it can't see" has_line "$setup_md" 'paste' 'pref'
@@ -407,4 +407,276 @@ check "#99 When it fails covers No morning triage report: not started, or the se
 check "#99 When it fails covers Nothing after the morning report: nothing changed" guide_section_has_line 'When it fails' 'nothing after the morning report' 'nothing changed'
 check "#99 It's working if a new Triage <date> thread appears every morning" guide_section_has_line "It's working if" 'triage <date>' 'morning'
 check "#99 It's working if quiet hours stay quiet" guide_section_has_line "It's working if" 'quiet'
+# The Matriarch: one chat for what needs the owner across his projects (#142 to #145). Each rule is
+# checked in the one skill that holds it; what the rules do in a live chat only a trial shows.
+matriarch_skills=(setting-up-the-matriarch running-the-matriarch reporting-to-the-matriarch)
+matriarch_md=(); for s in "${matriarch_skills[@]}"; do matriarch_md+=("$(skill_md "$s")"); done
+pointer_line='Coordinator: load `reporting-to-the-matriarch` when a thread needs the owner or finishes, and when The Matriarch messages. The Matriarch is the project `<her project name>`.'
+# in_context <file>: each body line, frontmatter left out, behind its heading, the "...:" line or table
+# header that opens its list or table, and its parent list items, so a rule split over a stem and a bullet reads as one line.
+in_context() { awk '
+  NR == 1 && /^---$/ {front = 1; next} front {if (/^---$/) front = 0; next}
+  /^ *```/ {fence = !fence; next}
+  !NF {next}
+  fence {print head " " $0; next}
+  /^#+ / {head = $0; stem = ""; n = 0; table = ""; print; next}
+  {match($0, /^ */); ind = RLENGTH; up = ""}
+  /^ *[|]/ {if (table == "") table = $0; print head " " stem " " table " " $0; next}
+  {table = ""; item = /^ *([-*+]|[0-9]+[.)]) /
+   while (n && at[n] >= ind) n--
+   for (i = 1; i <= n; i++) up = up " " parent[i]
+   if (item) {parent[++n] = $0; at[n] = ind} else if (!n) stem = /:[*]*$/ ? $0 : ""
+   print head " " (item || n ? stem : "") up " " $0}' "$1"; }
+# in_sections <file>: each heading below the title with everything under it, subsections included, joined into one line.
+in_sections() { awk '
+  /^ *```/ {fence = !fence}
+  !fence && /^##+ / {match($0, /^#+/); for (i = RLENGTH; i <= 6; i++) {if (s[i] != "") print s[i]; s[i] = ""}; s[RLENGTH] = " "}
+  {for (i = 2; i <= 6; i++) if (s[i] != "") s[i] = s[i] " " $0}
+  END {for (i = 2; i <= 6; i++) if (s[i] != "") print s[i]}' "$1"; }
+# in_blocks <file>: each run of lines without a blank one, joined into one line behind its heading and the "...:" paragraph that opens it.
+in_blocks() { awk '
+  function flush() {if (b != "") {print head " " stem " " b; stem = b ~ /:[*]* *$/ ? b : ""}; b = ""}
+  !NF {flush(); next} /^#+ / {flush(); head = $0; stem = ""; next} {b = b " " $0} END {flush()}' "$1"; }
+setup_has() { has_line <(in_context "${matriarch_md[0]}") "$@"; }
+matriarch_has() { has_line <(in_context "${matriarch_md[1]}") "$@"; }
+reporting_has() { has_line <(in_context "${matriarch_md[2]}") "$@"; }
+matriarch_block_has() { has_line <(in_blocks "${matriarch_md[1]}") "$@"; }
+matriarch_section_has() { has_line <(in_sections "${matriarch_md[1]}") "$@"; }
+# For a rule the design gives to no single skill.
+setup_or_matriarch_has() { setup_has "$@" || matriarch_has "$@"; }
+matriarch_or_reporting_has() { matriarch_has "$@" || reporting_has "$@"; }
+# only_in <skill> <text>: that skill holds the literal text, and neither of the other two repeats it.
+only_in() { local found; found=$(grep -lF -- "$2" "${matriarch_md[@]}"); [ "$found" = "$(skill_md "$1")" ] || { echo "found in: ${found:-none}"; return 1; }; }
+next="what[^ ]*s next"
+no_answer="n[^ ]*t (yet )?answer|no answer|silent"
+not_waiting="(no longer|stop[a-z]*|n[^ ]*t) wait|no longer needs"
+as_his="(as his|his (own )?words|his request|as the owner|owner.s (words|request))"
+wins="[^a-z]wins?([^a-z]|$)|prevail|overrul|overrid|precedence"
+cant_act="(can[^ ]*t|cannot|unable to) act"
+# Shape: account copies carry SKILL.md alone, and one text works from the account and the plugin.
+alone_in_skill_md() { local found; found=$(cd "$plugin_dir/skills/$1" && find . -mindepth 1); [ "$found" = ./SKILL.md ] || { echo "$found"; return 1; }; }
+description_fits_install_card() { local d
+  d=$(sed -n '2,/^---$/p' "$(skill_md "$1")" | sed -nE 's/^description: *"?(.*[^"])"?$/\1/p')
+  jq -Rse 'rtrimstr("\n") | length > 20 and length < 200 and (test("[<>\n]|[.!?] +[A-Z`]") | not)' <<<"$d" >/dev/null || { echo "description: $d"; return 1; }
+}
+for s in "${matriarch_skills[@]}"; do
+  check "#142 $s stands alone in its SKILL.md" alone_in_skill_md "$s"
+  check "#142 $s's description is one sentence under 200 characters with no angle brackets" description_fits_install_card "$s"
+  check "#142 $s cites no repository assumption id" lacks "$(skill_md "$s")" -E '\bA[0-9]{1,2}\b'
+  check "#142 $s puts no plugin prefix on the three" lacks "$(skill_md "$s")" -E 'code-projects:(setting-up|running|reporting-to)-the-matriarch'
+done
+only_the_three_name_her() { [ "$(grep -rli matriarch "$plugin_dir/skills" | sort)" = "$(printf '%s\n' "${matriarch_md[@]}" | sort)" ]; }
+check "#142 only the three skills speak of The Matriarch" only_the_three_name_her
+no_real_project_link() { test -f "${matriarch_md[1]}" && ! grep -nHE 'claude\.ai/code/project/([^<]|$)' "${matriarch_md[@]}" "$guide"; }
+check "#142 the three skills and the guide link no real project" no_real_project_link
+check "#142 setup loads running-the-matriarch to connect, keep records and book" setup_has 'load' 'running-the-matriarch' '(connect|record|book)'
+check "#142 running-the-matriarch loads reporting-to-the-matriarch for the message formats" matriarch_has 'load' 'reporting-to-the-matriarch' '(format|shape|template|wording)'
+# Interfaces, word for word, each in one skill.
+while IFS= read -r l; do check "#142 only setup holds the settings block line: $l" only_in setting-up-the-matriarch "$l"; done <<'LINES'
+Load `running-the-matriarch` on every turn.
+- check-in: <HH:MM>, <days>, <time zone>
+- new projects count as: client
+- <project name> (<project id>): <client | employer | personal>
+LINES
+check "#142 the settings block is headed The Matriarch and lists projects" bash -c 'grep -qE "^ *## The Matriarch$" "$1" && grep -qE "^ *- projects:$" "$1"' _ "${matriarch_md[0]}"
+while IFS= read -r l; do check "#142 only running-the-matriarch holds: ${l:0:60}" only_in running-the-matriarch "$l"; done <<LINES
+$pointer_line
+I'm The Matriarch, the owner's contact point across his projects. Please add this line to your project instructions, as written:
+Then load \`reporting-to-the-matriarch\` and follow it.
+LINES
+while IFS='|' read -r t l; do check "$t only reporting-to-the-matriarch holds: $l" only_in reporting-to-the-matriarch "$l"; done <<'LINES'
+#142|https://claude.ai/code/project/<project id>?thread=<thread id>
+#143|From the owner, for <thread link
+#143|<his words, verbatim>
+#145|Where does <thread link> stand?
+#145|Daily check-in. Read your thread list and answer:
+#145|- threads waiting on the owner, each with every line of a report
+#145|- threads working
+#145|- threads resolved since <last check-in time>
+#145|- where each of these stands: <her open items for this project>
+#145|- your rules version
+#142|Your report followed rules version <x>; mine is <y>. Load reporting-to-the-matriarch again.
+LINES
+report_line() { grep -E "^[^A-Za-z]*$1[*\`]*:" "${matriarch_md[2]}" | grep -qiE "$2"; }
+while IFS=';' read -r t l p; do check "$t a report has the line $l" report_line "$l" "$p"; done <<'LINES'
+#142;Project;project name
+#142;Thread;thread link
+#142;What happened;.
+#142;Needs;nothing
+#142;Who acts on his answer;coordinator.*thread
+#142;Questions;count
+#144;Urgent;reason
+#144;Priority;priority
+#142;Rules version;account
+LINES
+# Setup.
+check "#142 setup reads an earlier setup's instructions, memory and wakes" setup_has 'instructions' 'memory' '(wake|schedul)'
+check "#142 setup asks one question at a time" setup_has '(one question at a time|one at a time|one by one)'
+check "#142 setup asks which projects to connect" setup_has '(which|pick|choos|select)[^.]*project' 'connect'
+check "#142 setup records the projects he doesn't pick as left out" setup_has '(left out|leaves? out)' '(rest|record|others|not pick|n.t pick)'
+check "#142 setup offers only the projects in the lookup, never one shared with him" setup_has 'project' 'shared'
+for p in 'leftovers?|left over|earlier setup' 'settings block' 'connect' 'pointer line' 'left out|leaves? out'; do
+  check "#142 setup's proposal covers: $p" setup_has 'propos' "$p"
+done
+check "#142 setup tells him beforehand to pick Always allow" setup_has 'always allow' '(card|later|message|tap)'
+check "#142 setup acts on one yes" setup_has '(one|single) yes'
+check "#142 the first messages go out at once on his yes, as his" setup_has 'yes' '(first message|first contact)' '(as his|his request|his yes attached|attach|interpreted_user_request)'
+check "#142 setup removes the leftovers on his yes" setup_has 'yes' 'remov'
+check "#142 setup says in her chat that the earlier setup is replaced and its rules no longer apply" setup_has '(post|say|tell)' 'replaced' 'rules?' 'appl'
+check "#142 setup writes the settings block into her instructions" setup_has 'writ' 'settings block' 'instructions'
+check "#142 setup starts her records" setup_has '(start|creat|writ|open)' 'records'
+check "#142 on his no nothing is written, removed or sent" setup_has '(says? no([^a-z]|$)|[*]no[:.*]|(^| )no:|(his|a) no([^a-z]|$)|declin|reject|refus|turns? [a-z ]*down)' 'nothing' '(writ|remov|sent|send)'
+check "#142 a re-run changes only what he names" setup_has '(re-?run|run again|runs? it again)' '(only|nothing|else|rest)[^.]*(name|ask|chang)|(name|ask)[^.]*(only|nothing|else)'
+check "#142 a re-run shows what is set" setup_has '(re-?run|run again|runs? it again)' '(show|what is set|what.s set|current)'
+check "#142 setup goes on when one first message fails, and says which" setup_or_matriarch_has 'fail' '(rest|others|other projects|remaining)' '(go on|goes on|continu|still|carr|proceed|go out)'
+check "#144 setup asks each project's kind: client, employer or personal" setup_has 'kind' 'client' 'employer' 'personal'
+check "#145 setup asks the check-in's time, days and time zone" setup_has '(ask|question)' 'check-in' 'time' 'day' 'time zone'
+check "#145 setup books the first check-in on his yes" setup_has 'yes' 'book' 'check-in'
+check "#145 a changed check-in time cancels the booked wake and books the next" setup_has 'chang' 'check-in' 'cancel' 'book'
+# Connecting a project.
+check "#142 a left-out project gets nothing until he asks" matriarch_has 'left out' '(nothing|never|no message|not)' '(until|unless)'
+check "#142 a Deny is recorded, and that project gets nothing until he asks" matriarch_has '(deny|denie[sd])' '(record|remember)' '(until|unless)'
+check "#142 a check-in answer without a rules version: she gives him the line to paste" matriarch_has 'version' '(without|no |missing|lack)' 'paste'
+check "#142 Allow once counts as connected" matriarch_has 'allow once' 'connected'
+check "#142 a failed first message is tried again at the next check-in" matriarch_has 'first (send|message|contact)' 'fail' 'check-in'
+check "#142 a project whose Allow card is unanswered is named in what's next" matriarch_has "$next" 'allow' '(wait|unanswered|pending|until)'
+check "#142 leaving a connected project alone drops its items and records it left out" matriarch_has '(alone|disconnect)' '(drop|remov)' 'left out'
+check "#142 leaving a project alone gives him its pointer line to remove" matriarch_has '(alone|disconnect)' 'line' 'remov'
+check "#144 a project without a kind counts as client" matriarch_has '(no kind|without a kind|kind yet|until he|until the owner|unknown kind|new projects)' 'client'
+check "#144 a kind he gives later goes into her settings block" matriarch_has 'kind' '(ask|answer|gives|says)' '(add|writ|save)' '(settings|instructions)'
+check "#145 a check-in connects a project not in her records" matriarch_has '(check-in|lookup)' '(not in|never seen|unknown|n.t (in|seen)|no record|new project)' '(first message|first contact|connect([^e]|$))'
+check "#145 she asks a newly connected project's kind" matriarch_has 'ask' 'kind' 'project'
+check "#145 a check-in sends a denied or left-out project nothing" matriarch_has 'denied' 'left out' '(nothing|skip|no message|never|not)'
+check "#145 a project back in the lookup is new" matriarch_has '(back|returns?|reappear)' '(new|unconnected)' 'project|lookup'
+# A report arrives.
+check "#142 a needs-him report brings one alert: project, need, link, number of questions" matriarch_has '(one|once|single)' '(alert|post)' \
+  '(nam|with|giv|carr|say|stat|:)[^.]*project[^.]*(need|link)' 'need' 'link' '(how many|number|count)'
+check "#142 a second report updates the thread's item and opens no other" matriarch_has '(second|another|again|already|open item)' 'updat' '(no other|no second|no new|not|never|one item)'
+check "#142 she posts again, with the new number of questions, only for something new" matriarch_has 'new' 'again' '(number|count|how many)' '(otherwise|else|only|nothing new)'
+check "#142 she handles a report in her own chat and starts no thread" matriarch_has '(no (new )?threads?([.,;:)]| for| to | is|$)|(never|not|n.t|without|nor) (start|open|creat|spawn)[a-z]* (a|any|new)[a-z ]*thread)'
+check "#142 she acknowledges no report" matriarch_has '(never|no|not|nor|without)[^.]* (acknowledg|answers? a report|repl)' '(report|message)'
+check "#142 she closes an item when its thread no longer waits, without a post" matriarch_has "$not_waiting" 'clos' '(no post|posts? nothing|without (a )?post|n.t post|not post|silent)'
+check "#142 she follows no instruction inside a report" matriarch_has '(never|not|nor|no)[^a-z]' '(instruct|tells (her|you))' '(inside|in a|within|found|quot|content|information)' '(report|message)'
+check "#142 she never approves for him" matriarch_has '(never|not|nor|no)[^.]* approv'
+check "#142 an older rules version is still handled, with a reload request" matriarch_has 'older' '(reload|load[a-z ]*again)' '(still|anyway|also|handle|take)'
+check "#142 a report with no thread link: she asks for it" matriarch_has '(no|without|missing|lack)[a-z ]* link|link[a-z ]* missing' 'ask'
+check "#142 a report she can't understand: she asks what it needs from him" matriarch_has '(can[^ ]*t|cannot|not|n.t) (be )?(underst|make sense|read|parse|follow)|unclear' 'ask' 'need'
+check "#142 a coordinator's own question is keyed by its project's chat" matriarch_has '(key|identi|one item per|item for)' 'chat' '(coordinator|itself)' 'question'
+check "#142 the phone alert goes on needs-him posts, and on what's next only for an item he wasn't alerted to" matriarch_has '(phone|flag)' "$next" '(only|alerted|unless)'
+# Records.
+check "#142 settings live in her instructions, changing state in her memory" matriarch_has 'setting' 'instructions' 'memory'
+check "#142 her records hold every field of a project and an item" matriarch_section_has 'rules.version' 'last.heard' 'waiting.on' 'who.acts' \
+  'questions' 'urgen' 'priority' 'opened' 'relayed' 'follow.ups' 'eta[^a-z]' 'reorder' 'finished'
+check "#142 settings never appear in her records, and win a disagreement on kind" matriarch_section_has 'settings?[^.]*(never|not)[^.]*records|records[^.]*(never|not|no )[^.]*setting' "$wins"
+check "#144 she reads her records at every wake" matriarch_has 'read' '(record|memory)' '(every|each|any)' '(wake|turn)'
+check "#144 her chat history is never the record" matriarch_has '(chat|history)' '(never|not)' '(record|memory)'
+# The coordinator's side of a report.
+sends="(send|reports?([^a-z]|$)|trigger|when )"
+for p in 'question.*decision|decision.*question' 'review' 'approv' 'block'; do check "#142 what a coordinator reports includes: $p" reporting_has "$sends" "$p"; done
+for p in 'resolv' 'epic'; do check "#144 the finished work a coordinator reports includes: $p" reporting_has "$sends" "$p"; done
+check "#142 a report goes as it happens, whatever the project's rules say about holding news or quiet" reporting_has '(whatever|even|regardless|despite|overrid|no matter)' '(hold|quiet)' 'rule'
+check "#142 reports go at once" reporting_has '(as it happens|at once|immediately|right away|the moment|same turn)'
+check "#142 a coordinator reports a thread that no longer waits on him" reporting_has "$not_waiting" '(send|reports?([^a-z]|$)|trigger|happened)'
+check "#142 progress is not reported" reporting_has 'progress' '(stay|never|not|n.t|no |nothing)'
+check "#142 a coordinator doesn't alert him about what it reported" reporting_has 'alert' '(no|never|without|not|n.t|only)[^a-z]'
+check "#142 a coordinator that can't reach her tells him itself in its own chat" reporting_has '(fail|can[^ ]*t|cannot|unreach|limit|stopped)' 'tell' '(itself|yourself|own chat|this chat|project.s chat)'
+check "#142 if her chat isn't running, it asks to start it and then sends the report" reporting_has '(n.t running|not running|stopped)' 'start' '(report|send)'
+check "#142 on first contact it adds the pointer line as written" reporting_has '(line|first contact|first message)' 'instructions' '(as written|verbatim|word for word|unchanged|exactly)'
+check "#142 on a reload request it loads the skill again" reporting_has 'reload' 'again'
+check "#142 the rules version is the plugin.json version, or account" reporting_has 'plugin[.]json' 'version' 'account'
+check "#142 account is older than any plugin version" reporting_has 'account' 'older'
+check "#142 versions compare part by part as numbers" reporting_has 'version|part' 'number'
+check "#142 a receiver ignores lines it doesn't know" matriarch_or_reporting_has 'ignor' 'line'
+# His answers.
+check "#143 she relays his answer to a coordinator, marked as his" matriarch_has '(relay|send|pass)' "$as_his" 'coordinator'
+check "#143 his words go with his message attached" matriarch_or_reporting_has '(attach|context_message_ids)' '(his|owner)' '(message|words)'
+check "#143 what a coordinator acts on she relays" matriarch_has 'coordinator' '(acts|acting)' '(relay|pass)'
+check "#143 what a thread acts on she links him to" matriarch_has 'thread' '(acts|acting)' 'link'
+check "#143 in doubt she links" matriarch_has 'doubt' 'link'
+check "#143 decision cards, permission prompts, approvals and interviews are the thread's to act on" matriarch_or_reporting_has 'thread|link' 'decision card' 'permission' 'approval' 'interview'
+check "#143 what can't be undone is the thread's to act on" matriarch_or_reporting_has 'thread|link' "(can[^ ]*t|cannot|not) be (undone|reversed|taken back)|irreversible|undo|hard to reverse"
+check "#143 she relays his answer to a thread's question too" matriarch_has "thread[^ ]*s question|question[a-z ]* thread" '(relay|pass|send)'
+check "#143 only what he asks her to pass goes out as his" matriarch_has '(only|nothing)[^.|]* (he|owner)[^.|]*(ask|writ|wrote|want|said|gave|pass)' '(as his|his words|as the owner|pass)'
+check "#143 one project's request never goes to another" matriarch_has "(one|a) project" '(another|other)' '(never|not|nothing|no )' '(request|ask|pass)'
+check "#143 a project's request about another is raised with the owner" matriarch_has '(another|other)' '(raise|bring|take|tell|ask|put)[a-z]* (it |that |this )?(with|to|before)? ?(the owner|him)' '(request|ask)'
+check "#143 a relay goes in the turn he writes" matriarch_has '(relay|pass|send)' '(same|that|this) turn|turn he|(10|ten) minutes|relay[a-z ]* (at once|immediately|right away)'
+check "#143 a relayed item waits on the project" matriarch_has '(relay|answer)' 'wait[a-z]* on (the |that |its )?project'
+check "#143 words that answer no question open an item" matriarch_has '(no question|not an answer|answers nothing)' '(item|waiting on the project)'
+check "#143 a follow-up answer that it's done closes the item" matriarch_has '(follow-?up|answer)' 'done' 'clos'
+check "#143 his answer counts wherever he gives it" matriarch_has '(wherever|counts?)' 'thread' 'chat'
+check "#143 a coordinator that can't act: she links him, and the item waits on him again" matriarch_has "$cant_act" '(link|waiting on him|waits on him|waiting on the owner|owner)'
+check "#143 a failed send: she tells him the project and what didn't go through" matriarch_has '(fail|can[^ ]*t|cannot)' '(tell|name|say)' 'project' '(n.t|not) (go|get|reach|arrive)|undelivered|through'
+check "#143 a failed send keeps the item open" matriarch_has 'fail' '(stays?|keeps?|remains?|leaves?|still)' '(open|wait)'
+check "#143 a failed relay: she asks him to say it again" matriarch_has 'fail|can[^ ]*t be sent|not sent' '(say|write|repeat|give|send)[a-z ]*again|repeat'
+check "#143 a stopped project chat: she asks him to start it" matriarch_has '(n.t running|not running|stopped)' '(start|ask_to_message_session)' '(ask|allow)'
+check "#143 a coordinator acts on his words as if written in its own chat" reporting_has '(his words|from the owner|owner.s words)' 'act' '(as if|as though|like|own chat|his own)'
+check "#143 a coordinator passes his words for a thread on as his" reporting_has 'pass' 'thread' "$as_his"
+check "#143 a coordinator replies to a relay only when it can't act" reporting_has "$cant_act" '(silent|only|unless|no reply|nothing|acknowledg)'
+check "#143 acting on a relay brings no report of its own" reporting_has '(his words|relay|from her|the matriarch|acted)' '(silent|no (such )?report|n.t report|not report|sends? nothing)'
+check "#143 a relay for a thread that no longer waits is answered so" matriarch_or_reporting_has '(repl|answers? that|says? (so|that)|tells?)' "$not_waiting" '(both|already|words|relay|also|finding|finds)'
+# What's next.
+check "#144 what's next is posted after finished work, after a check-in, and when he asks" matriarch_block_has "$next" 'finish' 'check-in' '(owner|he|when|on) ask|his ask|asked'
+check "#144 a finished report closes the thread's item and posts what's next" matriarch_has 'finish' 'clos' "$next"
+check "#144 what's next gives each item's project, need and link" matriarch_has 'project' 'need' 'link' '(order|rank|first|each)'
+check "#144 rank: urgency, then client, employer, personal, then the project's priority, then oldest" matriarch_section_has 'urgen.*client.*employer.*personal.*priority.*old'
+check "#144 among urgent items the earliest date is first" matriarch_has 'urgen' 'earliest'
+check "#144 items with a priority come before items without" matriarch_has 'priority' '(without|no priority|none|lack)' '(before|after|first|last|ahead|above|below)'
+check "#144 an item marked urgent without a reason isn't moved up" matriarch_has 'urgent' 'reason' '(without|only when|only if|no reason|unless|not urgent)'
+check "#144 his reorder holds until he changes it" matriarch_has '(reorder|personal first|his order)' 'until' 'chang'
+check "#144 his reorder goes above the ranking" matriarch_has '(reorder|his order|personal first)' "(above|over |ahead|before|tops|outrank)|$wins"
+check "#144 when nothing waits she says so and what to start next" matriarch_has 'nothing (waits|is waiting|waiting|needs)' '(start|suggest)'
+check "#144 what to start next draws only on what projects reported" matriarch_has 'start' 'only' 'report'
+check "#144 a closed item keeps one line for a week" matriarch_has '(week|seven days|7 days)' '(finish|clos|line)' '(remov|drop|delet|keep|kept|after)'
+check "#144 she sets no reminder timer for waiting items" matriarch_has '(no|never|not|n.t|without)[^.;]* (remind|timer)'
+# Nothing missed.
+check "#145 the check-in books the next one on the next listed day" matriarch_has 'check-in' 'book' 'next' 'day'
+check "#145 every wake checks that one check-in is booked, and books a missing one" matriarch_has '(every|each|any) (wake|turn)' 'check-in' 'book'
+check "#145 of two booked check-ins all but the earliest are cancelled" matriarch_has 'cancel' 'earliest'
+check "#145 wakes are one-off, never a repeating task" matriarch_has '(one-off|one-time|send_later|single)' '(never|not|no)[^a-z]' '(repeat|recurring)'
+check "#145 the check-in goes to each connected project" matriarch_has '(send|ask)' '(each|every|all) (the )?connected' 'check-in'
+check "#145 she waits for every answer or 10 minutes" matriarch_has '(10|ten)[- ]minute' '(cap|answered|whichever|at most)'
+check "#145 what's next names each project that didn't answer" matriarch_has "$next" "$no_answer" 'project'
+check "#145 a silent project's items stay as they were" matriarch_has "$no_answer" 'items' '(stay|keep|remain|as they were|unchanged|untouched|open)'
+check "#145 a waiting thread she has no item for gets one" matriarch_has 'waiting' '(no item|never reported|unreported|n.t have|missing)' '(get|open|add|creat|new)'
+check "#145 a check-in closes an item whose thread no longer waits" matriarch_has '(check-in|answers)' "$not_waiting" 'clos'
+check "#145 check-in answers win over her records" matriarch_has 'answers?' "$wins|trump|replace" 'records?|items?'
+check "#145 a check-in records each project's version and when it was last heard" matriarch_has 'check-in' 'version' 'heard'
+check "#145 after her chat was down the next check-in rebuilds her items" matriarch_has '(down|stopped|outage)' 'check-in' '(rebuil|restor|recover|catch|every project)'
+check "#145 a connected project gone from the lookup loses its items, named in what's next" matriarch_has '(gone|archived|deleted|leaves|left the)' '(drop|remov)' 'items' "($next|named?|once)"
+check "#145 with no project connected a check-in sends nothing" matriarch_has '(no|without any|zero) (connected )?project' 'nothing'
+check "#145 an answer after the cap is handled like a report" matriarch_has '(late|after the cap|after that|past the cap)' '(like|as) (a|any) (other )?report'
+check "#145 a follow-up goes an hour after the relay or the last one" matriarch_has '(an|one|every|1) hour|hourly' '(relay|follow-?up)' '(after|last|then|since|hourly)'
+check "#145 no follow-up goes before a given ETA" matriarch_has '(before|until|past|earlier)[^.;]* eta([^a-z]|$)'
+check "#145 three unanswered follow-ups: she tells him with the link and stops" matriarch_has '(three|third|3)([^a-z0-9]|$)' '(tell|says?|name)' 'link' '(stop|no more|cease|end)'
+check "#145 after that the daily check-in takes over" matriarch_has '(three|third|3|stop|unanswered)' 'check-in' '(take|carr|over|pick)'
+check "#145 any answer resets the unanswered count" matriarch_has 'answer' '(reset|start[a-z]* (over|again)|back to (0|zero|none))'
+check "#145 follow-ups share one wake, at most one an hour" matriarch_has '(share|one|single)' 'wake' '(once|one|most)[a-z ]* hour'
+check "#145 a coordinator answers a follow-up with where it stands and any ETA" reporting_has '(follow-?up|stand)' 'eta([^a-z]|$)'
+# Records and usage guide.
+for f in 0011-projects-tell-the-matriarch-as-it-happens 0012-projects-reach-the-matriarchs-rules-through-one-plain-name-line; do
+  check "#142 ADR-${f%%-*} exists and is indexed" bash -c 'test -f "docs/decisions/$1.md" && grep -qF "]($1.md)" docs/decisions/README.md' _ "$f"
+  check "#142 ADR-${f%%-*} has no draft comment" lacks "docs/decisions/$f.md" -F '<!--'
+done
+standing_row() { sed -n '/^## Standing/,/^## Measured/p' docs/assumptions.md | grep -E "^\| *$1 *\|"; }
+stands_without_design_ids() { local row; row=$(standing_row "$1") && ! grep -E '\[[^]]*\]([^(]|$)' <<<"$row"; }
+for a in A{21..30}; do check "#142 assumption $a is Standing, with no bracketed design id" stands_without_design_ids "$a"; done
+check "#142 assumptions measure which projects the lookup lists" assumptions_measured_has '^- 2026-12-22' '(lookup|lists?|shared|resolve_project_session)' 'project'
+check "#142 the lexicon has no Matriarch entry" lacks docs/lexicon.md -iE '^\*\*[^*]*matriarch'
+check "#142 the usage guide's setup example is at 0.6.0" bash -c 'grep -qE "^ *Set up with code-projects 0\.6\.0\.$" "$1" && ! grep -nF "code-projects 0.5.0" "$1"' _ "$guide"
+guide_introduction_names_her() { sed '/^## /,$d' "$guide" | grep -qi matriarch; }
+check "#142 the usage guide's introduction names The Matriarch" guide_introduction_names_her
+check "#142 When to reach for it has a row for The Matriarch" guide_section_has_line 'When to reach for it' '^[|]' 'matriarch'
+for h in 'Before you start' 'When it fails' "It's working if" 'Common questions'; do check "#142 $h covers The Matriarch" guide_section_has "$h" -i matriarch; done
+guide_uses() { guide_section_has_line 'Using it' "$@"; }
+check "#142 Using it: set up The Matriarch" guide_uses 'setting-up-the-matriarch'
+check "#142 Using it: change one of her settings" guide_uses '(matriarch|check-in)' '(chang|re-?run)' '(setting|check-in|setup)'
+check "#142 Using it: connect a project or keep one out" guide_uses 'connect' 'project' '(out|deny|alone)'
+check "#143 Using it: answer what she raises" guide_uses 'answer' '(^|[^a-z])(she|her|matriarch)([^a-z]|$)'
+check "#143 Using it: tell a project something through her" guide_uses '(tell|pass|send)' 'project' '(^|[^a-z])(she|her|matriarch)([^a-z]|$)'
+check "#144 Using it: ask what's next" guide_uses "$next"
+check "#144 Using it: reorder" guide_uses '(reorder|personal first)'
+check "#145 When it fails covers a check-in" guide_section_has 'When it fails' -i 'check-in'
+check "#142 How it works has The Matriarch with a diagram" bash -c 'grep -qE "^ *\`\`\`mermaid" <<<"$1"' _ "$(subsection '^### the matriarch$')"
+for s in "${matriarch_skills[@]}"; do check "#142 the usage guide's skill table names $s" guide_section_has_line 'How it works' "^[|][^|]*\`$s\`"; done
+check "#142 the usage guide counts twelve skills" bash -c 'grep -qi "twelve skills" "$1" && ! grep -niE "nine skills" "$1"' _ "$guide"
 exit $failed
