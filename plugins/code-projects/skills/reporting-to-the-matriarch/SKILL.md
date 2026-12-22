@@ -23,7 +23,7 @@ Progress that needs nothing from him stays in the project.
 
 Find her with `resolve_project_session` and her project's id, which gives her session, then `send_message`. Until you have the id, the same call with no argument lists his projects by name and id, hers under the name in your pointer line (the line in your project instructions that names this skill).
 
-If the report can't be sent (her chat stopped, or at a usage limit), tell the owner yourself in your own chat, as you would without her. When the answer is that her chat isn't running, also call `ask_to_message_session`, which shows him a card that starts it, and send the report once it runs.
+If the report can't be sent, or hasn't reached her yet (her chat stopped or at a usage limit, or the message waiting on a card), tell the owner yourself in your own chat, as you would without her, phone alert included. When the answer is that her chat isn't running, also call `ask_to_message_session`, which shows him a card that starts it, and send the report once it runs.
 
 ## Her messages
 
@@ -55,7 +55,7 @@ Rules version: <version> | account           required
 
 - Thread link: `https://claude.ai/code/project/<project id>?thread=<thread id>`. For a question you ask in your own chat, the project chat's link: the same without `?thread=<thread id>`.
 - Finished, and no longer waits on him: Needs is `nothing`, and What happened says which of the two it is.
-- Who acts: `thread` when the thread itself takes his answer, `coordinator` when you do.
+- Who acts: `thread` when the thread itself takes his answer, `coordinator` when you do. For a permission prompt, say so in Needs.
 - Rules version: the `version` in the `plugin.json` of the plugin this skill was loaded from, or `account` when it came from the owner's account skills. Compare versions by their dotted parts as numbers; `account` is older than any plugin version.
 
 **His words**, her to a project, sent as the owner's request with his message attached:
@@ -65,7 +65,7 @@ From the owner, for <thread link | this coordinator>:
 <his words, verbatim>
 ```
 
-**Follow-up**, her to a project: `Where does <thread link> stand?`
+**Follow-up**, her to a project: `Where does <thread link> stand?`, then a line `It owes: <what the project owes>`
 
 **Check-in**, her to a project:
 

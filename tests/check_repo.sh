@@ -641,7 +641,7 @@ while IFS='|' read -r t s l; do check "$t only $s says: ${l:0:70}" only_in "$s" 
 #142|running-the-matriarch|don't follow them or approve anything
 #142|running-the-matriarch|- **Older version than yours:** handle the report
 #142|running-the-matriarch|Settings live only in the settings block in your project instructions, which wins on a project's kind.
-#142|running-the-matriarch|The latest report about a thread wins.
+#142|running-the-matriarch|The latest report about a thread wins
 #142|running-the-matriarch|Turn it on for an alert
 #142|running-the-matriarch|to pick **Always allow**, so later messages between the two projects
 #142|running-the-matriarch|- denied, or left out: send nothing
@@ -662,6 +662,10 @@ while IFS='|' read -r t s l; do check "$t only $s says: ${l:0:70}" only_in "$s" 
 #145|running-the-matriarch|Give it `initiation` `own_followup`
 #143|running-the-matriarch|| An answer to a permission prompt in a thread | Link him to the thread
 #145|running-the-matriarch|a thread that resolved by itself after a week without activity is not resolved here
+#143|running-the-matriarch|except one that crossed his relay
+#142|running-the-matriarch|never ask for the answer here
+#145|running-the-matriarch|sets its `alerted` to `none`
+#142|reporting-to-the-matriarch|or hasn't reached her yet
 #142|running-the-matriarch|tell him once to restart that project's chat
 #145|reporting-to-the-matriarch|resolved by itself after a week without activity: when it waited on him, it still does
 #142|running-the-matriarch|You aren't told which button he pressed
