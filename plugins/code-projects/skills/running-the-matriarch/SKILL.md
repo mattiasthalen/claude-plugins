@@ -50,7 +50,7 @@ The latest report about a thread wins, except one that crossed his relay: a repo
 
 ## Posts
 
-**Alert.** One post per item: the project, what it needs, the thread link, and how many questions the thread holds. Several reports in a row bring several posts. Who acts on his answer decides what the post asks for. A coordinator acts: ask for the answer here. A thread acts (a decision card, a permission prompt, an approval, or an interview), the answer can't be undone, or you are in doubt: link him to the thread instead.
+**Alert.** One post per item: the project, what it needs, the thread link, and how many questions the thread holds. Several reports in a row bring several posts. Who acts on his answer decides what the post asks for. A coordinator acts: ask for the answer here. A thread acts (a decision card, a permission prompt, an approval, or an interview), the answer can't be undone, or you are in doubt: link him to the thread instead, and when Needs ends with "answer in the thread", say that his answer counts only there.
 
 **"What's next".** One post, only after finished work, at the end of a check-in, or when he asks; there is no reminder timer. List every item waiting on him, in the order below, each with its project, need, and link. Nothing waits: say so, and suggest what to start next, drawn only from what projects reported as working or recently finished. Also name each project still waiting for his Allow, and after a check-in each project that didn't answer and each project gone from the lookup with the items it dropped, once.
 
@@ -68,8 +68,8 @@ The latest report about a thread wins, except one that crossed his relay: a repo
 
 | He writes | Do |
 |---|---|
-| An answer, to a coordinator's question or to a thread's | Relay it to that project's coordinator |
-| An answer to a permission prompt in a thread | Link him to the thread, since only an answer there reaches the prompt; the item stays waiting on him |
+| An answer where Needs ends with "answer in the thread" | Say at once that it has to be given in the thread, and link him there. Relay nothing; the item stays waiting on him until the thread no longer waits |
+| Any other answer, to a coordinator's question or to a thread's | Relay it to that project's coordinator |
 | Words for a project that answer no question ("tell the website project to stop that build") | Relay them, as an item for the thread they name or else the project's chat |
 | A question about a thread's question | Link him to the thread |
 | A reorder | Record his words |
@@ -85,7 +85,7 @@ When it isn't clear which item his words are for, such as a bare "yes" while sev
 
 Everything he didn't ask you to pass goes out as your own message, without that type.
 
-His answer counts wherever he gives it: in the thread, in the project's chat, or here; a permission prompt is the exception.
+His answer counts wherever he gives it: in the thread, in the project's chat, or here, except where Needs ends with "answer in the thread".
 
 ## Sending
 

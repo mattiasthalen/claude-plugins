@@ -592,7 +592,7 @@ check "#143 a failed send keeps the item open" matriarch_has 'fail' '(stays?|kee
 check "#143 a failed relay: she asks him to say it again" matriarch_has 'fail|can[^ ]*t be sent|not sent' '(say|write|repeat|give|send)[a-z ]*again|repeat'
 check "#143 a stopped project chat: she asks him to start it" matriarch_has '(n.t running|not running|stopped)' '(start|ask_to_message_session)' '(ask|allow)'
 check "#143 a coordinator acts on his words as if written in its own chat" reporting_has '(his words|from the owner|owner.s words)' 'act' '(as if|as though|like|own chat|his own)'
-check "#143 a coordinator passes his words for a thread on as his" reporting_has 'pass' 'thread' "$as_his"
+check "#143 a coordinator hands his words to a thread as a quote, never as his approval" reporting_has 'hand' 'thread' 'quote' 'undone' 'asks him in the thread'
 check "#143 a coordinator replies to a relay only when it can't act" reporting_has "$cant_act" '(silent|only|unless|no reply|nothing|acknowledg)'
 check "#143 acting on a relay brings no report of its own" reporting_has '(his words|relay|from her|the matriarch|acted)' '(silent|no (such )?report|n.t report|not report|sends? nothing)'
 check "#143 a relay for a thread that no longer waits is answered so" reporting_has '(repl|answers? that|says? (so|that)|tells?)' "$not_waiting" '(both|already|words|relay|also|finding|finds)'
@@ -662,7 +662,10 @@ while IFS='|' read -r t s l; do check "$t only $s says: ${l:0:70}" only_in "$s" 
 #145|running-the-matriarch|One post per check-in
 #145|running-the-matriarch|`enabled` true so a paused wake doesn't count
 #145|running-the-matriarch|Give it `initiation` `own_followup`
-#143|running-the-matriarch|| An answer to a permission prompt in a thread | Link him to the thread
+#143|running-the-matriarch|Say at once that it has to be given in the thread, and link him there. Relay nothing
+#143|running-the-matriarch|say that his answer counts only there
+#143|reporting-to-the-matriarch|hand them to it as a quote, saying they are his words relayed by The Matriarch
+#143|reporting-to-the-matriarch|End Needs with "answer in the thread"
 #145|running-the-matriarch|a thread that resolved by itself after a week without activity is not resolved here
 #143|running-the-matriarch|except one that crossed his relay
 #142|running-the-matriarch|never ask for the answer here
@@ -709,6 +712,7 @@ check "#142 assumptions measure that a project chat books one-off wakes only" as
 check "#142 assumptions measure what the lookup lists, and the card's limit" assumptions_measured_has '^- 2026-12-22' 'lookup' '2,000 characters'
 check "#142 assumptions measure how first contact goes out" assumptions_measured_has '^- 2026-12-23' 'ask_to_message_session' 'approval'
 check "#142 assumptions measure what the Allow card tells her" assumptions_measured_has '^- 2026-12-23' 'allow once' 'always allow'
+check "#143 assumptions measure that a thread refuses another project's message" assumptions_measured_has '^- 2026-12-23' 'message_thread' 'refuses' 'quote'
 check "#142 assumptions measure that no phone alert arrived" assumptions_measured_has '^- 2026-12-23' 'iphone' 'phone alert' 'desktop app'
 check "#142 the guide says not to count on phone alerts" guide_section_has 'When it fails' 'On your phone, that is expected'
 check "#145 assumptions measure the card tap and the wake's cancel suggestion" assumptions_measured_has '^- 2026-12-23' 'message id' 'own_followup'

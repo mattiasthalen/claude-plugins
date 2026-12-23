@@ -181,7 +181,7 @@ Each thread waiting on you, or on its project once you have answered, is one ite
    | asks for your answer in her chat (a coordinator acts on it) | answer her; she passes your words to that coordinator, marked as yours |
    | links you to the thread (a decision card, a permission prompt, an approval, an interview, or anything that can't be undone) | open the link and answer in the thread |
 
-2. An answer to a question counts wherever you give it: the thread, the project's own chat, or hers. A permission prompt takes your answer only in the thread. Decision cards and approvals belong there too; if you answer her anyway, she passes it on, and links you back when the project can't act on it. Answered in the thread or the project's chat, the item closes; answered in her chat, it stops waiting on you, and she follows it up with the project until it is done.
+2. An answer to a question counts wherever you give it: the thread, the project's own chat, or hers. Three answers count only in the thread: an approval, the go-ahead for a step that can't be undone, and a permission prompt. She says so when she raises one, and if you answer it in her chat she links you to the thread. Anything else you answer in her chat reaches a thread as a quote of your words, since a thread can't receive another project's message; the thread acts on it when the step can be undone, and asks you there when it can't. Answered in the thread or the project's chat, the item closes; answered in her chat, it stops waiting on you, and she follows it up with the project until it is done.
    When a thread holds several questions, the item keeps waiting on you until you have answered them all. When your words could fit more than one item, such as a bare "yes", she asks which you mean before passing anything on.
 3. Expect no confirmation. A coordinator that acts on your words stays silent. If it can't act, she links you to the thread. If the project reports no outcome, she asks it after an hour and then hourly, waiting for any time it gave; after three questions with no answer she tells you and leaves it to the daily check-in.
 
@@ -350,7 +350,7 @@ See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dep
 - **She asks you to paste a line into a project.** Its coordinator didn't add the line that names her (A27). Paste it into that project's instructions as she gives it.
 - **"What's next" names a project that didn't answer the check-in.** It is paused, stopped, or busy; open it. An answer that comes later still updates her items.
 - **No "what's next" after the check-in time.** Give it about 20 minutes: a scheduled task can start a few minutes late, and she waits ten for the projects. After that, the task didn't run (A29), and nothing tells you. Write anything to her; she books the next check-in on that turn. Ask "what's next?" to see what she holds now.
-- **A thread asks you again after you answered through her.** Your words reached it as its coordinator's, not yours (A26). Answer in the thread.
+- **A thread asks you again after you answered through her.** Your words reached it as a quote from its coordinator (A26), and the step needs your own word. Answer in the thread.
 - **An alert didn't reach you.** On your phone, that is expected: none arrived in our trial, from her or from another project, with the phone's own settings on. On the desktop, check that notifications are on for her project. Either way the post is still in her chat, and "what's next" lists what waits.
 - **Alerts come from threads as well as from her.** On the desktop, turn off **Notifications** in each connected project's sidebar menu and leave them on in hers. Known gap: a thread's own phone alerts have no such switch that we know of.
 - **She asks you to restart a project's chat.** Its coordinator still follows an older copy of the reporting skill after she asked it to reload (A32). Restart it under Project settings > Advanced > Restart Claude.
@@ -370,7 +370,7 @@ See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dep
 - A thread's question in any connected project shows up in The Matriarch's chat within moments, as one alert with a link.
 - A connected project's coordinator sends no phone alert for what it reported to her.
 - A "what's next" post follows each finished thread and each daily check-in.
-- Your answer in her chat reaches the project without anyone asking you again.
+- Your answer in her chat reaches the project, and you are asked again only for an answer that counts only in the thread.
 - Her project has no threads.
 
 ## Common questions

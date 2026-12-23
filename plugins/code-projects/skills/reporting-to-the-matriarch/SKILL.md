@@ -30,7 +30,7 @@ If the report can't be sent, or hasn't reached her yet (her chat stopped or at a
 | Message | Do |
 |---|---|
 | First contact | Add the pointer line to your project instructions exactly as written. Then answer her once, in one message, which is how she learns you are connected: whether the line is in, your rules version, and a report for each thread already waiting on him, your own chat included. The thread list says only that a thread is blocked: read its last messages for the question, and leave out one he has already answered, in the chat or in project memory |
-| His words | Act on them as if he had written them in your own chat. When they answer or instruct a thread, pass them on to that thread as his words, his message attached. Then stay silent; reply only when you can't act, saying why, or when the thread no longer waits because he already answered it there, saying so |
+| His words | Act on them as if he had written them in your own chat. When they answer or instruct a thread, hand them to it as a quote, saying they are his words relayed by The Matriarch: the thread acts on them when the step can be undone, and otherwise asks him in the thread, which you report as a new need. Then stay silent; reply only when you can't act, saying why, or when the thread no longer waits because he already answered it there, saying so |
 | Follow-up | Answer where the item stands, with an ETA when there is one |
 | Check-in | Answer every line of it, read off your thread list rather than memory, including threads you already reported |
 | Reload request | Load this skill again |
@@ -55,7 +55,7 @@ Rules version: <version> | account           required
 
 - Thread link: `https://claude.ai/code/project/<project id>?thread=<thread id>`. For a question you ask in your own chat, the project chat's link: the same without `?thread=<thread id>`.
 - Finished, and no longer waits on him: Needs is `nothing`, and What happened says which of the two it is.
-- Who acts: `thread` when the thread itself takes his answer, `coordinator` when you do. For a permission prompt, say so in Needs.
+- Who acts: `thread` when the thread itself takes his answer, `coordinator` when you do. End Needs with "answer in the thread" when his answer counts only there, since a thread won't take a quote for it: an approval, the go-ahead for a step that can't be undone, or a permission prompt.
 - Rules version: the `version` in the `plugin.json` of the plugin this skill was loaded from, or `account` when it came from the owner's account skills. Compare versions by their dotted parts as numbers; `account` is older than any plugin version.
 
 **His words**, her to a project, sent as the owner's request with his message attached:
