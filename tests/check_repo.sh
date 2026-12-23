@@ -705,7 +705,9 @@ stands_without_design_ids() { local row; row=$(standing_row "$1") && ! grep -E '
 for a in A{21..33}; do check "#142 assumption $a is Standing, with no bracketed design id" stands_without_design_ids "$a"; done
 check "#142 assumptions measure that a project chat books one-off wakes only" assumptions_measured_has '^- 2026-12-22' 'one-off wakes' 'no tool to book a repeating task'
 check "#142 assumptions measure what the lookup lists, and the card's limit" assumptions_measured_has '^- 2026-12-22' 'lookup' '2,000 characters'
-check "#142 assumptions measure what the first live setup showed" assumptions_measured_has '^- 2026-12-23' 'ask_to_message_session' 'always allow' 'message id' 'own_followup'
+check "#142 assumptions measure how first contact goes out" assumptions_measured_has '^- 2026-12-23' 'ask_to_message_session' 'approval'
+check "#142 assumptions measure what the Allow card tells her" assumptions_measured_has '^- 2026-12-23' 'allow once' 'always allow'
+check "#145 assumptions measure the card tap and the wake's cancel suggestion" assumptions_measured_has '^- 2026-12-23' 'message id' 'own_followup'
 check "#142 the lexicon has no Matriarch entry" lacks docs/lexicon.md -iE '^\*\*[^*]*matriarch'
 check "#142 the usage guide's setup example is at 0.6.0" grep -qE '^ *Set up with code-projects 0\.6\.0\.$' "$guide"
 check "#142 the usage guide no longer names 0.5.0" lacks "$guide" -F 'code-projects 0.5.0'

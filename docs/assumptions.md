@@ -27,7 +27,7 @@ What this marketplace's designs rest on without having verified, each with how y
 | A24 | A report's urgency reason, its project's kind, and the project's own priority are enough to rank items across projects. | code-projects / matriarch | The owner reorders her often for the same reason. |
 | A25 | A coordinator acts on the owner's words when The Matriarch sends them as his request with his message attached; his words are copied as his only within about 10 minutes of his writing them. | code-projects / claude.ai | A relayed answer is ignored, or the coordinator asks him again. |
 | A26 | A coordinator can pass the owner's copied words on to its thread so the thread receives them as his. | code-projects / claude.ai | A relayed answer reaches a thread as the coordinator's words only. |
-| A27 | A coordinator adds the pointer line to its instructions when The Matriarch's first message asks, seen by the owner on the Allow card or carrying his words. | code-projects / matriarch | A coordinator leaves the line out after first contact. |
+| A27 | A coordinator adds the pointer line to its instructions when The Matriarch's first message asks, seen and allowed by the owner on the Allow card, which can't carry his words. | code-projects / matriarch | A coordinator leaves the line out after first contact. |
 | A28 | An active project's chat keeps running, and Always allow also lets a message start a stopped chat, so a check-in needs no tap from the owner. | code-projects / claude.ai | A send to a connected project fails with "chat isn't running" or shows an Allow card. |
 | A29 | A one-off wake starts The Matriarch's chat if it has stopped. | code-projects / claude.ai | A check-in wake doesn't run. |
 | A30 | A plain skill name in a project's instructions finds the plugin's prefixed skill. | code-projects / claude.ai | A coordinator can't load `reporting-to-the-matriarch` by its plain name. |
@@ -48,8 +48,10 @@ What this marketplace's designs rest on without having verified, each with how y
 - 2026-12-10: the coordinator has no direct tracker or GitHub access; checks against either run in a thread.
 - 2026-12-10, hourly-wake spike: 12 of 12 self-scheduled wakes arrived over about 70 minutes with nothing posted; one hour is the minimum interval for a recurring task; the scheduler shows only a task's last run.
 - 2026-12-22, the coordinator's own tool list: a project chat can book one-off wakes to the minute, by delay or by clock time with a time zone, and list and cancel its own; it has no tool to book a repeating task, and it can delete only a wake it booked itself.
-- 2026-12-22, the coordinator's tests and the claude-projects docs: the project lookup lists only the owner's own projects, archived ones dropped; the first message between two projects shows an Allow card that holds at most 2,000 characters; Deny "doesn't send the message".
-- 2026-12-23, first live setup: `send_message` refuses a first message to a project, which goes through `ask_to_message_session` and can't carry the owner's messages; the card's result says that he allowed it, not whether he chose Always allow; a tap on a decision card reaches the coordinator without a message id; a wake booked with `own_followup` returns a suggestion to cancel it unless the owner or the instructions asked for it.
+- 2026-12-22, the coordinator's tests and the claude-projects docs: the project lookup lists only the owner's own projects, archived ones dropped; the first message between two projects shows an Allow card that holds at most 2,000 characters; the docs say Deny "doesn't send the message".
+- 2026-12-23, the trial: a first message to another project goes only through `ask_to_message_session` (`send_message` refuses it), and its card has no field for the owner's messages, so his Allow is the approval.
+- 2026-12-23, the trial: the Allow card's result tells the sending chat that the owner allowed the message, but not whether he chose Allow once or Always allow.
+- 2026-12-23, the trial: a tap on a decision card reaches the coordinator without a message id; a wake booked with `own_followup` returns a suggestion to cancel it unless the owner or the instructions asked for it.
 
 From the ship-flow eval spike, Claude Code on Linux cloud, `claude-opus-5-5`, 2026-11-10:
 
