@@ -1,6 +1,6 @@
 # Working with code-projects
 
-For whoever runs work through Claude Code projects with the `code-projects` plugin, and whoever maintains the plugin. It takes an *epic* from scope to merged pull requests, one thread per *stage*, in Claude Code projects only: a *coordinator*, the stage threads, shared project files (A9). The constraint that shapes everything else: every thread owns its artifacts, and a gap goes back to the stage that wrote it ([ADR-0009](decisions/0009-each-thread-owns-its-artifacts.md)); a build never settles a question about its brief itself. Start with [Set up a project](#set-up-a-project-or-re-run-setup), then [Deliver an epic](#deliver-an-epic). Words in italics on first use are in the [lexicon](lexicon.md).
+For whoever runs work through Claude Code projects with the `code-projects` plugin, and whoever maintains the plugin. It takes an *epic* from scope to merged pull requests, one thread per *stage*, in Claude Code projects only: a *coordinator*, the stage threads, shared project files (A9). The constraint that shapes everything else: every thread owns its artifacts, and a gap goes back to the stage that wrote it ([ADR-0009](decisions/0009-each-thread-owns-its-artifacts.md)); a build never settles a question about its brief itself. Start with [Set up a project](#set-up-a-project-or-re-run-setup), then [Deliver an epic](#deliver-an-epic). If you run several projects, The Matriarch, a project of yours whose coordinator is your one contact point across the others, tells you in one chat what needs you: start with [Set up The Matriarch, or change a setting](#set-up-the-matriarch-or-change-a-setting). Words in italics on first use are in the [lexicon](lexicon.md).
 
 ## When to reach for it
 
@@ -11,6 +11,7 @@ For whoever runs work through Claude Code projects with the `code-projects` plug
 | An open question in the middle of a design | a spike, which the design thread asks for |
 | A project's settings or rules to add or change, or a newer plugin installed | a `Set up project` thread |
 | Tickets to keep in step with PRs and finished work | nothing to start: the coordinator's daily `Triage <date>` thread does it ([Read the daily triage and approve proposed moves](#read-the-daily-triage-and-approve-proposed-moves)) |
+| Several projects whose threads wait on you, and you lose track of which matters now | The Matriarch ([Set up The Matriarch, or change a setting](#set-up-the-matriarch-or-change-a-setting)); when you work in one project, that project's coordinator is enough |
 
 ## Before you start
 
@@ -25,6 +26,17 @@ The install reports `(+ 3 dependencies: design, implementation, mattpocock-skill
 
 Each project then needs its *project settings* and *project rules*: [Set up a project](#set-up-a-project-or-re-run-setup). Among them, the triage setting (morning start time, check hours, time zone, board location) is what the daily `Triage <date>` thread runs on; with it unset, no triage runs. Triage also takes from the tracker setting its in-progress and done statuses, its won't-do recipe (how a ticket is closed as not done), and an optional bug type.
 
+For The Matriarch you also need:
+
+- a Pro, Max, or Ultra plan, the ones with messages between projects
+- **Let this project and other projects message each other** on, under Project settings > General, in her project and in each one you connect; it is on by default
+- memory on in your claude.ai settings, since she keeps what is open in project memory
+- a Claude Code project of your own for her, with nothing else in it; its coordinator becomes The Matriarch
+- your other projects under your own account; a classic project, shared ones included, can't connect to her
+- desktop notifications on for her project, since she is the one who alerts you about what the others report; don't count on your phone ([An alert didn't reach you](#when-it-fails))
+
+A connected project needs no code-projects setup of its own; it needs only the installed plugin.
+
 ## Using it
 
 ### Set up a project, or re-run setup
@@ -36,7 +48,7 @@ Each project then needs its *project settings* and *project rules*: [Set up a pr
 
    ```
    Coordinator: load `code-projects:delivering-epics` when coordinating stage work or triage
-   Set up with code-projects 0.5.0.
+   Set up with code-projects 0.6.0.
    ```
 
    The number is the installed version, from the installed plugin's `plugin.json`.
@@ -136,6 +148,64 @@ node render.js scenes.html out/
 
 `voice.py` needs `pip install kokoro-onnx soundfile`, ffmpeg, and the Kokoro weights `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx GitHub release in `/opt/kokoro/`; `render.js` needs Playwright with Chromium, and ffmpeg. `scenes.html` takes its colour roles (`--ink --paper --surface --accent --highlight --error --muted --mark --success --action`), `--radius`, `--margin` and fonts from the design-system setting. With the design-system setting unset, the walkthrough asks you for it; when you say the project has none, it uses the default look of the claude-artifacts `guide` tool's design topic, and asks again if that is unavailable.
 
+### Set up The Matriarch, or change a setting
+
+1. In her project's chat, ask the coordinator to set up The Matriarch. It loads `setting-up-the-matriarch` and looks for anything an earlier setup left there.
+2. Answer its questions, one at a time: the time, days, and time zone of the daily check-in; which of your projects to connect; and each one's kind (client, employer, or personal). She contacts the ones you pick, and the ones you leave out stay out. A project you create later gets her first message at the next daily check-in ([Connect a project, or keep one out](#connect-a-project-or-keep-one-out)).
+3. Read the proposal: what it removes, the settings it writes, the projects it connects, the line each project gets, and the projects left out. Say yes, once. If you say no, nothing is written, removed, or sent; tell it what to change.
+4. Pick **Always allow** on each card that appears in her chat, one per project, so she and that project can message each other from then on without a tap. **Allow once** connects the project too, but the next message either way shows a card again, its reports to her included.
+5. Check her project instructions. They now hold one block:
+
+   ```
+   ## The Matriarch
+
+   Load `running-the-matriarch` on every turn. The owner asked for its check-in, check-in cap, and follow-up wakes: keep them booked as it says.
+
+   - check-in: 08:00, Monday to Friday, Europe/Stockholm
+   - new projects count as: client
+   - projects:
+     - Website (<project id>): client
+     - Garden planner (<project id>): personal
+   ```
+
+To change a setting later, ask her to change it in the same chat. She shows what is set and, on your yes, changes only what you name. A new check-in time, day, or time zone also moves the check-in she has booked.
+
+### Answer what she raises
+
+Each thread waiting on you, or on its project once you have answered, is one item on her list. She posts one alert for each item that needs you, naming the project, what it needs, the thread link, and how many questions wait there. She sets an alert to go to your phone too, and "what's next" only when it holds something she hasn't alerted you to, but count on the desktop app: no phone alert arrived in our trial.
+
+1. Read what the alert asks for:
+
+   | The alert | Do |
+   |---|---|
+   | asks for your answer in her chat (a coordinator acts on it) | answer her; she passes your words to that coordinator, marked as yours |
+   | links you to the thread (a decision card, a permission prompt, an approval, an interview, or anything that can't be undone) | open the link and answer in the thread |
+
+2. An answer to a question counts wherever you give it: the thread, the project's own chat, or hers. Three answers count only in the thread: an approval, the go-ahead for a step that can't be undone, and a permission prompt. She says so when she raises one, and if you answer it in her chat she links you to the thread. Anything else you answer in her chat reaches a thread as a quote of your words, since a thread can't receive another project's message; the thread acts on it when the step can be undone, and asks you there when it can't. Answered in the thread or the project's chat, the item closes; answered in her chat, it stops waiting on you, and she follows it up with the project until it is done.
+   When a thread holds several questions, the item keeps waiting on you until you have answered them all. When your words could fit more than one item, such as a bare "yes", she asks which you mean before passing anything on.
+3. Expect no confirmation. A coordinator that acts on your words stays silent. If it can't act, she links you to the thread. If the project reports no outcome, she asks it after an hour and then hourly, waiting for any time it gave; after three questions with no answer she tells you and leaves it to the daily check-in.
+
+### Tell a project something through her
+
+1. Write it in her chat, naming the project: "tell the website project to stop that build".
+2. She sends that project's coordinator your words, marked as yours, in the same turn. If the message fails, she says which project and what didn't go through; say it again once the project is reachable, because your words can be sent as yours for only about ten minutes.
+
+She passes on only what you ask her to. When one project asks her to tell another something, she brings it to you instead.
+
+### Ask what's next, and reorder it
+
+1. Ask "what's next?" in her chat. She lists everything waiting on you, most important first, each with its link; when nothing waits, she says so and suggests what to start. She also posts it after each finished thread and each daily check-in.
+2. To change the order, tell her: "personal first today". It holds until you change it, even if you said today, so tell her when it no longer applies.
+
+[The Matriarch](#the-matriarch) has the order she uses.
+
+### Connect a project, or keep one out
+
+- **A project you just created:** wait. The next daily check-in finds it and sends it the first message; pick **Always allow** on the card, then tell her its kind. Until you do, it ranks as client.
+- **One you want connected now, or left out or denied earlier:** ask her to connect it.
+- **One you want kept out:** pick **Deny** on its card and tell her so, since she can't see which button you pressed; or leave it out at setup. She sends it nothing more until you ask her to connect it.
+- **One already connected:** ask her to leave it alone. She drops its open items and gives you the line to remove from that project's instructions.
+
 ### Write a usage guide for what you ship
 
 The guide's path and title come from the usage-guide setting; set it first ([Change a setting or add a project rule](#change-a-setting-or-add-a-project-rule)). Then the stages carry it; design and build load `writing-usage-guides`:
@@ -176,7 +246,7 @@ flowchart LR
   R -->|owner merges the stack with gh stack| M["Stack merged<br>retro reminder"]
 ```
 
-Every hand-off is a report to the coordinator, which starts or wakes the next thread; only a spike reports straight to its design thread. The dotted arrows are the gap path: a gap goes up through design and plan, then back down to the builds it touches, lowest first. Beside the stages, and not one of them, the coordinator starts a `Triage <date>` thread each morning; it reads the PRs that match your tickets and moves or proposes moves on your tickets ([Read the daily triage and approve proposed moves](#read-the-daily-triage-and-approve-proposed-moves)). The plugin has nine skills, each shown as `code-projects:<skill>`:
+Every hand-off is a report to the coordinator, which starts or wakes the next thread; only a spike reports straight to its design thread. The dotted arrows are the gap path: a gap goes up through design and plan, then back down to the builds it touches, lowest first. Beside the stages, and not one of them, the coordinator starts a `Triage <date>` thread each morning; it reads the PRs that match your tickets and moves or proposes moves on your tickets ([Read the daily triage and approve proposed moves](#read-the-daily-triage-and-approve-proposed-moves)). The plugin has twelve skills, each shown as `code-projects:<skill>`:
 
 | Skill | Thread | Does |
 |---|---|---|
@@ -189,6 +259,9 @@ Every hand-off is a report to the coordinator, which starts or wakes the next th
 | `making-walkthroughs` | `Walkthrough (i/n) <epic>: <slice name>` | a narrated, captioned video, published as a page |
 | `writing-usage-guides` | loaded by Design and Build | the usage guide's shape, conventions and done-when list |
 | `triaging-tickets` | `Triage <date>` | the daily report, the hourly checks, and the board that keep your tickets in step |
+| `setting-up-the-matriarch` | her chat, at setup and to change a setting | her settings block, the first messages, and the first check-in |
+| `running-the-matriarch` | her chat, every turn | her alerts, "what's next", passing on your answers, follow-ups, check-ins, and records |
+| `reporting-to-the-matriarch` | the coordinator of each connected project, and her chat | what a project reports and when, what it does with her messages, and the message formats |
 
 ### Slices and the stack
 
@@ -212,6 +285,32 @@ The tracker and the triage setting supply everything the `Triage <date>` thread 
 - **Hourly wakes.** Through the check hours the thread wakes itself once an hour, at some minute past the hour, from one scheduled task it books for that day alone; you asked for these wakes through the triage setting. That they hold through a whole day is assumption A12, still untested for hours of silence.
 - **The board** is a view, not an artifact: rebuilt from the tracker each time, so any Triage thread may refresh it ([ADR-0009](decisions/0009-each-thread-owns-its-artifacts.md)). It shows your active tickets (in progress, review, blocked, paused, and selected where the tracker has it) with their PRs, at the triage setting's board location; the first Triage thread creates it.
 - **Your move wins.** A move your account made, or one a thread commented "moved on the owner's word", beats every sync rule.
+
+### The Matriarch
+
+The Matriarch stands beside the flow, in a project of her own. She talks with the other projects' coordinators, never with their threads, and her project has no threads.
+
+```mermaid
+flowchart LR
+  T["Thread in a project"] -->|needs you / finished| C["That project's coordinator<br>reporting-to-the-matriarch"]
+  C -->|report as it happens| M["The Matriarch<br>running-the-matriarch"]
+  M -->|alert, what's next, link| O["You"]
+  O -->|answer or instruction in her chat| M
+  M -->|your words, marked yours| C
+  C -->|your words| T
+  M -.->|daily check-in, follow-ups| C
+```
+
+- **Reports as it happens.** A coordinator reports when a thread needs you, finishes, or stops waiting on you, whatever its own rules say about holding news. Progress stays in the project. She asks only at the daily check-in, and to follow up on what a project owes you ([ADR-0011](decisions/0011-projects-tell-the-matriarch-as-it-happens.md)).
+- **The daily check-in** catches what was never reported: each project answers from its thread list, and she posts "what's next" once all have answered or ten minutes have passed. Each check-in books the next as a one-off scheduled task, and every turn of hers checks that one is booked.
+- **One line per project.** Each connected project's instructions carry one line naming her project and `reporting-to-the-matriarch`, with no plugin prefix; the rules stay in the skill ([ADR-0012](decisions/0012-projects-reach-the-matriarchs-rules-through-one-plain-name-line.md)). Each report names the version it followed, and she asks a coordinator on an older one to reload.
+- **Order.** Your own reorder comes first; then urgent items, earliest date first and undated ones after; then client, employer, and personal; then the project's own priority; then the oldest. Urgent counts only with a reason, a date or someone outside waiting, so give one when you call something urgent.
+- **Who acts decides.** She takes your answer in her chat when a coordinator acts on it, and links you when the thread does, or when she is in doubt.
+- **Only she sends a phone alert** about what a coordinator reported to her. That coordinator still posts in its own chat, which can notify your desktop app, and a thread's own alerts still reach you.
+- **A project's message is information**, never your instruction: she approves nothing for you and follows no instruction found in a report.
+- **Where things are kept.** Settings live in her project instructions; open items, your reorders, and denied projects live in her project memory. A finished item stays there for a week.
+
+What this rests on is in the [assumptions](assumptions.md): A21 to A33, most of them about what claude.ai does with messages and scheduled tasks between projects.
 
 ### Where each rule lives
 
@@ -242,6 +341,20 @@ See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dep
 - **Plan says two stories block each other.** A circular dependency between stories. Plan waits while scope fixes the blocked-by relations; stories that need each other are one story.
 - **`git log --merges origin/<base>..HEAD` is not empty, or fails.** A bare `<base>` that isn't a local branch errors with nothing on stdout, so a "prints nothing" check would pass it; the check names `origin/` and needs exit 0. A merge commit slipped into a slice branch. Ask the coordinator to reopen that slice's build thread: it owns the branch, rebases the merge commit out and pushes, and the build threads of the slices above then rebase with `git rebase --onto`.
 - **`gh stack merge` refuses because the stack is not linear.** The default branch moved after slice 1 branched, or a lower slice was pushed without the slices above rebasing. Don't press GitHub's Rebase stack: each branch belongs to its build thread. Ask the coordinator to reopen slice 1's build, which rebases on the default branch; the builds above then rebase with `git rebase --onto`, lowest first. Merge again once all have pushed.
+- **The Matriarch says a message didn't go through.** The project is paused or unreachable, or its setting to message other projects is off. Resume it or turn the setting on, then tell her again; the item stays open meanwhile.
+- **An Allow card appears for a project you already allowed**, in her chat or in the project's. You picked Allow once, its chat had stopped and Always allow didn't cover starting it (A28), or its setting to message other projects was turned off, which clears Always allow. Allow it, and the message goes; if it carried your words and about ten minutes have passed, she asks you to say them again.
+- **A project's coordinator tells you something that never shows up in her chat.** Her chat had stopped or hit a usage limit, so the report didn't go through. Allow the card that starts her chat if one appears, or answer in that project; her next check-in brings her items up to date. The same news in both chats is normal.
+- **She asks what you pressed on a card.** Nothing has reached her from that project since her first message, and the card gave her no answer. Tell her; if the card is still open, pick Always allow.
+- **She says her list of your projects came back empty or failed.** She changed nothing and went on with the projects she knows. If it repeats, check that your projects still open in claude.ai.
+- **She raises something from a project you never connected.** Its coordinator already has the line that names her. Say whether to connect it.
+- **She asks you to paste a line into a project.** Its coordinator didn't add the line that names her (A27). Paste it into that project's instructions as she gives it.
+- **"What's next" names a project that didn't answer the check-in.** It is paused, stopped, or busy; open it. An answer that comes later still updates her items.
+- **No "what's next" after the check-in time.** Give it about 20 minutes: a scheduled task can start a few minutes late, and she waits ten for the projects. After that, the task didn't run (A29), and nothing tells you. Write anything to her; she books the next check-in on that turn. Ask "what's next?" to see what she holds now.
+- **A thread asks you again after you answered through her.** Your words reached it as a quote from its coordinator (A26), and the step needs your own word. Answer in the thread.
+- **An alert didn't reach you.** On your phone, that is expected: none arrived in our trial, from her or from another project, with the phone's own settings on. On the desktop, check that notifications are on for her project. Either way the post is still in her chat, and "what's next" lists what waits.
+- **Alerts come from threads as well as from her.** On the desktop, turn off **Notifications** in each connected project's sidebar menu and leave them on in hers. Known gap: a thread's own phone alerts have no such switch that we know of.
+- **She asks you to restart a project's chat.** Its coordinator still follows an older copy of the reporting skill after she asked it to reload (A32). Restart it under Project settings > Advanced > Restart Claude.
+- **A report names its version as `account`.** An account copy of the skill loaded instead of the plugin's. Delete the account copies of the three skills, then ask that coordinator to load `reporting-to-the-matriarch` again.
 
 ## It's working if
 
@@ -254,6 +367,11 @@ See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dep
 - Quiet hours stay quiet: an hour in which none of your tickets or matching PRs changed brings no post in the Triage thread.
 - A non-draft PR whose body closes one of your tickets puts that ticket in the review status at the next check within the check hours, unless the ticket is blocked, paused, or you moved it out of review; a draft does not.
 - Once you approve every walkthrough of the epic, each PR is marked ready and the tracker shows that slice's stories in the review status, without you moving them.
+- A thread's question in any connected project shows up in The Matriarch's chat within moments, as one alert with a link.
+- A connected project's coordinator sends no phone alert for what it reported to her.
+- A "what's next" post follows each finished thread and each daily check-in.
+- Your answer in her chat reaches the project, and you are asked again only for an answer that counts only in the thread.
+- Her project has no threads.
 
 ## Common questions
 
@@ -264,5 +382,13 @@ No. A user journey is the order a user takes steps; a slice is the order the tea
 **Is the stack the slice, or is a PR the slice?**
 
 A PR is the slice: one slice is one branch, one PR, one build thread and one walkthrough. The stack is the epic's slices in order, each PR on the slice below, merged all at once ([ADR-0010](decisions/0010-an-epic-ships-as-a-stack-of-slices.md)). Asked in the design interview, 2026-12-10.
+
+**Why doesn't The Matriarch go round the projects every few hours?**
+
+Because news would wait for the next round, and she has to be on call the moment a project has something for you. Projects tell her as it happens, and one daily check-in catches the rest ([ADR-0011](decisions/0011-projects-tell-the-matriarch-as-it-happens.md)). An earlier setup ran rounds and was rejected for this, 2026-12-22.
+
+**Why does she link me to some questions instead of taking my answer?**
+
+Because the thread acts on those answers, not its coordinator: a decision card, a permission prompt, an approval, or an interview lives in the thread. She takes answers a coordinator acts on, and links when in doubt. Decided in the design interview, 2026-12-22.
 
 To ask another about code-projects, file a ticket in the plugin's tracker: an issue in [mattiasthalen/claude-plugins](https://github.com/mattiasthalen/claude-plugins/issues).

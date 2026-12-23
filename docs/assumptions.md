@@ -21,6 +21,19 @@ What this marketplace's designs rest on without having verified, each with how y
 | A18 | The coordinator gets a turn when a thread resolves, with the map loaded. | code-projects / coordinator | A thread resolves with a newer plugin installed and no nudge follows within the hour. |
 | A19 | A setup thread and the coordinator see the same installed version. Threads get a fresh copy at start, so a stale coordinator is the likely failure, and it fails silent. | code-projects / claude.ai | A thread shows an installed version newer than the block's and no nudge follows its resolve within the hour (or setup records a version the coordinator reports as older). |
 | A20 | The coordinator can create a recurring scheduled task for itself, so it wakes each morning to start the day's Triage thread (the spike probed a thread, not the coordinator). | code-projects / triage | No Triage thread appears on a morning with the triage setting set. |
+| A21 | A connected project's coordinator reports to The Matriarch whenever a thread needs the owner or finishes; only its instructions make it, and nothing checks but the daily check-in. | code-projects / matriarch | A check-in finds a thread waiting on the owner that was never reported. |
+| A22 | A message from another project gives the receiving coordinator a turn within moments (seen twice, 2026-12-22; not documented). | code-projects / claude.ai | A report sits unhandled in The Matriarch's chat. |
+| A23 | The owner is notified when The Matriarch posts: the desktop app notifies by default, except while he views her project. | code-projects / claude.ai | An alert doesn't reach his desktop. |
+| A24 | A report's urgency reason, its project's kind, and the project's own priority are enough to rank items across projects. | code-projects / matriarch | The owner reorders her often for the same reason. |
+| A25 | A coordinator acts on the owner's words when The Matriarch sends them as his request with his message attached; his words are copied as his only within about 10 minutes of his writing them. | code-projects / claude.ai | A relayed answer is ignored, or the coordinator asks him again. |
+| A26 | A thread acts on the owner's words when its coordinator hands them on as a quote from The Matriarch, for a step that can be undone; an approval or a step that can't be undone waits for his own word in the thread. | code-projects / claude.ai | A thread ignores a quoted answer to a step that can be undone, or acts on a quote as his approval. |
+| A27 | A coordinator adds the pointer line to its instructions when The Matriarch's first message asks, seen and allowed by the owner on the Allow card, which can't carry his words. | code-projects / matriarch | A coordinator leaves the line out after first contact. |
+| A28 | An active project's chat keeps running, and Always allow also lets a message start a stopped chat, so a check-in needs no tap from the owner. | code-projects / claude.ai | A send to a connected project fails with "chat isn't running" or shows an Allow card. |
+| A29 | A one-off wake starts The Matriarch's chat if it has stopped. | code-projects / claude.ai | A check-in wake doesn't run. |
+| A30 | A plain skill name in a project's instructions finds the plugin's prefixed skill. | code-projects / claude.ai | A coordinator can't load `reporting-to-the-matriarch` by its plain name. |
+| A31 | A running coordinator follows a line added to its project instructions from its next turn, without a restart. | code-projects / claude.ai | A coordinator that added the pointer line doesn't report until its chat restarts. |
+| A32 | Loading a skill again in a running chat reads the skill's current text. | code-projects / claude.ai | A report sent after a reload still names the old rules version. |
+| A33 | A thread waiting on the owner is not resolved by the platform's one-week inactivity rule, or is resolved in a way its coordinator can tell apart from finished work. | code-projects / claude.ai | A thread that waited on him shows as finished with nothing he did. |
 
 ## Measured
 
@@ -34,6 +47,13 @@ What this marketplace's designs rest on without having verified, each with how y
 - 2026-12-10, CLI 2.1.341: a thread reads the synced `plugin.json` directly; the coordinator's chat carries `created_at` on its messages, enough for the once-an-hour check.
 - 2026-12-10: the coordinator has no direct tracker or GitHub access; checks against either run in a thread.
 - 2026-12-10, hourly-wake spike: 12 of 12 self-scheduled wakes arrived over about 70 minutes with nothing posted; one hour is the minimum interval for a recurring task; the scheduler shows only a task's last run.
+- 2026-12-22, the coordinator's own tool list: a project chat can book one-off wakes to the minute, by delay or by clock time with a time zone, and list and cancel its own; it has no tool to book a repeating task, and it can delete only a wake it booked itself.
+- 2026-12-22, the coordinator's tests and the claude-projects docs: the project lookup lists only the owner's own projects, archived ones dropped; the first message between two projects shows an Allow card that holds at most 2,000 characters; the docs say Deny "doesn't send the message".
+- 2026-12-23, the trial: a first message to another project goes only through `ask_to_message_session` (`send_message` refuses it), and its card has no field for the owner's messages, so his Allow is the approval.
+- 2026-12-23, the trial: the Allow card's result tells the sending chat that the owner allowed the message, but not whether he chose Allow once or Always allow.
+- 2026-12-23, the trial: `message_thread` refuses a message from another project, so a coordinator can't pass on the owner's words that The Matriarch relayed as his; the thread gets only the coordinator's quote and won't take it as his approval.
+- 2026-12-23, the trial: no project post reached the owner's iPhone with the post's phone alert on and the phone's notification settings on, from The Matriarch or from another project; the cause is unknown, and the docs promise notifications only in the desktop app.
+- 2026-12-23, the trial: a tap on a decision card reaches the coordinator without a message id; a wake booked with `own_followup` returns a suggestion to cancel it unless the owner or the instructions asked for it.
 
 From the ship-flow eval spike, Claude Code on Linux cloud, `claude-opus-5-5`, 2026-11-10:
 

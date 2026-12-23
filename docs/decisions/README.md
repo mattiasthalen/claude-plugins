@@ -16,6 +16,8 @@ Architecture decision records for this marketplace, in Michael Nygard's format. 
 | [0008](0008-code-projects-declares-its-upstream-plugins-unpinned-and-uncopied.md) | code-projects declares its upstream plugins, unpinned and uncopied | Accepted |
 | [0009](0009-each-thread-owns-its-artifacts.md) | Each thread owns its artifacts; a gap goes back to the stage that wrote it | Accepted |
 | [0010](0010-an-epic-ships-as-a-stack-of-slices.md) | An epic ships as a stack of slices, each one pull request of whole stories | Accepted |
+| [0011](0011-projects-tell-the-matriarch-as-it-happens.md) | Projects tell The Matriarch as it happens; one daily check-in catches the rest | Accepted |
+| [0012](0012-projects-reach-the-matriarchs-rules-through-one-plain-name-line.md) | Projects reach The Matriarch's rules through one plain-name line in their instructions | Accepted |
 
 ## Conventions
 
