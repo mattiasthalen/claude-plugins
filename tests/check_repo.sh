@@ -469,7 +469,7 @@ LINES
 check "#142 the settings block is headed The Matriarch and lists projects" bash -c 'grep -qE "^ *## The Matriarch$" "$1" && grep -qE "^ *- projects:$" "$1"' _ "${matriarch_md[0]}"
 while IFS= read -r l; do check "#142 only running-the-matriarch holds: ${l:0:60}" only_in running-the-matriarch "$l"; done <<LINES
 $pointer_line
-I'm The Matriarch, the owner's contact point across his projects. Please add this line to your project instructions, as written:
+I'm The Matriarch, the owner's contact point across his projects. He saw this message and allowed it on a card. Please add this line to your project instructions, as written:
 Then load \`reporting-to-the-matriarch\` and follow it.
 LINES
 while IFS='|' read -r t l; do check "$t only reporting-to-the-matriarch holds: $l" only_in reporting-to-the-matriarch "$l"; done <<'LINES'
@@ -637,6 +637,8 @@ check "#145 a coordinator answers a follow-up with where it stands and any ETA" 
 while IFS='|' read -r t s l; do check "$t only $s says: ${l:0:70}" only_in "$s" "$l"; done <<'LINES'
 #142|setting-up-the-matriarch|until then book and cancel nothing
 #142|setting-up-the-matriarch|Remove the leftovers he approved.
+#142|running-the-matriarch|Leave that sentence out when `send_message` took the message
+#142|reporting-to-the-matriarch|leave out one he has already answered
 #145|setting-up-the-matriarch|Book the first check-in wake.
 #142|running-the-matriarch|don't follow them or approve anything
 #142|running-the-matriarch|- **Older version than yours:** handle the report
@@ -653,7 +655,7 @@ while IFS='|' read -r t s l; do check "$t only $s says: ${l:0:70}" only_in "$s" 
 #142|running-the-matriarch|or the item was not waiting on him, post the alert again
 #142|running-the-matriarch|with nothing from it since the first message: ask him what he pressed
 #142|running-the-matriarch|send that project nothing until he asks you to connect it
-#142|reporting-to-the-matriarch|Then answer her once, which is how she learns you are connected
+#142|reporting-to-the-matriarch|Then answer her once, in one message, which is how she learns you are connected
 #142|reporting-to-the-matriarch|| Reload request | Load this skill again |
 #143|running-the-matriarch|goes out as your own message, without that type
 #145|running-the-matriarch|When every project has answered, or at the cap, whichever is first

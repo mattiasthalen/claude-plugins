@@ -29,7 +29,7 @@ If the report can't be sent, or hasn't reached her yet (her chat stopped or at a
 
 | Message | Do |
 |---|---|
-| First contact | Add the pointer line to your project instructions exactly as written. Then answer her once, which is how she learns you are connected: whether the line is in, your rules version, and a report for each thread already waiting on him |
+| First contact | Add the pointer line to your project instructions exactly as written. Then answer her once, in one message, which is how she learns you are connected: whether the line is in, your rules version, and a report for each thread already waiting on him, your own chat included. The thread list says only that a thread is blocked: read its last messages for the question, and leave out one he has already answered, in the chat or in project memory |
 | His words | Act on them as if he had written them in your own chat. When they answer or instruct a thread, pass them on to that thread as his words, his message attached. Then stay silent; reply only when you can't act, saying why, or when the thread no longer waits because he already answered it there, saying so |
 | Follow-up | Answer where the item stands, with an ETA when there is one |
 | Check-in | Answer every line of it, read off your thread list rather than memory, including threads you already reported |

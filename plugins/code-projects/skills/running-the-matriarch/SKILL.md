@@ -128,7 +128,7 @@ An answer after the cap is handled like a report: it updates the items, and post
 Connect a project when setup or the owner asks, or when a check-in finds it new. Until he has allowed the two projects to message each other, `send_message` refuses this first message; send it with `ask_to_message_session`, whose card shows him the whole text, at most 2,000 characters:
 
 ```text
-I'm The Matriarch, the owner's contact point across his projects. Please add this line to your project instructions, as written:
+I'm The Matriarch, the owner's contact point across his projects. He saw this message and allowed it on a card. Please add this line to your project instructions, as written:
 
 Coordinator: load `reporting-to-the-matriarch` when a thread needs the owner, stops waiting on him, or finishes, and when The Matriarch messages. The Matriarch is the project `<her project name>`.
 
@@ -137,7 +137,7 @@ Then load `reporting-to-the-matriarch` and follow it.
 
 The line starting `Coordinator:` is the **pointer line**. `<her project name>` is this project's name, read from the project itself; when another of his projects has the same name, add this project's id after it. Copy no other reporting rule into a project; the skill holds them.
 
-- **Before you send,** tell him a card may appear here, and to pick **Always allow**, so later messages between the two projects, its reports to you included, need no tap. The card can't carry his messages; his Allow on it is his approval.
+- **Before you send,** tell him a card may appear here, and to pick **Always allow**, so later messages between the two projects, its reports to you included, need no tap. The card can't carry his messages; his Allow on it is his approval, which the message says. Leave that sentence out when `send_message` took the message and no card was shown.
 - **Record** the project as `waiting for allow`, with its `first_message` time. It is `connected` once the card's result says he allowed it, anything from it reaches you, its coordinator's reply to the first message included, or he says so. The result doesn't tell Always allow from Allow once. He says he pressed Deny: record `denied`, and take the project out of the settings block.
 - **After Allow once,** later messages between the two projects show cards again. A Deny on one of those means that message didn't go: the project stays connected; ask him whether to leave it alone. If it was a relay, it counts as failed.
 - **Ask its kind** once sent, unless he has already given it, and add the project to the settings block on his answer.
