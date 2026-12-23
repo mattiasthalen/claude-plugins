@@ -48,7 +48,8 @@ What this marketplace's designs rest on without having verified, each with how y
 - 2026-12-10: the coordinator has no direct tracker or GitHub access; checks against either run in a thread.
 - 2026-12-10, hourly-wake spike: 12 of 12 self-scheduled wakes arrived over about 70 minutes with nothing posted; one hour is the minimum interval for a recurring task; the scheduler shows only a task's last run.
 - 2026-12-22, the coordinator's own tool list: a project chat can book one-off wakes to the minute, by delay or by clock time with a time zone, and list and cancel its own; it has no tool to book a repeating task, and it can delete only a wake it booked itself.
-- 2026-12-22, the coordinator's tests and the claude-projects docs: the project lookup lists only the owner's own projects, archived ones dropped; the first message between two projects shows an Allow card that holds at most 2,000 characters; the docs name no way for the sender to learn which button the owner pressed, and say Deny "doesn't send the message".
+- 2026-12-22, the coordinator's tests and the claude-projects docs: the project lookup lists only the owner's own projects, archived ones dropped; the first message between two projects shows an Allow card that holds at most 2,000 characters; Deny "doesn't send the message".
+- 2026-12-23, first live setup: `send_message` refuses a first message to a project, which goes through `ask_to_message_session` and can't carry the owner's messages; the card's result says that he allowed it, not whether he chose Always allow; a tap on a decision card reaches the coordinator without a message id; a wake booked with `own_followup` returns a suggestion to cancel it unless the owner or the instructions asked for it.
 
 From the ship-flow eval spike, Claude Code on Linux cloud, `claude-opus-5-5`, 2026-11-10:
 

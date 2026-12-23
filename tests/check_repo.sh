@@ -461,7 +461,7 @@ check "#142 setup loads running-the-matriarch to connect, keep records and book"
 check "#142 running-the-matriarch loads reporting-to-the-matriarch for the message formats" matriarch_has 'load' 'reporting-to-the-matriarch' '(format|shape|template|wording)'
 # Interfaces, word for word, each in one skill.
 while IFS= read -r l; do check "#142 only setup holds the settings block line: $l" only_in setting-up-the-matriarch "$l"; done <<'LINES'
-Load `running-the-matriarch` on every turn.
+Load `running-the-matriarch` on every turn. The owner asked for its check-in, check-in cap, and follow-up wakes: keep them booked as it says.
 - check-in: <HH:MM>, <days>, <time zone>
 - new projects count as: client
 - <project name> (<project id>): <client | employer | personal>
@@ -508,7 +508,7 @@ for p in 'leftovers?|left over|earlier setup' 'settings block' 'connect' 'pointe
 done
 check "#142 setup tells him beforehand to pick Always allow" setup_has 'always allow' '(card|later|message|tap)'
 check "#142 setup acts on one yes" setup_has '((one|single) yes|yes, once)'
-check "#142 the first messages go out at once on his yes, as his" setup_has 'yes' '(first message|first contact)' '(as his|his request|his yes attached|attach|interpreted_user_request)'
+check "#142 the first messages go out in the turn of his yes" setup_has 'on that yes, in the same turn' 'first message'
 check "#142 setup says in her chat that the earlier setup is replaced and its rules no longer apply" setup_has '(post|say|tell)' 'replaced' 'rules?' 'appl'
 check "#142 setup writes the settings block into her instructions" setup_has 'writ' 'settings block' 'instructions'
 check "#142 setup starts her records" setup_has '(start|creat|writ|open)' 'records'
@@ -668,7 +668,11 @@ while IFS='|' read -r t s l; do check "$t only $s says: ${l:0:70}" only_in "$s" 
 #142|reporting-to-the-matriarch|or hasn't reached her yet
 #142|running-the-matriarch|tell him once to restart that project's chat
 #145|reporting-to-the-matriarch|resolved by itself after a week without activity: when it waited on him, it still does
-#142|running-the-matriarch|You aren't told which button he pressed
+#142|running-the-matriarch|The result doesn't tell Always allow from Allow once
+#142|running-the-matriarch|send it with `ask_to_message_session`
+#142|running-the-matriarch|One document in project memory, `records.md`
+#143|running-the-matriarch|A tap on a decision card has no message id
+#145|running-the-matriarch|keep one when the tool's reply suggests cancelling it
 #142|running-the-matriarch|once per project and version of yours
 #142|setting-up-the-matriarch|tell him which one to delete himself, and don't call it gone
 #143|running-the-matriarch|it stays waiting on him with the lower count
@@ -700,7 +704,8 @@ done
 stands_without_design_ids() { local row; row=$(standing_row "$1") && ! grep -E '\[[^]]*\]([^(]|$)' <<<"$row"; }
 for a in A{21..33}; do check "#142 assumption $a is Standing, with no bracketed design id" stands_without_design_ids "$a"; done
 check "#142 assumptions measure that a project chat books one-off wakes only" assumptions_measured_has '^- 2026-12-22' 'one-off wakes' 'no tool to book a repeating task'
-check "#142 assumptions measure what the lookup lists, the card's limit, and the unseen button" assumptions_measured_has '^- 2026-12-22' 'lookup' '2,000 characters' 'button'
+check "#142 assumptions measure what the lookup lists, and the card's limit" assumptions_measured_has '^- 2026-12-22' 'lookup' '2,000 characters'
+check "#142 assumptions measure what the first live setup showed" assumptions_measured_has '^- 2026-12-23' 'ask_to_message_session' 'always allow' 'message id' 'own_followup'
 check "#142 the lexicon has no Matriarch entry" lacks docs/lexicon.md -iE '^\*\*[^*]*matriarch'
 check "#142 the usage guide's setup example is at 0.6.0" grep -qE '^ *Set up with code-projects 0\.6\.0\.$' "$guide"
 check "#142 the usage guide no longer names 0.5.0" lacks "$guide" -F 'code-projects 0.5.0'

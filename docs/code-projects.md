@@ -159,7 +159,7 @@ node render.js scenes.html out/
    ```
    ## The Matriarch
 
-   Load `running-the-matriarch` on every turn.
+   Load `running-the-matriarch` on every turn. The owner asked for its check-in, check-in cap, and follow-up wakes: keep them booked as it says.
 
    - check-in: 08:00, Monday to Friday, Europe/Stockholm
    - new projects count as: client
@@ -344,7 +344,7 @@ See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dep
 - **The Matriarch says a message didn't go through.** The project is paused or unreachable, or its setting to message other projects is off. Resume it or turn the setting on, then tell her again; the item stays open meanwhile.
 - **An Allow card appears for a project you already allowed**, in her chat or in the project's. You picked Allow once, its chat had stopped and Always allow didn't cover starting it (A28), or its setting to message other projects was turned off, which clears Always allow. Allow it, and the message goes; if it carried your words and about ten minutes have passed, she asks you to say them again.
 - **A project's coordinator tells you something that never shows up in her chat.** Her chat had stopped or hit a usage limit, so the report didn't go through. Allow the card that starts her chat if one appears, or answer in that project; her next check-in brings her items up to date. The same news in both chats is normal.
-- **She asks what you pressed on a card.** Nothing has reached her from that project since her first message, and she isn't told which button you chose. Tell her; if the card is still open, pick Always allow.
+- **She asks what you pressed on a card.** Nothing has reached her from that project since her first message, and the card gave her no answer. Tell her; if the card is still open, pick Always allow.
 - **She says her list of your projects came back empty or failed.** She changed nothing and went on with the projects she knows. If it repeats, check that your projects still open in claude.ai.
 - **She raises something from a project you never connected.** Its coordinator already has the line that names her. Say whether to connect it.
 - **She asks you to paste a line into a project.** Its coordinator didn't add the line that names her (A27). Paste it into that project's instructions as she gives it.
