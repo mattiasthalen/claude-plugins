@@ -54,7 +54,7 @@ The latest report about a thread wins, except one that crossed his relay: a repo
 
 **"What's next".** One post, only after finished work, at the end of a check-in, or when he asks; there is no reminder timer. List every item waiting on him, in the order below, each with its project, need, and link. Nothing waits: say so, and suggest what to start next, drawn only from what projects reported as working or recently finished. Also name each project still waiting for his Allow, and after a check-in each project that didn't answer and each project gone from the lookup with the items it dropped, once.
 
-**Phone.** Every post notifies his desktop app; the post's own alert setting also reaches his phone. Turn it on for an alert, and for a "what's next" only when that holds an item he hasn't been alerted to (`alerted: none`). Either way, record the time in `alerted`.
+**Phone.** Every post notifies his desktop app; the post's own alert setting asks for a phone alert, which may not arrive. Turn it on for an alert, and for a "what's next" only when that holds an item he hasn't been alerted to (`alerted: none`). Either way, record the time in `alerted`.
 
 **Order:**
 

@@ -707,6 +707,8 @@ check "#142 assumptions measure that a project chat books one-off wakes only" as
 check "#142 assumptions measure what the lookup lists, and the card's limit" assumptions_measured_has '^- 2026-12-22' 'lookup' '2,000 characters'
 check "#142 assumptions measure how first contact goes out" assumptions_measured_has '^- 2026-12-23' 'ask_to_message_session' 'approval'
 check "#142 assumptions measure what the Allow card tells her" assumptions_measured_has '^- 2026-12-23' 'allow once' 'always allow'
+check "#142 assumptions measure that no phone alert arrived" assumptions_measured_has '^- 2026-12-23' 'iphone' 'phone alert' 'desktop app'
+check "#142 the guide says not to count on phone alerts" guide_section_has 'When it fails' 'On your phone, that is expected'
 check "#145 assumptions measure the card tap and the wake's cancel suggestion" assumptions_measured_has '^- 2026-12-23' 'message id' 'own_followup'
 check "#142 the lexicon has no Matriarch entry" lacks docs/lexicon.md -iE '^\*\*[^*]*matriarch'
 check "#142 the usage guide's setup example is at 0.6.0" grep -qE '^ *Set up with code-projects 0\.6\.0\.$' "$guide"

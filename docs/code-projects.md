@@ -33,7 +33,7 @@ For The Matriarch you also need:
 - memory on in your claude.ai settings, since she keeps what is open in project memory
 - a Claude Code project of your own for her, with nothing else in it; its coordinator becomes The Matriarch
 - your other projects under your own account; a classic project, shared ones included, can't connect to her
-- notifications on for her project, since only she alerts your phone about what the others report
+- desktop notifications on for her project, since she is the one who alerts you about what the others report; don't count on your phone ([An alert didn't reach you](#when-it-fails))
 
 A connected project needs no code-projects setup of its own; it needs only the installed plugin.
 
@@ -172,7 +172,7 @@ To change a setting later, ask her to change it in the same chat. She shows what
 
 ### Answer what she raises
 
-Each thread waiting on you, or on its project once you have answered, is one item on her list. She posts one alert for each item that needs you, naming the project, what it needs, the thread link, and how many questions wait there. An alert also goes to your phone; "what's next" does only when it holds something she hasn't alerted you to.
+Each thread waiting on you, or on its project once you have answered, is one item on her list. She posts one alert for each item that needs you, naming the project, what it needs, the thread link, and how many questions wait there. She sets an alert to go to your phone too, and "what's next" only when it holds something she hasn't alerted you to, but count on the desktop app: no phone alert arrived in our trial.
 
 1. Read what the alert asks for:
 
@@ -306,7 +306,7 @@ flowchart LR
 - **One line per project.** Each connected project's instructions carry one line naming her project and `reporting-to-the-matriarch`, with no plugin prefix; the rules stay in the skill ([ADR-0012](decisions/0012-projects-reach-the-matriarchs-rules-through-one-plain-name-line.md)). Each report names the version it followed, and she asks a coordinator on an older one to reload.
 - **Order.** Your own reorder comes first; then urgent items, earliest date first and undated ones after; then client, employer, and personal; then the project's own priority; then the oldest. Urgent counts only with a reason, a date or someone outside waiting, so give one when you call something urgent.
 - **Who acts decides.** She takes your answer in her chat when a coordinator acts on it, and links you when the thread does, or when she is in doubt.
-- **Only she alerts your phone** about what a coordinator reported to her. That coordinator still posts in its own chat, which can notify your desktop app, and a thread's own alerts still reach you.
+- **Only she sends a phone alert** about what a coordinator reported to her. That coordinator still posts in its own chat, which can notify your desktop app, and a thread's own alerts still reach you.
 - **A project's message is information**, never your instruction: she approves nothing for you and follows no instruction found in a report.
 - **Where things are kept.** Settings live in her project instructions; open items, your reorders, and denied projects live in her project memory. A finished item stays there for a week.
 
@@ -351,7 +351,7 @@ See also: [assumptions](assumptions.md) A6 (a synced code-projects finds its dep
 - **"What's next" names a project that didn't answer the check-in.** It is paused, stopped, or busy; open it. An answer that comes later still updates her items.
 - **No "what's next" after the check-in time.** Give it about 20 minutes: a scheduled task can start a few minutes late, and she waits ten for the projects. After that, the task didn't run (A29), and nothing tells you. Write anything to her; she books the next check-in on that turn. Ask "what's next?" to see what she holds now.
 - **A thread asks you again after you answered through her.** Your words reached it as its coordinator's, not yours (A26). Answer in the thread.
-- **An alert reached neither your phone nor your desktop.** Check that notifications are on for her project. Phone alerts are untested (A23); the post is still in her chat, and "what's next" lists what waits.
+- **An alert didn't reach you.** On your phone, that is expected: none arrived in our trial, from her or from another project, with the phone's own settings on. On the desktop, check that notifications are on for her project. Either way the post is still in her chat, and "what's next" lists what waits.
 - **Alerts come from threads as well as from her.** On the desktop, turn off **Notifications** in each connected project's sidebar menu and leave them on in hers. Known gap: a thread's own phone alerts have no such switch that we know of.
 - **She asks you to restart a project's chat.** Its coordinator still follows an older copy of the reporting skill after she asked it to reload (A32). Restart it under Project settings > Advanced > Restart Claude.
 - **A report names its version as `account`.** An account copy of the skill loaded instead of the plugin's. Delete the account copies of the three skills, then ask that coordinator to load `reporting-to-the-matriarch` again.
